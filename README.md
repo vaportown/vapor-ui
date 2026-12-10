@@ -54,6 +54,10 @@ node scripts/check-browser.mjs
 
 The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
 
+## Source releases
+
+The Publish source release workflow takes a full commit already merged into main and its declared version. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and publishes an immutable tag and two assets using the repository workload identity.
+
 ## License
 
 [Functional Source License 1.1, MIT future license](LICENSE)

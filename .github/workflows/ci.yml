@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
       - uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0
-      - run: python3 scripts/check-dependencies.py
+      - run: python3 scripts/check-dependencies.py && python3 scripts/test-source-archive.py
       - run: npm ci --ignore-scripts
       - run: cargo fmt --all -- --check && cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo run --locked -p vapor-ui-gen -- --check && cargo test --locked --workspace

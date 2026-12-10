@@ -1,0 +1,37 @@
+name: Publish source release
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full commit on main with passing CI
+        required: true
+        type: string
+      version:
+        description: Stable version in the selected source
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: vapor-ui-release-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Fetch the governed main history
+        run: git fetch --no-tags --unshallow origin +refs/heads/main:refs/remotes/origin/main
+      - name: Build, verify and publish the immutable source
+        env:
+          SOURCE_REVISION: ${{ inputs.revision }}
+          SOURCE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-source.sh
