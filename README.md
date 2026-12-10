@@ -54,6 +54,10 @@ node scripts/check-browser.mjs
 
 The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
 
+## Source releases
+
+Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commit and its declared version. The command checks that GitHub has enabled immutable releases before dispatching. The publishing workflow uses its own repository identity. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and checks that GitHub marked the published release and its two assets immutable.
+
 ## License
 
 [Functional Source License 1.1, MIT future license](LICENSE)
