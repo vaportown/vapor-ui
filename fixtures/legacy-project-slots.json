@@ -1,0 +1,42 @@
+[
+  {
+    "slot": 1,
+    "dark": "#715ce6",
+    "light": "#5c42ca"
+  },
+  {
+    "slot": 2,
+    "dark": "#2bba40",
+    "light": "#33a340"
+  },
+  {
+    "slot": 3,
+    "dark": "#e262cb",
+    "light": "#c748b2"
+  },
+  {
+    "slot": 4,
+    "dark": "#12a3fc",
+    "light": "#2c90d7"
+  },
+  {
+    "slot": 5,
+    "dark": "#d12c5c",
+    "light": "#b12b4f"
+  },
+  {
+    "slot": 6,
+    "dark": "#bb6802",
+    "light": "#9c5d21"
+  },
+  {
+    "slot": 7,
+    "dark": "#985f9b",
+    "light": "#824585"
+  },
+  {
+    "slot": 8,
+    "dark": "#3eb197",
+    "light": "#249e85"
+  }
+]

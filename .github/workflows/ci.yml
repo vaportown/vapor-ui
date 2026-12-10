@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  rust-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0
+      - run: python3 scripts/check-dependencies.py
+      - run: npm ci --ignore-scripts
+      - run: cargo fmt --all -- --check && cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo run --locked -p vapor-ui-gen -- --check && cargo test --locked --workspace
+      - run: python3 scripts/check-colors.py && node scripts/check-web.mjs
+      - run: node scripts/check-browser-selection.mjs && npx --no-install playwright-core install --with-deps chromium
+      - run: node scripts/check-browser.mjs
+  swift:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - run: swift test
+  required:
+    name: Required
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    needs: [rust-web, swift]
+    if: always()
+    steps:
+      - env:
+          RUST_WEB: ${{ needs.rust-web.result }}
+          SWIFT: ${{ needs.swift.result }}
+        run: test "$RUST_WEB" = success && test "$SWIFT" = success

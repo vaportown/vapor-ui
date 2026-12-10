@@ -1,0 +1,14 @@
+// swift-tools-version: 6.0
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+import PackageDescription
+
+let package = Package(
+    name: "VaporUITokens",
+    platforms: [.macOS(.v14), .iOS(.v17)],
+    products: [.library(name: "VaporUITokens", targets: ["VaporUITokens"])],
+    targets: [
+        .target(name: "VaporUITokens"),
+        .testTarget(name: "VaporUITokensTests", dependencies: ["VaporUITokens"]),
+    ]
+)
