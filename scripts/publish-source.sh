@@ -7,6 +7,7 @@ set -euo pipefail
 test "${GITHUB_REPOSITORY:?}" = vaportown/vapor-ui
 test "${GITHUB_REF:?}" = refs/heads/main
 test "${GITHUB_EVENT_NAME:?}" = workflow_dispatch
+export GH_REPO="$GITHUB_REPOSITORY"
 assets=$(mktemp -d "$RUNNER_TEMP/vapor-ui-source.XXXXXXXX")
 download=$(mktemp -d "$RUNNER_TEMP/vapor-ui-download.XXXXXXXX")
 python3 scripts/source-archive.py "$SOURCE_REVISION" "$SOURCE_VERSION" "$assets"
@@ -39,7 +40,8 @@ else
         --notes "Source and generated Swift, Rust, CSS and TypeScript from commit $SOURCE_REVISION. Verify the download against SHA256SUMS."
 fi
 for file in "$name" SHA256SUMS; do
-    if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$file" >/dev/null; then
+    gh release view "$tag" --json assets --jq '.assets[].name' > "$assets/asset-list"
+    if ! grep -Fx "$file" "$assets/asset-list" >/dev/null; then
         gh release upload "$tag" "$assets/$file"
     fi
     gh release download "$tag" --pattern "$file" --dir "$download"
