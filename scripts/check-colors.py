@@ -4,7 +4,9 @@
 """Check published color roles, contrast, and the persisted project slot identities."""
 
 import csv
+import hashlib
 import json
+import tomllib
 from math import dist
 from pathlib import Path
 
@@ -34,6 +36,27 @@ def oklab(hex_value):
             0.0259040371*light + 0.7827717662*medium - 0.8086757660*short)
 
 
+def check_core_theme(dark, source):
+    # Unmodified specs/ui/theme.toml from vaportown/vapor at bd3df085bc3c4ff6fffd2786f758ce25c602ba54.
+    if hashlib.sha256(source).hexdigest() != "0d0e8cdfc99c219c8809977dc50ae1665db35d6d2e6a8aee666ff21b70025c23":
+        raise ValueError("Core theme fixture differs from its pinned source")
+    colors = tomllib.loads(source.decode("utf-8"))["colors"]
+    names = {
+        "ink.primary": "paper", "ink.secondary": "muted",
+        "surface.field": "field", "surface.panel": "panel",
+        "status.neutral": "rex_blue", "status.success": "ok",
+        "status.warning": "warn", "status.error": "error",
+        "provider.claude": "claude", "provider.codex": "codex",
+        "provider.antigravity": "antigravity",
+    }
+    # Persisted project slots have their own native source fixture.
+    actual = {key: value for key, value in dark.items() if not key.startswith("project.")}
+    expected = {role: colors[name] for role, name in names.items()}
+    if actual != expected:
+        changed = sorted(key for key in actual.keys() | expected.keys() if actual.get(key) != expected.get(key))
+        raise ValueError("Shared dark roles differ from the pinned core theme: " + ", ".join(changed))
+
+
 def main():
     doc = json.loads((ROOT / "tokens/vapor.tokens.json").read_text())
     slots = json.loads((ROOT / "fixtures/legacy-project-slots.json").read_text())
@@ -48,6 +71,7 @@ def main():
             hex_value = token["$value"]["hex"]
             assert hex_value == row["hex"], (mode, role)
             tables.setdefault(mode, {})[role] = hex_value
+    check_core_theme(tables["dark"], (ROOT / "fixtures/core-theme.toml").read_bytes())
     # Terminals may customize individual ANSI colors. Their named foreground and
     # background roles must still preserve light/dark polarity and high contrast.
     standard_pairs = {
