@@ -18,7 +18,6 @@ name="vapor-ui-$tag.tar.gz"
 run=$(gh run list --workflow ci.yml --branch main --event push --commit "$SOURCE_REVISION" --limit 1 \
     --json headSha,status,conclusion --jq '.[0] | [.headSha,.status,.conclusion] | join(" ")')
 test "$run" = "$SOURCE_REVISION completed success"
-test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq .enabled)" = true
 
 # Create the tag only if absent. Concurrent or divergent writers cannot replace it.
 if git ls-remote --exit-code origin "refs/tags/$tag" > "$assets/tag-ref"; then
@@ -49,6 +48,7 @@ for file in "$name" SHA256SUMS; do
 done
 test "$(gh release view "$tag" --json assets --jq '.assets | length')" = 2
 (cd "$download" && sha256sum -c SHA256SUMS)
+test "$(git ls-remote origin "refs/tags/$tag" | cut -f1)" = "$SOURCE_REVISION"
 if test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true; then
     gh release edit "$tag" --draft=false
 fi

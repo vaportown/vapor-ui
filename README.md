@@ -56,7 +56,7 @@ The browser fixture runs against the Chromium revision supplied by the locked Pl
 
 ## Source releases
 
-The Publish source release workflow takes a full commit already merged into main and its declared version. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and publishes an immutable tag and two assets using the repository workload identity.
+Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commit and its declared version. The command checks that GitHub has enabled immutable releases before dispatching. The publishing workflow uses its own repository identity. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and checks that GitHub marked the published release and its two assets immutable.
 
 ## License
 
