@@ -1,2 +1,59 @@
-# vapor-ui
-Shared color roles and native design tokens for Vapor.
+# Vapor UI
+
+Shared color roles for Vapor’s native apps, terminal and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast and dark with increased contrast.
+
+## Use the colors
+
+Swift applications can depend on the `VaporUITokens` SwiftPM product at a reviewed Git revision. Rust applications can use the dependency-free `vapor-ui-spec` crate at the same revision. Web applications can load the stylesheet or import the TypeScript table. [Swift sources](Sources/VaporUITokens/) · [Rust crate](crates/vapor-ui-spec/) · [Stylesheet](web/vapor-tokens.css) · [TypeScript](web/vapor-tokens.ts)
+
+```swift
+let ink = VaporColorRole.inkPrimary.color(in: .light)
+let swatch = VaporColorRole.project(slot: 1)?.color(in: .dark)
+```
+
+```rust
+use vapor_ui_spec::{Appearance, Role};
+
+let ink = Role::InkPrimary.color(Appearance::Light);
+let swatch = Role::project(1).map(|role| role.color(Appearance::Dark));
+```
+
+```css
+.session-row {
+  color: var(--vapor-ink-primary);
+  background: var(--vapor-surface-panel);
+}
+```
+
+The stylesheet follows system appearance and contrast preferences. Set `data-vapor-appearance` to `light`, `dark`, `lightContrast` or `darkContrast` to select an explicit appearance.
+
+## Project slots
+
+Read the project’s saved slot, numbered 1 through 8. Purple occupies the first slot. A new project receives its slot from the application’s existing assignment store. Keep the project name beside the swatch so a reused color or a limited terminal palette still identifies the project. The fixture records the existing native dark and light swatches in storage order. [Saved slot fixture](fixtures/legacy-project-slots.json) · [Native project assignment](https://github.com/vaportown/vapor-mac/blob/f1056223f51921ea6bf59f0fad703d3449213989/Sources/VaporMacCore/SessionGrid.swift)
+
+Dark surface, ink, status and provider roles start from the shipped Vapor Surface palette. Light surface and ink roles start from the site’s Paper appearance. Provider and status colors are accents. Use the ink roles for text and pair a state with a label or icon. [Core theme](https://github.com/vaportown/vapor/blob/bd3df085bc3c4ff6fffd2786f758ce25c602ba54/specs/ui/theme.toml) · [Web foundation](https://github.com/vaportown/vaportown/blob/05154d3b7ca814029d66c50bd4fe1b27eb199bb8/apps/web/public/styles/vapor-foundation.css)
+
+## Change a color
+
+Edit the base token or appearance alias, then run `cargo run --locked -p vapor-ui-gen`. The generator emits Swift, Rust, CSS and TypeScript from the same source. Update the shared conformance fixture when a role intentionally changes. Each foreground ink must achieve 4.5∶1 against both surfaces in normal appearance and 7∶1 in increased contrast. Project colors have pairwise and reserved-color separation checks in OKLab. [Token source](tokens/vapor.tokens.json) · [Conformance fixture](fixtures/colors.tsv) · [DTCG color format](https://www.designtokens.org/TR/2025.10/color/)
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo run --locked -p vapor-ui-gen -- --check
+cargo test --locked --workspace
+swift test
+python3 scripts/check-dependencies.py
+python3 scripts/check-colors.py
+npm ci --ignore-scripts
+node scripts/check-web.mjs
+node scripts/check-browser-selection.mjs
+npx --no-install playwright-core install chromium
+node scripts/check-browser.mjs
+```
+
+The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
+
+## License
+
+[Functional Source License 1.1, MIT future license](LICENSE)

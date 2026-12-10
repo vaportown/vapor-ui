@@ -1,0 +1,25 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+#![no_std]
+
+#[rustfmt::skip]
+mod generated;
+pub use generated::{Appearance, Color, Role};
+
+impl Role {
+    // spec[impl ui.chip.palette-roles]
+    /// The persisted slot number stored with a project. An unknown slot has no swatch.
+    pub const fn project(slot: u8) -> Option<Self> {
+        match slot {
+            1 => Some(Self::ProjectSlot1),
+            2 => Some(Self::ProjectSlot2),
+            3 => Some(Self::ProjectSlot3),
+            4 => Some(Self::ProjectSlot4),
+            5 => Some(Self::ProjectSlot5),
+            6 => Some(Self::ProjectSlot6),
+            7 => Some(Self::ProjectSlot7),
+            8 => Some(Self::ProjectSlot8),
+            _ => None,
+        }
+    }
+}

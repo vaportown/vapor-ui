@@ -1,0 +1,28 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { vaporColors } from "../web/vapor-tokens.ts";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const css = read("../web/vapor-tokens.css");
+const palettes = new Map();
+for (const [, mode, body] of css.matchAll(/\[data-vapor-appearance="(\w+)"\]\s*\{([^}]+)\}/g)) {
+  const roles = new Map(Array.from(body.matchAll(/--vapor-([\w-]+): (#[a-f0-9]{6});/g), ([, role, hex]) => [role, hex]));
+  assert(!palettes.has(mode));
+  palettes.set(mode, roles);
+}
+const rows = read("../fixtures/colors.tsv").trimEnd().split("\n").slice(1);
+const keys = new Set();
+for (const row of rows) {
+  const [mode, role, hex, index256, ansi16] = row.split("\t");
+  const key = mode + "." + role;
+  assert(!keys.has(key)); keys.add(key);
+  assert.deepEqual(vaporColors[mode][role], { hex, index256: Number(index256), ansi16 });
+  assert.equal(palettes.get(mode).get(role.replace(".", "-")), hex);
+}
+assert.equal(palettes.size, 4);
+assert.equal([...palettes.values()].reduce((n, roles) => n + roles.size, 0), keys.size);
+assert.equal(Object.values(vaporColors).reduce((n, roles) => n + Object.keys(roles).length, 0), keys.size);
+console.log("CSS and TypeScript match", keys.size, "fixture rows.");
