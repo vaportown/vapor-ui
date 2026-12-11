@@ -119,3 +119,5 @@ Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commi
 ## License
 
 [Functional Source License 1.1, MIT future license](LICENSE)
+
+The SwiftPM product `VaporUISelections` captures and reopens the same version 1 session receipts on Apple and Linux. Construct a `VaporSessionProjection` with the host-authorized rows in display order, only the visible cells, and explicit instance, source, snapshot and frame identities. Call `capture(ref:columnID:scalarRange:)` to obtain a selection and its JSON receipt. On reopen, obtain the currently authorized projection and pass the original JSON bytes to `resolve`. The reader bounds the receipt, rejects duplicate keys and preserves exact Unicode scalar spelling. The returned selection contains freshly derived text. Linux builds of this product use the system OpenSSL development headers and libcrypto. Apple builds use CommonCrypto.
