@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readHostRecording, sessionsDuring } from '../web/host-health-view.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { healthScale, healthSlotDetails, readHostRecording, sessionsDuring } from '../web/host-health-view.mjs';
 import { recording } from '../examples/host-health/fixture.mjs';
 import { boundedViewJSON } from '../web/bounded-view-json.mjs';
 
@@ -103,4 +105,36 @@ test('long acquisitions and a UTC jump across consecutive measured slots are ref
   first.sample.interval_ms = 15000;
   first.sample.observed_at_unix_ms = first.started_at_unix_ms + 15000;
   assert.equal(readHostRecording(wire([first])), null);
+});
+
+test('flat, zero and missing readings use the same scale and units in the details', () => {
+  const line = sample();
+  line.sample.vapor_data_filesystem.used_bytes = 24 * 2 ** 20;
+  line.sample.network.receive_bytes_per_second = 0;
+  const trace = readHostRecording(wire([line]));
+  for (const [id, expected] of [['disk', '24 MiB'], ['receive', '0 B/s'], ['temperature', 'Unavailable']]) {
+    const scale = healthScale(trace, id);
+    assert.equal(scale.low, scale.high);
+    assert.equal(scale.count, id === 'temperature' ? 0 : 1);
+    assert.equal(healthSlotDetails(trace.rows[0], scale)[0][1], expected);
+  }
+});
+
+test('terminal consumes recorder stdin, honors gap slots and rejects unavailable or malformed input', () => {
+  const terminal = fileURLToPath(new URL('../examples/host-health/terminal.mjs', import.meta.url));
+  const run = (slot, input) => spawnSync(process.execPath, [terminal,'cpu',slot], { input, encoding:'utf8' });
+  const measured = run('3', recording);
+  assert.equal(measured.status, 0);
+  const trace = readHostRecording(recording);
+  const [label, value] = healthSlotDetails(trace.rows[2], healthScale(trace, 'cpu'))[0];
+  assert.ok(measured.stdout.includes(label + '  ' + value));
+  const gap = run('8', recording);
+  assert.equal(gap.status, 0);
+  assert.match(gap.stdout, /Gap · missed schedule/);
+  assert.match(gap.stdout, /Affected slots  2/);
+  for (const [slot,input] of [['14',recording], ['1',Buffer.from([255])], ['0',recording]]) {
+    const invalid = run(slot, input);
+    assert.notEqual(invalid.status, 0);
+    assert.equal(invalid.stdout, '');
+  }
 });

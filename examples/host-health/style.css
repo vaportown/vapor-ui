@@ -9,9 +9,16 @@ section { background: var(--vapor-surface-panel); padding: clamp(.85rem, 3vw, 2r
 .open { cursor: pointer; overflow: hidden; }
 .open input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .open:focus-within, :focus-visible { outline: 2px solid var(--vapor-status-neutral); outline-offset: 3px; }
-canvas { width: 100%; height: clamp(8.5rem, 25vw, 14rem); display: block; margin: .5rem 0; }
+canvas { min-width: 0; width: 100%; height: clamp(8.5rem, 25vw, 14rem); display: block; margin: 0; }
 #cursor { width: 100%; accent-color: var(--vapor-status-neutral); }
 output { margin-inline-start: .4rem; font-variant-numeric: tabular-nums; }
 dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: .4rem 1rem; margin-bottom: 0; }
 dt, #source, #range { color: var(--vapor-ink-secondary); }
 dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.key { display: flex; gap: 1rem; flex-wrap: wrap; margin: .65rem 0 1rem; color: var(--vapor-ink-secondary); font-size: .9rem; }
+#gap-key:not(:empty)::before { content: ''; display: inline-block; width: .75rem; height: .75rem; margin-right: .35rem; background: color-mix(in srgb, var(--vapor-ink-secondary) 18%, transparent); }
+.plot { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: .7rem; margin-bottom: .8rem; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--vapor-ink-secondary); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.axis:has(#low:empty) { justify-content: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

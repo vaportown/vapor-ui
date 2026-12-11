@@ -30,6 +30,17 @@ export async function checkHostHealthPanel(browser) {
       return route.fulfill({ body: await readFile(new URL('..' + url.pathname, import.meta.url)), contentType });
     });
     await page.goto('https://fixture.invalid/examples/host-health/index.html');
+    const cdp = await context.newCDPSession(page);
+    const chartDescription = async () => {
+      const { root } = await cdp.send('DOM.getDocument');
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#chart' });
+      const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { nodeId });
+      return nodes.find(node => node.role.value === 'image')?.description?.value;
+    };
+    assert.match(await chartDescription(), /Measured range from 8 % to 83 %/);
+    await page.locator('#metric').selectOption('battery');
+    assert.match(await chartDescription(), /All measured slots at 100 %/);
+    await page.locator('#metric').selectOption('cpu');
     const cursor = page.getByRole('slider');
     await cursor.focus();
     await page.keyboard.press('Home');
@@ -39,6 +50,7 @@ export async function checkHostHealthPanel(browser) {
     assert.match(await page.locator('#details').innerText(), /Gap · missed schedule/);
     await page.locator('#metric').selectOption('temperature');
     assert.match(await page.locator('#range').innerText(), /No measured values/);
+    assert.match(await chartDescription(), /No measured values/);
     const beforeFile = new Set(requests);
     await page.locator('#file').setInputFiles({name:'measurement.ndjson',mimeType:'application/x-ndjson',buffer:Buffer.from(recording)});
     await page.getByText('Local recording', {exact:false}).waitFor();
@@ -57,7 +69,7 @@ export async function checkHostHealthPanel(browser) {
     await waiting;
     assert.match(await page.locator('#source').textContent(), /Reading local file/);
     assert.equal(await page.locator('#position').textContent(),'');
-    assert.equal(await page.locator('#range').textContent(),'');
+    for (const id of ['range','domain','high','low','gap-key']) assert.equal(await page.locator('#' + id).textContent(), '');
     assert.equal(await page.locator('#details').textContent(),'');
     await page.locator('#file').setInputFiles({name:'bad.ndjson',mimeType:'application/x-ndjson',buffer:Buffer.from('{"version":4}')});
     await page.getByText('Unable to read this recording.',{exact:false}).waitFor();

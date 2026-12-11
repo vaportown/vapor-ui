@@ -1,27 +1,26 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { healthMetrics, MAX_RECORDING_BYTES, readHostRecording, sessionsDuring } from '../../web/host-health-view.mjs';
+import { healthMetrics, MAX_RECORDING_BYTES, readHostRecording, healthScale, healthSlotDetails } from '../../web/host-health-view.mjs';
 import * as demo from './fixture.mjs';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('chart'), metric = byId('metric'), cursor = byId('cursor');
-const quantity = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 7 });
-let trace, fixture = false, reader;
+let trace, scale, fixture = false, reader;
 for (const item of healthMetrics) {
   const option = new Option(item.label, item.id);
-  option.dataset.unit = item.unit;
   metric.add(option);
 }
 
 function setTrace(next, isFixture, message) {
   trace = next;
   fixture = isFixture;
+  scale = null;
   byId('source').textContent = message;
   byId('panel').hidden = !trace;
   if (!trace) {
     byId('details').replaceChildren();
-    byId('range').textContent = '';
+    for (const id of ['range','domain','high','low','gap-key']) byId(id).textContent = '';
     byId('position').textContent = '';
     cursor.max = 1;
     cursor.value = 1;
@@ -30,7 +29,7 @@ function setTrace(next, isFixture, message) {
   }
   cursor.max = trace.slots;
   cursor.value = 1;
-  render();
+  selectMetric();
 }
 
 function draw() {
@@ -44,14 +43,14 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, rect.width, rect.height);
   const theme = getComputedStyle(canvas), color = key => theme.getPropertyValue('--vapor-' + key);
-  const key = metric.value, available = trace.rows.flatMap(row =>
-    row.kind === 'sample' && row.values[key] !== null ? [row.values[key]] : []);
-  const min = available.length ? Math.min(...available) : 0;
-  const max = available.length ? Math.max(...available) : 0;
-  const unit = metric.selectedOptions[0].dataset.unit;
-  byId('range').textContent = available.length
-    ? quantity.format(min) + (min === max ? '' : ' – ' + quantity.format(max)) + ' ' + unit + ' · ' + available.length + ' readings'
-    : 'No measured values for this metric';
+  const { id: key, low: min, high: max } = scale;
+  ctx.strokeStyle = color('ink-secondary');
+  ctx.globalAlpha = .25;
+  ctx.lineWidth = 1;
+  for (const y of [5, rect.height - 5]) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(rect.width, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   const width = rect.width / trace.slots;
   for (const row of trace.rows) {
     if (row.kind === 'gap') {
@@ -68,33 +67,24 @@ function draw() {
   ctx.moveTo(x, 0); ctx.lineTo(x, rect.height); ctx.stroke(); ctx.setLineDash([]);
 }
 
-const words = code => code.replaceAll('_', ' ');
+function selectMetric() {
+  scale = healthScale(trace, metric.value);
+  byId('range').textContent = scale.count ? scale.count + ' measured slots of ' + trace.slots : 'No measured values for this metric';
+  byId('high').textContent = scale.count ? scale.format(scale.high) : '';
+  byId('low').textContent = scale.count && scale.high !== scale.low ? scale.format(scale.low) : '';
+  byId('domain').textContent = !scale.count ? '' : scale.high === scale.low
+    ? 'All measured slots at ' + scale.format(scale.low)
+    : 'Measured range from ' + scale.format(scale.low) + ' to ' + scale.format(scale.high);
+  byId('gap-key').textContent = scale.missed ? 'Sampling gap' : '';
+  render();
+}
 function render() {
   if (!trace) return;
   const index = Number(cursor.value) - 1;
   const row = trace.rows.findLast(candidate => candidate.slot <= index);
-  const unit = metric.selectedOptions[0].dataset.unit;
   byId('position').textContent = cursor.value + ' of ' + trace.slots;
-  const details = [];
-  if (row.kind === 'gap') {
-    details.push(['Reading', 'Gap · ' + words(row.reason)], ['Affected slots', String(row.slots)]);
-  } else {
-    const key = metric.value, value = row.values[key];
-    const issue = key === 'cpu' ? row.cpuIssue : ['receive','transmit'].includes(key) ? row.networkIssue : null;
-    details.push([metric.selectedOptions[0].textContent, value === null ? (issue ? words(issue) : 'Unavailable') : quantity.format(value) + ' ' + unit],
-      ['UTC window (end exclusive)', new Date(row.start).toISOString() + ' – ' + new Date(row.end).toISOString()]);
-    const comparison = key === 'cpu' ? 'cpu' : ['receive','transmit'].includes(key) ? 'network' : null;
-    if (comparison) {
-      const issue = row.between?.[comparison];
-      details.push(['Since prior window', !row.between ? 'No comparison' : issue ? words(issue) : 'Counters consistent at endpoints']);
-    }
-    if (fixture) {
-      const names = sessionsDuring(row, { ...demo.source, segment: row.segment }, demo.sessions);
-      details.push(['Overlapping sessions', names.join(', ') || 'None']);
-    }
-    const power = row.pluggedIn === null ? 'Unknown' : row.pluggedIn ? 'Plugged in' : 'On battery';
-    details.push(['Power', power + (row.charging === true ? ' · charging' : '')], ['Thermal pressure', row.thermal ?? 'Unavailable']);
-  }
+  const binding = fixture && row.kind === 'sample' ? { ...demo.source, segment: row.segment } : null;
+  const details = healthSlotDetails(row, scale, binding, demo.sessions);
   byId('details').replaceChildren(...details.flatMap(([label, value]) => {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label; dd.textContent = value; return [dt, dd];
@@ -103,7 +93,7 @@ function render() {
 }
 
 cursor.addEventListener('input', render);
-metric.addEventListener('change', render);
+metric.addEventListener('change', selectMetric);
 canvas.addEventListener('click', event => {
   if (!trace) return;
   const rect = canvas.getBoundingClientRect();

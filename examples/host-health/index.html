@@ -17,8 +17,11 @@
     <p id="source" role="status"></p>
     <section aria-labelledby="graph-title" id="panel" hidden>
       <div class="toolbar"><h2 id="graph-title">Sampling timeline</h2><label>Metric <select id="metric"></select></label></div>
-      <p id="range"></p>
-      <canvas id="chart" aria-label="Measured values by scheduled slot. Use the slot slider for exact values." role="img"></canvas>
+      <div class="key"><span id="range"></span><span class="visually-hidden" id="domain"></span><span id="gap-key"></span></div>
+      <div class="plot">
+        <div class="axis" aria-hidden="true"><span id="high"></span><span id="low"></span></div>
+        <canvas id="chart" aria-describedby="range domain" aria-label="Measured values by scheduled slot. Use the slot slider for exact values." role="img"></canvas>
+      </div>
       <label for="cursor">Sampling slot <output id="position" for="cursor"></output></label>
       <input type="range" id="cursor" min="1" step="1" value="1">
       <dl id="details" aria-live="polite"></dl>

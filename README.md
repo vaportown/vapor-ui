@@ -80,7 +80,7 @@ The three original regular OpenType files total 374,780 bytes. A browser fetches
 
 ## Inspect a local host recording
 
-Open the [host readings panel](examples/host-health/) from the same local web server as the Sessions example. The panel starts with a synthetic trace. **Open recording** accepts a version 1 NDJSON file from `vapor host health record --count 60 --every-ms 1000`. Use the metric selector and keyboard-accessible slot slider to inspect CPU, disk, memory, network, battery, charging power, temperature or input idle. A shaded interval marks missing slots. Each measured value shows its actual UTC window.
+Open the [host readings panel](examples/host-health/) from the same local web server as the Sessions example. The panel starts with a synthetic trace. **Open recording** accepts a version 1 NDJSON file from `vapor host health record --count 60 --every-ms 1000`. Use the metric selector and keyboard-accessible slot slider to inspect CPU, disk, memory, network, battery, charging power, temperature or input idle. A shaded interval marks missing slots. Each measured value shows its actual UTC window. To inspect the third CPU reading slot in a terminal, run `node examples/host-health/terminal.mjs cpu 3 < recording.ndjson`. The slot number starts at one.
 
 The browser reads the selected file in memory. Opening a file clears example session associations. A host application can use `readHostRecording` and `sessionsDuring` from `web/host-health-view.mjs` with independently scoped host, clock and session intervals. A clock discontinuity or sampling gap starts a new segment. Host-wide values show overlapping work. Attributing usage to an individual process requires separate process evidence.
 

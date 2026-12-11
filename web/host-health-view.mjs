@@ -124,3 +124,47 @@ export function sessionsDuring(row, capture, intervals) {
   }
   return [...ids];
 }
+
+const formatQuantity = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 7 });
+
+// Compute a scale once for the selected metric. Moving the time cursor does not
+// allocate or scan an extra array of readings.
+export function healthScale(trace, id) {
+  const metric = healthMetrics.find(item => item.id === id);
+  if (!metric) return null;
+  let low = Infinity, high = -Infinity, count = 0, missed = 0;
+  for (const row of trace.rows) {
+    if (row.kind === 'gap') { missed += row.slots; continue; }
+    const value = row.values[id];
+    if (value === null) continue;
+    low = Math.min(low, value);
+    high = Math.max(high, value);
+    count++;
+  }
+  let unit = metric.unit, factor = 1;
+  if (count && high < 1 && unit === 'GiB') { unit = 'MiB'; factor = 1024; }
+  if (count && high < 1 && unit === 'KiB/s') { unit = 'B/s'; factor = 1024; }
+  return { id, label: metric.label, count, missed, low: count ? low : null, high: count ? high : null,
+    format: value => formatQuantity.format(value * factor) + ' ' + unit };
+}
+
+export function healthSlotDetails(row, scale, binding, intervals) {
+  const words = reason => reason.replaceAll('_', ' ');
+  if (row.kind === 'gap') return [['Reading', 'Gap · ' + words(row.reason)], ['Affected slots', String(row.slots)]];
+  const value = row.values[scale.id];
+  const counter = scale.id === 'cpu' ? 'cpu' : ['receive', 'transmit'].includes(scale.id) ? 'network' : null;
+  const issue = counter === 'cpu' ? row.cpuIssue : counter === 'network' ? row.networkIssue : null;
+  const first = new Date(row.start).toISOString(), last = new Date(row.end).toISOString();
+  const time = first.slice(0, 10) === last.slice(0, 10)
+    ? first.slice(0, 10) + ' · ' + first.slice(11, -1) + ' – ' + last.slice(11, -1) : first + ' – ' + last;
+  const details = [[scale.label, value === null ? (issue ? words(issue) : 'Unavailable') : scale.format(value)],
+    ['UTC window (end exclusive)', time]];
+  if (counter) {
+    const change = row.between?.[counter];
+    details.push(['Since prior window', !row.between ? 'No comparison' : change ? words(change) : 'Counters consistent at endpoints']);
+  }
+  if (binding) details.push(['Overlapping sessions', sessionsDuring(row, binding, intervals).join(', ') || 'None']);
+  const power = row.pluggedIn === null ? 'Unknown' : row.pluggedIn ? 'Plugged in' : 'On battery';
+  details.push(['Power', power + (row.charging === true ? ' · charging' : '')], ['Thermal pressure', row.thermal ?? 'Unavailable']);
+  return details;
+}
