@@ -91,6 +91,26 @@ node --test Tests/*.test.mjs
 node scripts/check-session-panel.mjs
 ```
 
+### Keep a personal panel through shipped updates
+
+Run the session-review example in Node 24. It creates a temporary SQLite file and renders both forks against the same synthetic session snapshot.
+
+```sh
+node examples/session-review/personal-panel.mjs
+```
+
+The desktop fork calls its first column **Conversation**. The studio fork calls its status column **State**. When the publisher changes **Status** to **Activity**, the desktop accepts the update with its own wording intact. The studio stays on its previous edition and receives the exact conflicting column and field. A person can replace that edit and retry. The example reopens the database, restores the desktop’s earlier edition, and shows what a stale editor receives. [Runnable example](examples/session-review/personal-panel.mjs)
+
+Each host-owned instance has a stable ID and a pinned publisher. The host authenticates publishers, admits releases and grants data access before invoking this sample. A release is identified by its publisher, view ID and revision. All forks of that publisher share its normalized document and SHA-256 digest. Different publishers can use the same view ID and revision. Only definitions and personal edits are persisted. Renderers still receive session rows from their caller. [SQLite store](examples/session-review/panel-store.mjs) · [Shared view operations](web/view-document.mjs)
+
+Pass generation zero to install a new instance. Read its current generation before replacing its complete edit batch, installing an update or restoring an edition. A changed edition receives a new generation even when it restores an older release. Repeating the current state returns `current`. A stale caller receives `stale` and can reread before retrying. Conflicts preserve the complete active edition. The release, edition and active pointer commit together. Keep the file in a private host directory. All writers in this sample share one local SQLite authority. Independent replicas need their own merge protocol. The sample retains edition history for rollback.
+
+The Node tests open the same new file from two processes, race edits from the same generation, and kill an updating process at five points around commit. Each reopened database passes integrity and foreign-key checks and can retry. Run the process-death cases on macOS or Linux. [Recovery and concurrency tests](Tests/panel-store.test.mjs)
+
+```sh
+node --test Tests/panel-store.test.mjs
+```
+
 ### Save and reopen an exact selection
 
 Keep the panel instance ID when editing a fork, and allocate a fresh ID when creating a new fork. Supply the source ID, immutable snapshot identity and zero-based frame from the host's authorized history. IDs are 1–128 ASCII letters, digits, periods, underscores, colons or hyphens. The example uses named fixture instances and frame IDs that survive reopening. Applications can use persistent UUIDs.

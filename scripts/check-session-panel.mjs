@@ -18,7 +18,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const assets = new Set([
     '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
-    '/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
+    '/examples/session-review/releases.mjs','/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
   ]);
   const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
   for (const path of fontPaths) assets.add(path);
