@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 import {firstRelease as fixture, activityRelease} from './releases.mjs';
-import {applyViewEdits, parseView, rebaseView, reviewFuelPresentation, fuelPresentationApplies} from '../../web/view-document.mjs';
+import {applyViewEdits, parseView, rebaseView, reviewColumnOrder, reviewedColumnBatch, reviewFuelPresentation, fuelPresentationApplies} from '../../web/view-document.mjs';
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
 import {fuelReader} from '../../web/fuel-view.mjs';
@@ -27,7 +27,7 @@ const storeLimit = 512 * 1024;
 const maxNoteTargets = 48;
 let saving = false;
 let generation = 0;
-let fuelPanel, fuelReview;
+let fuelPanel, fuelReview, orderReview;
 const fuelScope = () => ({instance: instanceId, publisher: 'example.team', generation});
 const sampleFuel = fuelReader(fuelSource, purpose => purpose === 'display'
     ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
@@ -93,7 +93,12 @@ el('expand-selection').onclick = () => {
   if (el('expand-selection').disabled) board.querySelector('td[data-selected]')?.focus();
 };
 
-function render() {
+function render(preserveCellPosition = false) {
+  // A presentation-only edit can move the focused cell without changing its
+  // admitted frame. Source changes take the normal remount path.
+  const focused = preserveCellPosition === true && board.contains(document.activeElement)
+    ? document.activeElement.closest('td') : null;
+  const scroll = preserveCellPosition === true ? [board.scrollLeft, board.scrollTop, window.scrollX, window.scrollY] : null;
   generation++;
   if (fuelPanel) { fuelPanel.update(); return; }
   const shownFrame = archive?.frame ?? frame;
@@ -127,11 +132,20 @@ function render() {
     }
   }
   board.replaceChildren(table);
+  if (focused) {
+    const same = cellElements().find(cell => cell.dataset.ref === focused.dataset.ref &&
+      cell.dataset.column === focused.dataset.column);
+    same?.focus({preventScroll: true});
+  }
   el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
   el('time').textContent = archive?.time ?? frames[shownFrame].time;
   el('upgrade').disabled = !!archive || base.revision > 1;
   showSelection();
+  if (scroll) {
+    board.scrollTo({left: scroll[0], top: scroll[1], behavior: 'instant'});
+    window.scrollTo({left: scroll[2], top: scroll[3], behavior: 'instant'});
+  }
 }
 
 function textRange(cell) {
@@ -394,15 +408,37 @@ el('reset').onclick = () => {
   render();
 };
 el('fuel-proposal').value = '```vapor-view-edit\n{"viewId":"sessions","baseRevision":1,"edits":[{"op":"showFuelWindow"}]}\n```';
-el('fuel-proposal').oninput = () => { fuelReview = null; el('apply-fuel').hidden = true; };
+el('fuel-proposal').oninput = () => { orderReview = fuelReview = null; el('apply-fuel').hidden = true; };
 el('review-fuel').onclick = () => {
   fuelReview = archive || fuelPanel ? null : reviewFuelPresentation(view, fuelScope(), el('fuel-proposal').value);
-  el('apply-fuel').hidden = !fuelReview;
+  orderReview = archive || fuelPanel ? null : reviewColumnOrder(view, fuelScope(), el('fuel-proposal').value);
+  el('apply-fuel').hidden = !(fuelReview || orderReview);
+  el('apply-fuel').textContent = orderReview ? 'Apply column order' : 'Apply Fuel chart';
+  if (orderReview) {
+    el('fuel-review-status').textContent = orderReview.ids.map(id =>
+      view.columns.find(column => column.id === id).label).join(' → ');
+    return;
+  }
   el('fuel-review-status').textContent = fuelReview
     ? 'Show the reviewed UTC Fuel chart here. Your personal table headings are preserved.'
     : 'This edit does not apply to the current table.';
 };
 el('apply-fuel').onclick = () => {
+  if (orderReview) {
+    const candidate = reviewedColumnBatch(orderReview, base, batch, fuelScope());
+    orderReview = null;
+    el('apply-fuel').hidden = true;
+    if (!candidate || archive || fuelPanel) {
+      el('fuel-review-status').textContent = 'This review has expired.';
+      return;
+    }
+    batch = candidate;
+    view = applyViewEdits(base, batch);
+    render(true);
+    el('fuel-review-status').textContent = 'Column order applied.';
+    if (document.activeElement === document.body) el('review-fuel').focus({preventScroll:true});
+    return;
+  }
   if (!fuelPresentationApplies(fuelReview, view, fuelScope())) {
     el('fuel-review-status').textContent = 'The table changed. Review the edit again.';
     el('apply-fuel').hidden = true;
