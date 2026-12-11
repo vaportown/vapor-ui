@@ -3,9 +3,14 @@
 import view from '../../fixtures/session-view.json' with {type: 'json'};
 import {projectSessions, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
+import {fuelReader} from '../../web/fuel-view.mjs';
+import {fuelSource, fuelSeries} from './fuel-fixture.mjs';
 
 const index = Number(process.argv[2] ?? 0);
-if (!Number.isInteger(index) || !frames[index]) {
+if (process.argv[2] === '--fuel') {
+  const reader = fuelReader(fuelSource, () => ({...fuelSource, display:true, wire:JSON.stringify(fuelSeries)}));
+  console.log(reader.text());
+} else if (!Number.isInteger(index) || !frames[index]) {
   console.error('Choose a snapshot from 0 to ' + (frames.length - 1));
   process.exitCode = 1;
 } else {

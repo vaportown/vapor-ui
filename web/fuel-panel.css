@@ -1,0 +1,17 @@
+/* Copyright 2026 XTE Industries LLC. SPDX-License-Identifier: FSL-1.1-MIT */
+.vapor-fuel-header { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.vapor-fuel-header h3 { font: 650 1.5rem/1.15 var(--vapor-font-ui, system-ui); margin: 0; }
+.vapor-fuel-marks { list-style: none; padding: 0; margin-block: 1.15rem; }
+.vapor-fuel-marks li + li { border-top: 1px solid color-mix(in srgb, var(--vapor-ink-secondary) 28%, transparent); }
+.vapor-fuel-marks button {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem;
+  width: 100%; padding: .7rem .5rem; text-align: start; overflow-wrap: anywhere;
+  background: transparent; color: var(--vapor-ink-primary); border: 0; border-radius: .3rem;
+  font: inherit; font-variant-numeric: tabular-nums;
+}
+.vapor-fuel-marks button[aria-pressed=true] { background: var(--vapor-surface-field); }
+.vapor-fuel-marks button:focus-visible { outline: 2px solid var(--vapor-ink-primary); outline-offset: -2px; }
+.vapor-fuel-marks code { display: block; padding: .3rem .5rem; overflow-wrap: anywhere; font-size: .8em; }
+.vapor-fuel-track { grid-column: 1 / -1; height: .4rem; background: color-mix(in srgb, var(--vapor-ink-secondary) 15%, transparent); }
+.vapor-fuel-bar { display: block; height: 100%; background: var(--vapor-ink-primary); transform-origin: left; }
+.vapor-fuel-counts { grid-column: 1 / -1; font-size: .85em; color: var(--vapor-ink-secondary); }

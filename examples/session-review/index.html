@@ -5,6 +5,7 @@
   <title>Session review · Vapor UI</title>
   <link rel="stylesheet" href="../../web/vapor-tokens.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../web/fuel-panel.css">
 </head>
 <body>
   <main>
@@ -14,6 +15,9 @@
       <div class="toolbar"><label>View <select id="surface"><option value="table">Table</option><option value="terminal">Terminal text</option></select></label>
         <label>Appearance <select id="theme"><option value="">System</option><option value="light">Paper</option><option value="dark">Dark</option><option value="lightContrast">Light contrast</option><option value="darkContrast">Dark contrast</option></select></label>
         <label>Palette <select id="palette"><option value="vapor">Vapor</option><option value="linen">Linen</option><option value="fjord">Fjord</option></select></label></div>
+      <div id="fuel-view" hidden></div>
+      <button id="return-table" type="button" hidden>Restore personal table</button>
+      <div id="table-view">
       <h2 id="panel-title"></h2>
       <div class="toolbar" id="archive" hidden><span>Saved source snapshot</span><button id="return" type="button">Return to current panel</button></div>
       <div id="board"></div><pre id="terminal" hidden></pre>
@@ -21,9 +25,10 @@
         <label>Snapshot <input type="range" id="frame" min="0" max="2" value="0" step="1"></label><output id="time" for="frame"></output>
         <label><input id="box" type="checkbox"> Select by rectangle</label>
       </div>
+      </div>
     </section>
     <div class="split">
-      <section class="paper"><h2>Inspect and comment</h2>
+      <section class="paper" id="selection-tools"><h2>Inspect and comment</h2>
         <p>Select text within a cell, click a cell, or focus it and press Space. Hold Shift to add cells.</p>
         <output id="target" aria-live="polite">Select a cell.</output>
         <button type="button" id="expand-selection" disabled>Expand selection</button>
@@ -36,6 +41,12 @@
           <label for="font-ui">Interface typeface</label><select id="font-ui" data-type-role="ui"></select>
           <label for="font-reading">Reading typeface</label><select id="font-reading" data-type-role="reading"></select>
           <label for="font-code">Code typeface</label><select id="font-code" data-type-role="code"></select>
+        </details>
+        <details id="fuel-edit"><summary>Review a chat edit</summary>
+          <label>Proposed edit <textarea id="fuel-proposal" maxlength="1024" rows="4"></textarea></label>
+          <button id="review-fuel" type="button">Review edit</button>
+          <p id="fuel-review-status" role="status"></p>
+          <button id="apply-fuel" type="button" hidden>Apply Fuel chart</button>
         </details>
         <label>Column <select id="column"></select></label>
         <label>New heading <input id="label" maxlength="96"></label>

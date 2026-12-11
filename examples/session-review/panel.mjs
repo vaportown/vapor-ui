@@ -1,9 +1,12 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 import {firstRelease as fixture, activityRelease} from './releases.mjs';
-import {applyViewEdits, parseView, rebaseView} from '../../web/view-document.mjs';
+import {applyViewEdits, parseView, rebaseView, reviewFuelPresentation, fuelPresentationApplies} from '../../web/view-document.mjs';
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
+import {fuelReader} from '../../web/fuel-view.mjs';
+import {mountFuelPanel} from '../../web/fuel-panel.mjs';
+import {fuelSource, fuelSeries} from './fuel-fixture.mjs';
 
 const el = id => document.getElementById(id);
 const board = el('board');
@@ -24,6 +27,10 @@ const storeLimit = 512 * 1024;
 const maxNoteTargets = 48;
 let saving = false;
 let generation = 0;
+let fuelPanel, fuelReview;
+const fuelScope = () => ({instance: instanceId, publisher: 'example.team', generation});
+const sampleFuel = fuelReader(fuelSource, () => ({...fuelSource, display: true, model: false, retain: false,
+  wire: JSON.stringify(fuelSeries)}));
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];
@@ -88,6 +95,7 @@ el('expand-selection').onclick = () => {
 
 function render() {
   generation++;
+  if (fuelPanel) { fuelPanel.update(); return; }
   const shownFrame = archive?.frame ?? frame;
   projected = archive?.projection ?? projectSessions(view, frames[shownFrame].rows);
   const shownView = projected.view;
@@ -384,6 +392,45 @@ el('reset').onclick = () => {
   selected.clear();
   el('update').textContent = 'Restored the current shipped headings.';
   render();
+};
+el('fuel-proposal').value = '```vapor-view-edit\n{"viewId":"sessions","baseRevision":1,"edits":[{"op":"showFuelWindow"}]}\n```';
+el('fuel-proposal').oninput = () => { fuelReview = null; el('apply-fuel').hidden = true; };
+el('review-fuel').onclick = () => {
+  fuelReview = archive || fuelPanel ? null : reviewFuelPresentation(view, fuelScope(), el('fuel-proposal').value);
+  el('apply-fuel').hidden = !fuelReview;
+  el('fuel-review-status').textContent = fuelReview
+    ? 'Show the reviewed UTC Fuel chart here. Your personal table headings are preserved.'
+    : 'This edit does not apply to the current table.';
+};
+el('apply-fuel').onclick = () => {
+  if (!fuelPresentationApplies(fuelReview, view, fuelScope())) {
+    el('fuel-review-status').textContent = 'The table changed. Review the edit again.';
+    el('apply-fuel').hidden = true;
+    return;
+  }
+  selected.clear();
+  board.replaceChildren();
+  el('terminal').textContent = '';
+  generation++;
+  el('table-view').hidden = true;
+  el('selection-tools').hidden = true;
+  el('fuel-view').hidden = false;
+  el('return-table').hidden = false;
+  for (const id of ['rename','reset','column','label','upgrade','surface','fuel-proposal','review-fuel']) el(id).disabled = true;
+  el('apply-fuel').hidden = true;
+  el('fuel-review-status').textContent = 'Fuel chart applied.';
+  fuelPanel = mountFuelPanel(el('fuel-view'), sampleFuel);
+  el('return-table').focus();
+};
+el('return-table').onclick = () => {
+  fuelPanel?.close();
+  fuelPanel = fuelReview = null;
+  el('fuel-view').hidden = el('return-table').hidden = true;
+  el('table-view').hidden = el('selection-tools').hidden = false;
+  for (const id of ['upgrade','surface','fuel-proposal','review-fuel']) el(id).disabled = false;
+  el('fuel-review-status').textContent = 'Personal table restored.';
+  render();
+  el('review-fuel').focus();
 };
 await restoreNotes();
 drawNotes();
