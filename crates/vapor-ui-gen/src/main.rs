@@ -3,6 +3,7 @@
 
 mod families;
 mod render;
+mod typography;
 
 use serde_json::{Map, Value};
 use std::{collections::BTreeMap, env, fs, io::Read, path::Path};
@@ -134,6 +135,9 @@ fn read_pack(
     if pack["$type"] != "color" {
         return Err("expected a color token pack".into());
     }
+    if pack.get("typefaces").is_some() {
+        return Err("personal panels must reference the bundled typeface catalog".into());
+    }
     let mut bases = object(&doc["base"], "base")?.clone();
     if let Some(extra) = pack.get("base") {
         for (id, color) in object(extra, "pack base")? {
@@ -143,6 +147,7 @@ fn read_pack(
         }
     }
     pack["base"] = Value::Object(bases);
+    pack["typefaces"] = doc["typefaces"].clone();
     let additional = families::read(pack)?;
     if additional.is_empty() || additional.keys().any(|id| families.contains_key(id)) {
         return Err("pack requires a distinct palette identifier".into());
@@ -192,7 +197,7 @@ fn run() -> Result<()> {
                 .into(),
         ),
     };
-    for (file, content) in render::outputs(&themes, &families) {
+    for (file, content) in render::outputs(&themes, &families, &typography::read(&doc)?) {
         let path = root.join(file);
         if check {
             if fs::read_to_string(path).as_deref().ok() != Some(&content) {
@@ -243,12 +248,12 @@ mod tests {
         let extra = read_pack(&doc, &families, &mut pack.clone()).unwrap();
         families.extend(extra);
         assert_eq!(
-            families["studio"][0]["surface.field"].hex,
-            families["linen"][0]["surface.field"].hex
+            families["studio"].colors[0]["surface.field"].hex,
+            families["linen"].colors[0]["surface.field"].hex
         );
         assert_eq!(
-            families["studio"][1]["ink.primary"].index,
-            families["fjord"][1]["ink.primary"].index
+            families["studio"].colors[1]["ink.primary"].index,
+            families["fjord"].colors[1]["ink.primary"].index
         );
         assert!(
             read_pack(&doc, &families, &mut pack.clone())
@@ -278,6 +283,19 @@ mod tests {
         assert!(families::read(&doc).unwrap_err().contains("contrast"));
     }
 
+    #[test]
+    fn a_personal_pack_may_only_name_curated_faces_for_semantic_roles() {
+        let doc = source();
+        let families = families::read(&doc).unwrap();
+        let pack: Value =
+            serde_json::from_str(include_str!("../../../fixtures/studio-palette.json")).unwrap();
+        for (role, face) in [("ui", "url(remote)"), ("arbitrary", "plexSans")] {
+            let mut invalid = pack.clone();
+            invalid["$extensions"]["town.vapor.panel-palettes"]["studio"]["typefaces"][role] =
+                face.into();
+            assert!(read_pack(&doc, &families, &mut invalid).is_err());
+        }
+    }
     #[test]
     fn refuses_invalid_components_and_terminal_fallbacks() {
         let source = source();

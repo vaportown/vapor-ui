@@ -150,6 +150,22 @@ const COLORS: [[Color; 19]; 4] = [
     ],
 ];
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Typeface { #[default] Host,
+    PlexMono,
+    PlexSans,
+    PlexSerif,
+}
+impl Typeface {
+    pub const fn postscript_name(self) -> Option<&'static str> {
+        match self { Self::Host => None,
+            Self::PlexMono => Some("IBMPlexMono-Regular"),
+            Self::PlexSans => Some("IBMPlexSans-Regular"),
+            Self::PlexSerif => Some("IBMPlexSerif-Regular"),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FjordPalette;
 impl FjordPalette {
@@ -204,6 +220,15 @@ impl PaletteFamily {
             Self::Vapor => role.color(appearance),
             Self::Fjord => FjordPalette.color(appearance, role),
             Self::Linen => LinenPalette.color(appearance, role),
+        }
+    }
+}
+impl PaletteFamily {
+    pub fn typography(self) -> crate::Typography {
+        match self {
+            Self::Vapor => crate::Typography::default(),
+            Self::Fjord => crate::PanelPalette::typography(&FjordPalette),
+            Self::Linen => crate::PanelPalette::typography(&LinenPalette),
         }
     }
 }

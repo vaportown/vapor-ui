@@ -20,6 +20,9 @@ try {
     '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
     '/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
   ]);
+  const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
+  for (const path of fontPaths) assets.add(path);
+  const fontsRequested = new Set();
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== 'https://fixture.invalid' || !assets.has(url.pathname)) {
@@ -27,11 +30,28 @@ try {
       return route.abort();
     }
     const ext = url.pathname.split('.').pop();
+    if (ext === 'otf') fontsRequested.add(url.pathname);
     await route.fulfill({body:await readFile(new URL('..' + url.pathname,import.meta.url)),
-      contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html'}[ext]});
+      contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html',otf:'font/otf'}[ext]});
   });
   await page.goto('https://fixture.invalid/examples/session-review/index.html');
   await page.emulateMedia({colorScheme:'light',contrast:'no-preference'});
+  await page.locator('td').first().waitFor();
+  assert.equal(fontsRequested.size, 0);
+  // spec[test ui.type.weight]
+  assert.equal(await page.locator('td').first().evaluate(e => getComputedStyle(e).fontWeight), '400');
+  await page.getByText('Typefaces', {exact:true}).click();
+  for (const [label, value] of [['Interface','plexSans'],['Reading','plexSerif'],['Code','plexMono']]) {
+    await page.getByLabel(label + ' typeface', {exact:true}).selectOption(value);
+  }
+  await page.evaluate(() => document.fonts.ready);
+  for (const [selector, family] of [['td','IBM Plex Sans'],['#comment','IBM Plex Serif'],['#time','IBM Plex Mono']]) {
+    assert.ok(await page.locator(selector).first().evaluate((e, f) => getComputedStyle(e).fontFamily.includes(f) && document.fonts.check('13px "' + f + '"'), family));
+  }
+  assert.equal(fontsRequested.size, 3);
+  assert.equal(await page.locator('header').evaluate(e => getComputedStyle(e).fontFamily.includes('IBM Plex')), false);
+  await page.reload();
+  assert.equal(await page.getByLabel('Reading typeface', {exact:true}).inputValue(), 'plexSerif');
   await page.getByLabel('Palette').selectOption('linen');
   assert.equal(await page.locator('.paper').first().evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(255, 246, 230)');
   await page.getByLabel('Appearance').selectOption('dark');

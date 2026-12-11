@@ -3,6 +3,7 @@
   "$extensions": {
     "town.vapor.panel-palettes": {
       "studio": {
+        "typefaces": { "ui": "plexSans", "reading": "plexSerif", "code": "plexMono" },
         "light": {
           "surface.field": "{base.eee2cf-white}",
           "surface.panel": "{base.fff6e6-brightWhite}",

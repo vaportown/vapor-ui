@@ -5,7 +5,13 @@ use super::{Color, Palette, Result, color, object};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub(super) type Families = BTreeMap<String, [Palette; 2]>;
+#[derive(Debug)]
+pub(super) struct Family {
+    pub colors: [Palette; 2],
+    pub typefaces: BTreeMap<String, String>,
+}
+
+pub(super) type Families = BTreeMap<String, Family>;
 const ROLES: [&str; 4] = [
     "ink.primary",
     "ink.secondary",
@@ -97,15 +103,33 @@ pub(super) fn read(doc: &Value) -> Result<Families> {
         {
             return Err(format!("invalid palette identifier {id}"));
         }
-        if object(family, id)?.len() != 2 {
-            return Err(format!("expected light and dark patches for {id}"));
+        if object(family, id)?
+            .keys()
+            .any(|k| !matches!(k.as_str(), "light" | "dark" | "typefaces"))
+        {
+            return Err(format!("unexpected panel theme setting for {id}"));
+        }
+        let mut typefaces = BTreeMap::new();
+        if let Some(overrides) = family.get("typefaces") {
+            for (role, value) in object(overrides, "panel typefaces")? {
+                let face = value.as_str().ok_or("expected a typeface ID")?;
+                if !matches!(role.as_str(), "ui" | "reading" | "code")
+                    || doc["typefaces"].get(face).is_none()
+                {
+                    return Err(format!("unknown panel typeface or role for {id}"));
+                }
+                typefaces.insert(role.clone(), face.to_owned());
+            }
         }
         result.insert(
             id.clone(),
-            [
-                patch(doc, &family["light"], "light")?,
-                patch(doc, &family["dark"], "dark")?,
-            ],
+            Family {
+                colors: [
+                    patch(doc, &family["light"], "light")?,
+                    patch(doc, &family["dark"], "dark")?,
+                ],
+                typefaces,
+            },
         );
     }
     Ok(result)

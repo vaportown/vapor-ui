@@ -61,6 +61,41 @@
     "fafafa-brightWhite": {"$value": {"colorSpace": "srgb", "components": [0.98039216, 0.98039216, 0.98039216], "hex": "#fafafa"}, "$extensions": {"town.vapor.terminal": {"index256": 231, "ansi16": "brightWhite"}}},
     "ffffff-brightWhite": {"$value": {"colorSpace": "srgb", "components": [1.0, 1.0, 1.0], "hex": "#ffffff"}, "$extensions": {"town.vapor.terminal": {"index256": 231, "ansi16": "brightWhite"}}}
   },
+  "typefaces": {
+    "plexSans": {
+      "$type": "fontFamily",
+      "$value": [
+        "IBM Plex Sans",
+        "sans-serif"
+      ],
+      "$extensions": {
+        "town.vapor.font-resource": "IBMPlexSans-Regular",
+        "town.vapor.source-sha256": "ddbbb4cf24c2d4297cb9ba36dd00c27cea3e9065bfb1777809c49ae18809da93"
+      }
+    },
+    "plexSerif": {
+      "$type": "fontFamily",
+      "$value": [
+        "IBM Plex Serif",
+        "serif"
+      ],
+      "$extensions": {
+        "town.vapor.font-resource": "IBMPlexSerif-Regular",
+        "town.vapor.source-sha256": "7c4b1adfb874ac4190cc8cb68c2dd282e7a73f8ac6c7822d98bd89b9a534633e"
+      }
+    },
+    "plexMono": {
+      "$type": "fontFamily",
+      "$value": [
+        "IBM Plex Mono",
+        "monospace"
+      ],
+      "$extensions": {
+        "town.vapor.font-resource": "IBMPlexMono-Regular",
+        "town.vapor.source-sha256": "372fe8f8a459baef84ee346b0a478084e80c46bd299a0c27bcb0f3412f5a9d28"
+      }
+    }
+  },
   "$extensions": {
     "town.vapor.panel-palettes": {
       "linen": {

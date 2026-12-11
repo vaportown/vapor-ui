@@ -64,6 +64,18 @@ A userspace project can keep its own palette file across framework updates. The 
 
 To author a family, add a lowercase ID to `town.vapor.panel-palettes` in the pack. A pack may supply its own DTCG base colors or reference published base aliases. Choose distinct IDs for new colors and families. Point the two surfaces and two inks in each normal appearance at base colors. Keep both inks darker than both light surfaces and lighter than both dark surfaces. The generator checks all four pairings at 4.5∶1 in sRGB and the standard xterm-256 palette. Use named dark and light ANSI fallbacks for terminals with user-defined 16-color palettes. Regenerate the bindings with the command above. New semantic roles inherit their shipped values.
 
+## Personal panel typography
+
+Interface labels, reading passages and code use the independent roles `ui`, `reading` and `code`. Each inherits its host’s existing font by default. Dense rows and project labels use regular weight. The session-review reference provides three selectors under **Customize the panel → Typefaces**. It remembers only their IDs for that view on this browser. Its terminal-text preview can use the code role. A real terminal retains the font selected in its emulator.
+
+A palette pack can set any of the three roles under `typefaces`. The Studio pack selects IBM Plex Sans for controls, IBM Plex Serif for prose and IBM Plex Mono for code. Omitted roles inherit the host’s settings. The SDK registers a selected face inside the Apple process and returns the supplied host font if registration fails. On the web, load the generated stylesheet with its relative font resources and use `var(--vapor-font-ui)`, `var(--vapor-font-reading)` or `var(--vapor-font-code)`. A pane can override its theme with `data-vapor-font-reading="plexSerif"`. Rust consumers can read `PanelPalette::typography()`, and TypeScript consumers can resolve a role with `vaporTypeface(role, palette)`. [Personal pack](fixtures/studio-palette.json)
+
+```swift
+let body = palette.typography.reading.font(size: 17, relativeTo: .body, inheriting: .body)
+```
+
+The three original regular OpenType files total 374,780 bytes. A browser fetches a selected face locally on first use. System fallback stacks cover missing glyphs. The package includes the upstream SIL Open Font License and its copyright notice. [Pinned IBM Plex source](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages) · [Font license](Sources/VaporUITokens/Resources/Plex/LICENSE.txt)
+
 ## Try an editable session panel
 
 The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example stores comments in the current tab's memory. It runs offline once the local files have loaded.

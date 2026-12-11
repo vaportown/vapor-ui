@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright-core";
 import { resolvePinnedBrowserPath, pinnedChromiumLaunchOptions } from "./pinned-browser.cjs";
-import { vaporColor, vaporColors } from "../web/vapor-tokens.ts";
+import { vaporColor, vaporColors, vaporTypefaces } from "../web/vapor-tokens.ts";
 
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(await readFile(join(dirname(require.resolve("playwright-core/package.json")), "browsers.json")));
@@ -29,7 +29,10 @@ try {
         return { values, bg: css.backgroundColor, ink: css.color };
       });
       const expected = Object.fromEntries(Object.keys(vaporColors[mode]).map(role => [role, vaporColor(role, mode, palette)]));
-      assert.deepEqual(sample.values, Object.fromEntries(Object.entries(expected).map(([role,c])=>["--vapor-"+role.replace(".","-"),c.hex])));
+      const colors = Object.fromEntries(Object.entries(expected).map(([role,c])=>["--vapor-"+role.replace(".","-"),c.hex]));
+      const families = Object.fromEntries(Object.entries(vaporTypefaces).map(([id, face]) => ["--vapor-face-" + id, "'" + face.family + "', " + face.generic]));
+      assert.deepEqual(sample.values, {...colors, ...families, "--vapor-font-ui":"system-ui, sans-serif",
+        "--vapor-font-reading":"system-ui, sans-serif", "--vapor-font-code":"ui-monospace, monospace"});
       const rgb = (hex) => "rgb(" + hex.slice(1).match(/../g).map(v=>parseInt(v,16)).join(", ") + ")";
       assert.equal(sample.bg, rgb(expected["surface.panel"].hex));
       assert.equal(sample.ink, rgb(expected["ink.primary"].hex));

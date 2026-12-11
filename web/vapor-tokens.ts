@@ -92,6 +92,14 @@ export const vaporColors = {
 export type VaporAppearance = keyof typeof vaporColors;
 export type VaporColorRole = keyof typeof vaporColors.light;
 
+export const vaporTypefaces = {
+  plexMono: { family: 'IBM Plex Mono', generic: 'monospace', postScriptName: 'IBMPlexMono-Regular' },
+  plexSans: { family: 'IBM Plex Sans', generic: 'sans-serif', postScriptName: 'IBMPlexSans-Regular' },
+  plexSerif: { family: 'IBM Plex Serif', generic: 'serif', postScriptName: 'IBMPlexSerif-Regular' },
+} as const;
+export type VaporTypeface = 'host' | keyof typeof vaporTypefaces;
+export type VaporFontRole = 'ui' | 'reading' | 'code';
+
 export const fjordPalette = {
   light: {
     "ink.primary": { hex: "#152e3d", index256: 235, ansi16: "black" },
@@ -130,7 +138,12 @@ const panelPalettes = {
 export type VaporPalette = 'vapor' | keyof typeof panelPalettes;
 type PanelRole = 'surface.field' | 'surface.panel' | 'ink.primary' | 'ink.secondary';
 type Color = Readonly<{hex: string, index256: number, ansi16: string}>;
-export type VaporPanelPalette = Readonly<Record<'light' | 'dark', Readonly<Record<PanelRole, Color>>>>;
+export type VaporPanelPalette = Readonly<Record<'light' | 'dark', Readonly<Record<PanelRole, Color>>>> & {readonly typefaces?: Partial<Record<VaporFontRole, VaporTypeface>>};
+export function vaporTypeface(role: VaporFontRole, palette: VaporPalette | VaporPanelPalette = 'vapor'): VaporTypeface {
+  const family: VaporPanelPalette | undefined = typeof palette === 'object' ? palette :
+    palette !== 'vapor' && Object.hasOwn(panelPalettes, palette) ? panelPalettes[palette] : undefined;
+  return family?.typefaces?.[role] ?? 'host';
+}
 
 export function vaporColor(role: VaporColorRole, appearance: VaporAppearance, palette: VaporPalette | VaporPanelPalette = 'vapor'): Color {
   if ((appearance === 'light' || appearance === 'dark') &&

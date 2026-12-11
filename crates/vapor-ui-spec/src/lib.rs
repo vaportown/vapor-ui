@@ -4,7 +4,7 @@
 
 #[rustfmt::skip]
 mod generated;
-pub use generated::{Appearance, Color, PaletteFamily, Role};
+pub use generated::{Appearance, Color, PaletteFamily, Role, Typeface};
 
 impl Role {
     // spec[impl ui.chip.palette-roles]
@@ -24,12 +24,26 @@ impl Role {
     }
 }
 
+/// Preferences for graphical text. A terminal renderer leaves its terminal's typeface intact.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Typography {
+    pub ui: Typeface,
+    pub reading: Typeface,
+    pub code: Typeface,
+}
+
 /// A palette supplied by Vapor or a userspace library.
 pub trait PanelPalette {
     fn color(&self, appearance: Appearance, role: Role) -> Color;
+    fn typography(&self) -> Typography {
+        Typography::default()
+    }
 }
 
 impl PanelPalette for PaletteFamily {
+    fn typography(&self) -> Typography {
+        (*self).typography()
+    }
     fn color(&self, appearance: Appearance, role: Role) -> Color {
         (*self).color(appearance, role)
     }

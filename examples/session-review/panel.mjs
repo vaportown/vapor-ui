@@ -133,6 +133,36 @@ el('frame').oninput = event => {
   selected.clear();
   render();
 };
+// Personal font choices belong to this view. Store only curated IDs, independently of its notes.
+const typeKey = 'vapor.session-review.typefaces.v1';
+const faces = new Map([['', 'Use theme'], ['plexSans', 'IBM Plex Sans'], ['plexSerif', 'IBM Plex Serif'], ['plexMono', 'IBM Plex Mono']]);
+let savedType = {};
+try {
+  const stored = JSON.parse(localStorage.getItem(typeKey) || '{}');
+  if (stored && typeof stored === 'object' && !Array.isArray(stored)) savedType = stored;
+} catch { /* A tab may disallow local storage. */ }
+const typeChoices = {};
+for (const menu of document.querySelectorAll('[data-type-role]')) {
+  const role = menu.dataset.typeRole;
+  for (const [value, label] of faces) {
+    // The terminal-text projection uses fixed-width columns.
+    if (role !== 'code' || !value || value === 'plexMono') menu.add(new Option(label, value));
+  }
+  menu.value = faces.has(savedType[role]) ? savedType[role] : '';
+  function applyType() {
+    typeChoices[role] = menu.value;
+    for (const pane of document.querySelectorAll('.paper')) {
+      const attribute = 'data-vapor-font-' + role;
+      if (menu.value) pane.setAttribute(attribute, menu.value);
+      else pane.removeAttribute(attribute);
+    }
+  }
+  applyType();
+  menu.onchange = () => {
+    applyType();
+    try { localStorage.setItem(typeKey, JSON.stringify(typeChoices)); } catch { /* In-memory choices still work. */ }
+  };
+}
 el('palette').onchange = event => { document.documentElement.dataset.vaporPalette = event.target.value; };
 el('theme').onchange = event => { document.documentElement.dataset.vaporAppearance = event.target.value; };
 el('surface').onchange = event => {

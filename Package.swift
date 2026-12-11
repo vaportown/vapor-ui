@@ -8,7 +8,7 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [.library(name: "VaporUITokens", targets: ["VaporUITokens"])],
     targets: [
-        .target(name: "VaporUITokens"),
+        .target(name: "VaporUITokens", resources: [.copy("Resources/Plex")]),
         .testTarget(name: "VaporUITokensTests", dependencies: ["VaporUITokens"]),
     ]
 )
