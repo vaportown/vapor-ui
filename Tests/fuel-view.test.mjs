@@ -13,22 +13,31 @@ import {applyFuelPresentation, installRelease, openPanelStore, readPanel, replac
   restoreEdition, showPersonalTable} from '../examples/session-review/panel-store.mjs';
 
 const wire = JSON.stringify(fuelSeries);
+const recipient = Object.freeze({});
 const source = {instance: 'desk', publisher: 'example.team'};
 const frame = (raw = wire) => ({...fuelSource, display: true, retain: false, model: false, wire: raw});
 const post = '```vapor-view-edit\n{ "viewId":"sessions", "edits":[{"op":"showFuelWindow"}], "baseRevision":1 }\n```';
+
+function fixtureReader(getFrame) {
+  return fuelReader(fuelSource, (purpose, audience) => {
+    const current = getFrame();
+    if (Object.getOwnPropertyDescriptor(current ?? {}, purpose)?.value !== true) return null;
+    return Object.defineProperties({purpose, audience}, Object.getOwnPropertyDescriptors(current));
+  });
+}
 
 test('all readers use exact measured units and distinguish unpriced, metered zero and no passes', () => {
   const large = structuredClone(fuelSeries);
   large.marks[0].measured_microfuel = '18446744073709551614';
   large.marks[3].measured_passes = 0; large.marks[3].measured_microfuel = '0';
   let current = frame(JSON.stringify(large));
-  const reader = fuelReader(fuelSource, () => current);
+  const reader = fixtureReader(() => current);
   const text = reader.text();
   assert.match(text, /18446744073709\.551614 Fuel measured/);
   assert.match(text, /0 Fuel measured · 1 measured pass · 0 unpriced/);
   assert.match(text, /Fuel unknown · 0 measured passes · 2 unpriced/);
   assert.match(text, /0 Fuel · 0 measured passes · 0 unpriced/);
-  assert.equal(reader.modelText(), null); assert.equal(reader.retainedPages(), null);
+  assert.equal(reader.modelText(recipient), null); assert.equal(reader.retainedPages(), null);
   current = {...current, retain:true};
   const [body] = reader.retainedPages();
   const card = JSON.parse(body.split('\n')[1]);
@@ -38,9 +47,9 @@ test('all readers use exact measured units and distinguish unpriced, metered zer
   assert.ok(card.rows[2][1].includes('18446744073709.551614 Fuel'));
   assert.ok(card.rows[2][1].endsWith(large.marks[0].id + ' / ' + large.marks[0].revision));
   current = {...current, retain:false, display:false, model:true};
-  assert.equal(reader.modelText(), text); assert.equal(reader.display(), null); assert.equal(reader.retainedPages(), null);
+  assert.equal(reader.modelText(recipient), text); assert.equal(reader.display(), null); assert.equal(reader.retainedPages(), null);
   current = {...current, hostId:'other', display:true, retain:true};
-  assert.equal(reader.display(), null); assert.equal(reader.modelText(), null); assert.equal(reader.retainedPages(), null);
+  assert.equal(reader.display(), null); assert.equal(reader.modelText(recipient), null); assert.equal(reader.retainedPages(), null);
   current = {...current, hostId:fuelSource.hostId, grantId:'f-' + '2'.repeat(32)};
   assert.equal(reader.display(), null);
   current = Object.create({...frame(), model:true, retain:true});
@@ -55,9 +64,49 @@ test('all readers use exact measured units and distinguish unpriced, metered zer
   assert.equal(reader.text(), 'Fuel view unavailable.');
 });
 
+test('the host independently selects model and saved aggregates for the authorized context', () => {
+  const recipientA = Object.freeze({session: 'A'});
+  const recipientB = Object.freeze({session: 'B'});
+  function oneBin(index) {
+    const mark = fuelSeries.marks[index];
+    return JSON.stringify({window: {...fuelSeries.window, start_secs: mark.start_secs, buckets: 1}, marks: [mark]});
+  }
+  let retain = true;
+  let modelAudience = recipientA;
+  const purposes = [];
+  const reader = fuelReader(fuelSource, (purpose, audience) => {
+    purposes.push(purpose);
+    if (purpose === 'display') return {...fuelSource, purpose, wire};
+    if (purpose === 'model' && audience === recipientA) {
+      return {...fuelSource, purpose, audience:modelAudience, wire:oneBin(1)};
+    }
+    if (purpose === 'retain' && retain) return {...fuelSource, purpose, wire:oneBin(2)};
+    return null;
+  });
+  assert.equal(reader.display().marks.length, 4);
+  assert.equal(reader.modelText(), null);
+  assert.equal(reader.modelText('A'), null);
+  assert.deepEqual(purposes, ['display']);
+  const model = reader.modelText(recipientA);
+  assert.ok(model.includes(fuelSeries.marks[1].id));
+  assert.ok(!model.includes(fuelSeries.marks[0].id));
+  assert.equal(reader.modelText(recipientB), null);
+  assert.equal(reader.modelText({...recipientA}), null);
+  modelAudience = recipientB;
+  assert.equal(reader.modelText(recipientA), null);
+  const [saved] = reader.retainedPages();
+  assert.ok(saved.includes(fuelSeries.marks[2].id));
+  assert.ok(!saved.includes(fuelSeries.marks[1].id));
+  retain = false;
+  assert.equal(reader.retainedPages(), null);
+  const wrongPurpose = fuelReader(fuelSource, () => ({...fuelSource, purpose:'display', audience:recipientA, wire}));
+  assert.equal(wrongPurpose.modelText(recipientA), null);
+  assert.equal(wrongPurpose.retainedPages(), null);
+});
+
 test('the complete host series is bounded, exact and withdrawn together', () => {
   let current = frame();
-  const reader = fuelReader(fuelSource, () => current);
+  const reader = fixtureReader(() => current);
   const mark = reader.display().marks[0];
   assert.deepEqual(reader.mark(mark.id, mark.revision), mark);
   const changed = structuredClone(fuelSeries); changed.marks[0].revision = 'v-' + 'c'.repeat(32);
@@ -73,7 +122,7 @@ test('the complete host series is bounded, exact and withdrawn together', () => 
   ]) {
     const invalid = structuredClone(fuelSeries); mutate(invalid);
     current = {...frame(JSON.stringify(invalid)), model:true, retain:true};
-    assert.equal(reader.display(), null); assert.equal(reader.modelText(), null); assert.equal(reader.retainedPages(), null);
+    assert.equal(reader.display(), null); assert.equal(reader.modelText(recipient), null); assert.equal(reader.retainedPages(), null);
   }
   for (const bad of [wire.replace('"buckets":4', '"buckets":3,"buc\\u006bets":4'),
     wire.replace('"buckets":4', '"buckets":4.00000000000000000001'), '['.repeat(32768),
@@ -88,7 +137,7 @@ test('64 bins have bounded legacy cards with every mark and revision, including 
     ...fuelSeries.marks[0], id:'m-'+i.toString(16).padStart(32,'0'), start_secs:start+i,
     measured_microfuel:'1', measured_passes:1, unpriced_passes:0,
   }))};
-  const reader = fuelReader(fuelSource, () => ({...frame(JSON.stringify(series)), retain:true}));
+  const reader = fuelReader(fuelSource, purpose => ({...fuelSource, purpose, wire:JSON.stringify(series)}));
   assert.equal(reader.display().marks.length, 64);
   const pages = reader.retainedPages();
   assert.equal(pages.length, 3);

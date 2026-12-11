@@ -213,7 +213,8 @@ try {
     const {mountFuelPanel} = await import('/web/fuel-panel.mjs');
     const {fuelSource, fuelSeries} = await import('/examples/session-review/fuel-fixture.mjs');
     let allowed = true;
-    const reader = fuelReader(fuelSource, () => ({...fuelSource,display:allowed,wire:JSON.stringify(fuelSeries)}));
+    const reader = fuelReader(fuelSource, purpose => allowed && purpose === 'display'
+      ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
     const surfaces = ['chat', 'forum', 'panel'].map(name => {
       const root = document.createElement('section');
       root.setAttribute('aria-label',name);

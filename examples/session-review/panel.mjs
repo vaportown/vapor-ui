@@ -29,8 +29,8 @@ let saving = false;
 let generation = 0;
 let fuelPanel, fuelReview;
 const fuelScope = () => ({instance: instanceId, publisher: 'example.team', generation});
-const sampleFuel = fuelReader(fuelSource, () => ({...fuelSource, display: true, model: false, retain: false,
-  wire: JSON.stringify(fuelSeries)}));
+const sampleFuel = fuelReader(fuelSource, purpose => purpose === 'display'
+    ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];

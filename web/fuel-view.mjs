@@ -53,6 +53,7 @@ function project(wire, mode) {
   if (!uint(start, Number.MAX_SAFE_INTEGER) || !uint(width, 0xffffffff) || !width ||
       !uint(count, maxBins) || !count || !Number.isSafeInteger(start + count * width) ||
       !Array.isArray(series.marks) || series.marks.length !== count) return null;
+  const showDate = utc(start).split('T')[0] !== utc(start + count * width - 1).split('T')[0];
   const seen = new Set();
   const marks = [];
   let micro = 0n, measured = 0, unpriced = 0, peak = 0n;
@@ -69,7 +70,7 @@ function project(wire, mode) {
     if (amount > peak) peak = amount;
     seen.add(item.id);
     marks.push({id: item.id, revision: item.revision, interval: interval(item.start_secs, item.start_secs + width),
-      range: compactInterval(item.start_secs, item.start_secs + width, false),
+      range: compactInterval(item.start_secs, item.start_secs + width, showDate),
       amount, detail: quantity(amount, item.measured_passes, item.unpriced_passes)});
   }
   return Object.freeze({
@@ -88,19 +89,24 @@ export function fuelText(series) {
     ...series.marks.map(mark => mark.interval + ' · ' + mark.detail + ' · ' + mark.id + ' / ' + mark.revision)].join('\n');
 }
 
-/** A host-owned readAdmission returns the current decision and aggregate synchronously.
- * hostId and grantId come from the selected local reader. A panel document cannot supply them. */
+/**
+ * The host resolves each purpose to its own current aggregate or null. For model access,
+ * it must match the supplied context against an existing recipient and return that same
+ * opaque object. Documents and saved presentations supply neither sources nor recipients.
+ */
 export function fuelReader({hostId, grantId}, readAdmission) {
   if (typeof hostId !== 'string' || !hostId || hostId.length > 256 || new TextEncoder().encode(hostId).length > 256 ||
       /\p{Cc}/u.test(hostId) || !id(grantId, 'f-') || typeof readAdmission !== 'function') {
     throw new TypeError('Invalid Fuel reader');
   }
-  function read(purpose) {
+  function read(purpose, audience) {
+    if (purpose === 'model' && (audience === null || typeof audience !== 'object')) return null;
     try {
-      const admission = readAdmission();
+      const admission = readAdmission(purpose, audience);
       if (!admission || typeof admission !== 'object') return null;
       const field = name => Object.getOwnPropertyDescriptor(admission, name)?.value;
-      if (field('hostId') !== hostId || field('grantId') !== grantId || field(purpose) !== true) return null;
+      if (field('hostId') !== hostId || field('grantId') !== grantId || field('purpose') !== purpose) return null;
+      if (purpose === 'model' && field('audience') !== audience) return null;
       const mode = field('mode');
       return project(field('wire'), mode === undefined ? 'live' : mode);
     } catch {
@@ -113,8 +119,8 @@ export function fuelReader({hostId, grantId}, readAdmission) {
       const series = read('display');
       return series ? fuelText(series) : unavailable;
     },
-    modelText() {
-      const series = read('model');
+    modelText(audience) {
+      const series = read('model', audience);
       return series ? fuelText(series) : null;
     },
     retainedPages() {

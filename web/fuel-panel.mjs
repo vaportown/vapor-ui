@@ -26,7 +26,7 @@ export function mountFuelPanel(root, reader) {
   function button(label, action) {
     const node = element('button', label);
     node.type = 'button';
-    node.addEventListener('click', () => { if (!closed) action(); });
+    node.addEventListener('click', () => { if (!closed && root.contains(node)) action(); });
     return node;
   }
   function update() {
@@ -53,7 +53,9 @@ export function mountFuelPanel(root, reader) {
     root.append(header, range, element('strong', series.detail));
     if (selected && !series.marks.some(mark => mark.id === selected.id && mark.revision === selected.revision)) selected = null;
     if (asText) {
-      root.append(element('pre', fuelText(series)));
+      const text = element('pre', fuelText(series));
+      text.className = 'vapor-fuel-text';
+      root.append(text);
       return;
     }
     offset = Math.min(offset, Math.floor((series.marks.length - 1) / pageSize) * pageSize);

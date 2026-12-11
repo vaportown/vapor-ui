@@ -39,7 +39,8 @@ try {
   db.close();
   db = openPanelStore(path);
   if (readPanel(db, desk).presentation === 'fuel.window') {
-    const reader = fuelReader(fuelSource, () => ({...fuelSource, wire:JSON.stringify(fuelSeries), display:true}));
+    const reader = fuelReader(fuelSource, purpose => purpose === 'display'
+    ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
     console.log(reader.text());
   }
   showPersonalTable(db, desk, chosen.generation);

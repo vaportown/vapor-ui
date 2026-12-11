@@ -8,7 +8,8 @@ import {fuelSource, fuelSeries} from './fuel-fixture.mjs';
 
 const index = Number(process.argv[2] ?? 0);
 if (process.argv[2] === '--fuel') {
-  const reader = fuelReader(fuelSource, () => ({...fuelSource, display:true, wire:JSON.stringify(fuelSeries)}));
+  const reader = fuelReader(fuelSource, purpose => purpose === 'display'
+    ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
   console.log(reader.text());
 } else if (!Number.isInteger(index) || !frames[index]) {
   console.error('Choose a snapshot from 0 to ' + (frames.length - 1));
