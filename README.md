@@ -54,6 +54,16 @@ node scripts/check-browser.mjs
 
 The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
 
+## Choose a panel palette
+
+Vapor is the default palette. Linen has warm paper and umber surfaces. Fjord has cool mist and slate surfaces. Each has a light and a dark appearance. Both increased-contrast appearances use Vapor’s shared 7∶1 inks. Project slot identities, status indicators and provider marks keep their shared values across all palettes.
+
+Set `data-vapor-palette="linen"` or `"fjord"` on the document root. The appearance follows the system preference. On a nested panel set both the palette and `data-vapor-appearance` on that element. Swift clients can call `VaporPalette.linen.color(.surfacePanel, in: .light)`. Rust clients can call `PaletteFamily::Fjord.color(Appearance::Dark, Role::SurfacePanel)`. TypeScript clients can call `vaporColor("surface.panel", "dark", "fjord")`. The returned token includes the 256-color index and named ANSI fallback.
+
+A userspace project can keep its own palette file across framework updates. The example Studio pack uses Linen for light reading and Fjord after dark. Compile it against the current framework with `cargo run --quiet --locked -p vapor-ui-gen -- --palette-file fixtures/studio-palette.json --emit css > studio.css`. The same command emits `swift`, `rust` or `typescript`. Each output contains the standard roles and the additional family. [Studio pack](fixtures/studio-palette.json)
+
+To author a family, add a lowercase ID to `town.vapor.panel-palettes` in the pack. A pack may supply its own DTCG base colors or reference published base aliases. Choose distinct IDs for new colors and families. Point the two surfaces and two inks in each normal appearance at base colors. Keep both inks darker than both light surfaces and lighter than both dark surfaces. The generator checks all four pairings at 4.5∶1 in sRGB and the standard xterm-256 palette. Use named dark and light ANSI fallbacks for terminals with user-defined 16-color palettes. Regenerate the bindings with the command above. New semantic roles inherit their shipped values.
+
 ## Try an editable session panel
 
 The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example stores comments in the current tab's memory. It runs offline once the local files have loaded.

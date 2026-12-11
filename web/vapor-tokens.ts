@@ -91,3 +91,43 @@ export const vaporColors = {
 
 export type VaporAppearance = keyof typeof vaporColors;
 export type VaporColorRole = keyof typeof vaporColors.light;
+
+const panelPalettes = {
+  fjord: {
+    light: {
+      "ink.primary": { hex: "#152e3d", index256: 235, ansi16: "black" },
+      "ink.secondary": { hex: "#3c5768", index256: 240, ansi16: "brightBlack" },
+      "surface.field": { hex: "#dce9ef", index256: 254, ansi16: "white" },
+      "surface.panel": { hex: "#f2f9fc", index256: 255, ansi16: "brightWhite" },
+    },
+    dark: {
+      "ink.primary": { hex: "#e3f2fa", index256: 255, ansi16: "brightWhite" },
+      "ink.secondary": { hex: "#aac5d5", index256: 152, ansi16: "white" },
+      "surface.field": { hex: "#101f2a", index256: 233, ansi16: "black" },
+      "surface.panel": { hex: "#1b2f3b", index256: 235, ansi16: "black" },
+    },
+  },
+  linen: {
+    light: {
+      "ink.primary": { hex: "#34271e", index256: 235, ansi16: "black" },
+      "ink.secondary": { hex: "#665140", index256: 239, ansi16: "brightBlack" },
+      "surface.field": { hex: "#eee2cf", index256: 223, ansi16: "white" },
+      "surface.panel": { hex: "#fff6e6", index256: 230, ansi16: "brightWhite" },
+    },
+    dark: {
+      "ink.primary": { hex: "#f7e6ce", index256: 230, ansi16: "brightWhite" },
+      "ink.secondary": { hex: "#d0b99f", index256: 187, ansi16: "white" },
+      "surface.field": { hex: "#211b17", index256: 234, ansi16: "black" },
+      "surface.panel": { hex: "#302720", index256: 235, ansi16: "black" },
+    },
+  },
+} as const;
+
+export type VaporPalette = 'vapor' | keyof typeof panelPalettes;
+export function vaporColor(role: VaporColorRole, appearance: VaporAppearance, palette: VaporPalette = 'vapor') {
+  if (palette !== 'vapor' && Object.hasOwn(panelPalettes, palette) && (appearance === 'light' || appearance === 'dark')) {
+    const patch = panelPalettes[palette][appearance];
+    if (Object.hasOwn(patch, role)) return patch[role as keyof typeof patch];
+  }
+  return vaporColors[appearance][role];
+}

@@ -31,6 +31,12 @@ try {
       contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html'}[ext]});
   });
   await page.goto('https://fixture.invalid/examples/session-review/index.html');
+  await page.emulateMedia({colorScheme:'light',contrast:'no-preference'});
+  await page.getByLabel('Palette').selectOption('linen');
+  assert.equal(await page.locator('.paper').first().evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(255, 246, 230)');
+  await page.getByLabel('Appearance').selectOption('dark');
+  await page.getByLabel('Palette').selectOption('fjord');
+  assert.equal(await page.locator('.paper').first().evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(27, 47, 59)');
   const first = page.locator('td').first();
   await first.waitFor();
   assert.equal(await page.locator('tbody tr').count(),3);

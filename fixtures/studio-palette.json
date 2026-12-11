@@ -1,0 +1,21 @@
+{
+  "$type": "color",
+  "$extensions": {
+    "town.vapor.panel-palettes": {
+      "studio": {
+        "light": {
+          "surface.field": "{base.eee2cf-white}",
+          "surface.panel": "{base.fff6e6-brightWhite}",
+          "ink.primary": "{base.34271e-black}",
+          "ink.secondary": "{base.665140-brightBlack}"
+        },
+        "dark": {
+          "surface.field": "{base.101f2a-black}",
+          "surface.panel": "{base.1b2f3b-black}",
+          "ink.primary": "{base.e3f2fa-brightWhite}",
+          "ink.secondary": "{base.aac5d5-white}"
+        }
+      }
+    }
+  }
+}

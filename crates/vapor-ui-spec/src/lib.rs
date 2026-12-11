@@ -4,7 +4,7 @@
 
 #[rustfmt::skip]
 mod generated;
-pub use generated::{Appearance, Color, Role};
+pub use generated::{Appearance, Color, PaletteFamily, Role};
 
 impl Role {
     // spec[impl ui.chip.palette-roles]

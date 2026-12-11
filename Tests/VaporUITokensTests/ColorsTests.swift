@@ -6,6 +6,20 @@ import XCTest
 import VaporUITokens
 
 final class ColorsTests: XCTestCase {
+    func testPaletteColorsPreserveStatusAndIncreasedContrast() {
+        XCTAssertEqual(VaporPalette.linen.color(.surfaceField, in: .light).rgb, 0xeee2cf)
+        XCTAssertEqual(VaporPalette.fjord.color(.surfaceField, in: .dark).index256, 233)
+        for palette in VaporPalette.allCases {
+            for mode in VaporAppearance.allCases {
+                for role in VaporColorRole.allCases where
+                    mode == .lightContrast || mode == .darkContrast ||
+                    !(role.rawValue.hasPrefix("surface.") || role.rawValue.hasPrefix("ink.")) {
+                    XCTAssertEqual(palette.color(role, in: mode), role.color(in: mode))
+                }
+            }
+        }
+    }
+
     func testAllAppearanceAndTerminalColorsMatchTheSharedFixture() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

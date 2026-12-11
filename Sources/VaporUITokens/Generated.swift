@@ -126,3 +126,31 @@ public enum VaporColorRole: String, CaseIterable, Sendable {
         }
     }
 }
+
+public enum VaporPalette: String, CaseIterable, Sendable {
+    case vapor
+    case `fjord`
+    case `linen`
+
+    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {
+        switch (self, appearance, role) {
+        case (.`fjord`, .light, .inkPrimary): return VaporColorToken(rgb: 0x152e3d, index256: 235, ansi16: "black")
+        case (.`fjord`, .light, .inkSecondary): return VaporColorToken(rgb: 0x3c5768, index256: 240, ansi16: "brightBlack")
+        case (.`fjord`, .light, .surfaceField): return VaporColorToken(rgb: 0xdce9ef, index256: 254, ansi16: "white")
+        case (.`fjord`, .light, .surfacePanel): return VaporColorToken(rgb: 0xf2f9fc, index256: 255, ansi16: "brightWhite")
+        case (.`fjord`, .dark, .inkPrimary): return VaporColorToken(rgb: 0xe3f2fa, index256: 255, ansi16: "brightWhite")
+        case (.`fjord`, .dark, .inkSecondary): return VaporColorToken(rgb: 0xaac5d5, index256: 152, ansi16: "white")
+        case (.`fjord`, .dark, .surfaceField): return VaporColorToken(rgb: 0x101f2a, index256: 233, ansi16: "black")
+        case (.`fjord`, .dark, .surfacePanel): return VaporColorToken(rgb: 0x1b2f3b, index256: 235, ansi16: "black")
+        case (.`linen`, .light, .inkPrimary): return VaporColorToken(rgb: 0x34271e, index256: 235, ansi16: "black")
+        case (.`linen`, .light, .inkSecondary): return VaporColorToken(rgb: 0x665140, index256: 239, ansi16: "brightBlack")
+        case (.`linen`, .light, .surfaceField): return VaporColorToken(rgb: 0xeee2cf, index256: 223, ansi16: "white")
+        case (.`linen`, .light, .surfacePanel): return VaporColorToken(rgb: 0xfff6e6, index256: 230, ansi16: "brightWhite")
+        case (.`linen`, .dark, .inkPrimary): return VaporColorToken(rgb: 0xf7e6ce, index256: 230, ansi16: "brightWhite")
+        case (.`linen`, .dark, .inkSecondary): return VaporColorToken(rgb: 0xd0b99f, index256: 187, ansi16: "white")
+        case (.`linen`, .dark, .surfaceField): return VaporColorToken(rgb: 0x211b17, index256: 234, ansi16: "black")
+        case (.`linen`, .dark, .surfacePanel): return VaporColorToken(rgb: 0x302720, index256: 235, ansi16: "black")
+        default: return role.color(in: appearance)
+        }
+    }
+}
