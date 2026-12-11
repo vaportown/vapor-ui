@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: FSL-1.1-MIT
 """Compile a personal pack in a consumer that also imports the published SDK types."""
 
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -20,13 +21,24 @@ with TemporaryDirectory() as directory:
             run("cargo", "run", "--quiet", "--locked", "-p", "vapor-ui-gen", "--", "--palette-file",
                 "fixtures/studio-palette.json", "--emit", target, cwd=ROOT, stdout=output)
 
+    pack = json.loads((ROOT / "fixtures/studio-palette.json").read_text())
+    palettes = pack["$extensions"]["town.vapor.panel-palettes"]
+    palettes["panel"] = palettes.pop("studio")
+    (work / "panel.json").write_text(json.dumps(pack))
+    with (work / "panel.rs").open("w") as output:
+        run("cargo", "run", "--quiet", "--locked", "-p", "vapor-ui-gen", "--", "--palette-file",
+            work / "panel.json", "--emit", "rust", cwd=ROOT, stdout=output)
     run("rustc", "--edition=2024", "--crate-type=rlib", "--crate-name=vapor_ui_spec",
         ROOT / "crates/vapor-ui-spec/src/lib.rs", "--out-dir", work)
     (work / "main.rs").write_text("""
 mod studio;
+mod panel;
 use vapor_ui_spec::{Appearance, Color, PanelPalette, Role};
 fn read(palette: &dyn PanelPalette, role: Role) -> Color { palette.color(Appearance::Dark, role) }
-fn main() { assert_eq!(read(&studio::StudioPalette, Role::SurfaceField).rgb, 0x101f2a); }
+fn main() {
+    assert_eq!(read(&studio::StudioPalette, Role::SurfaceField).rgb, 0x101f2a);
+    assert_eq!(read(&panel::PanelPalette, Role::SurfaceField).rgb, 0x101f2a);
+}
 """)
     run("rustc", "--edition=2024", "--extern", f"vapor_ui_spec={work}/libvapor_ui_spec.rlib",
         work / "main.rs", "-o", work / "rust-consumer")

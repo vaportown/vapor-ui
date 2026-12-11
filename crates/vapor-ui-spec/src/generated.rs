@@ -150,8 +150,6 @@ const COLORS: [[Color; 19]; 4] = [
     ],
 ];
 
-use crate::PanelPalette;
-
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FjordPalette;
 impl FjordPalette {
@@ -169,7 +167,7 @@ impl FjordPalette {
         }
     }
 }
-impl PanelPalette for FjordPalette {
+impl crate::PanelPalette for FjordPalette {
     fn color(&self, appearance: Appearance, role: Role) -> Color {
         (*self).color(appearance, role)
     }
@@ -192,7 +190,7 @@ impl LinenPalette {
         }
     }
 }
-impl PanelPalette for LinenPalette {
+impl crate::PanelPalette for LinenPalette {
     fn color(&self, appearance: Appearance, role: Role) -> Color {
         (*self).color(appearance, role)
     }

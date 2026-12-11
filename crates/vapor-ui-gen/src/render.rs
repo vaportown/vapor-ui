@@ -129,7 +129,7 @@ fn web(themes: &[Palette]) -> (String, String) {
     (css, ts)
 }
 
-fn family_rust(id: &str, patches: &[Palette; 2]) -> String {
+fn family_rust(id: &str, patches: &[Palette; 2], sdk: &str) -> String {
     let name = format!("{}Palette", pascal(id));
     let mut s = format!(
         "\n#[derive(Clone, Copy, Debug, Default)]\npub struct {name};\nimpl {name} {{\n    pub const fn color(self, appearance: Appearance, role: Role) -> Color {{\n        match (appearance, role) {{\n"
@@ -140,7 +140,7 @@ fn family_rust(id: &str, patches: &[Palette; 2]) -> String {
         }
     }
     s.push_str("            _ => role.color(appearance),\n        }\n    }\n}\n");
-    writeln!(s, "impl PanelPalette for {name} {{\n    fn color(&self, appearance: Appearance, role: Role) -> Color {{\n        (*self).color(appearance, role)\n    }}\n}}").unwrap();
+    writeln!(s, "impl {sdk}::PanelPalette for {name} {{\n    fn color(&self, appearance: Appearance, role: Role) -> Color {{\n        (*self).color(appearance, role)\n    }}\n}}").unwrap();
     s
 }
 
@@ -186,14 +186,14 @@ fn web_patch(id: &str, patches: &[Palette; 2], ts: &mut String, css: &mut String
 
 pub(super) fn pack_outputs(families: &Families) -> [(&'static str, String); 4] {
     let notice = "// Generated from a Vapor panel palette pack.\n";
-    let mut rs = format!("{notice}use vapor_ui_spec::{{Appearance, Color, PanelPalette, Role}};\n");
+    let mut rs = format!("{notice}use vapor_ui_spec::{{Appearance, Color, Role}};\n");
     let mut sw = format!("{notice}import VaporUITokens\n");
     let mut ts = String::from(notice);
     let mut css = String::from(
         "/* Generated from a Vapor panel palette pack. Load after vapor-tokens.css. */\n",
     );
     for (id, patches) in families {
-        rs.push_str(&family_rust(id, patches));
+        rs.push_str(&family_rust(id, patches, "vapor_ui_spec"));
         sw.push_str(&family_swift(id, patches));
         web_patch(id, patches, &mut ts, &mut css);
     }
@@ -210,9 +210,8 @@ pub(super) fn outputs(themes: &[Palette], families: &Families) -> [(&'static str
     let mut rs = rust(themes);
     let mut sw = swift(themes);
     let variants = families.keys().map(|id| pascal(id)).collect::<Vec<_>>();
-    rs.push_str("\nuse crate::PanelPalette;\n");
     for (id, patches) in families {
-        rs.push_str(&family_rust(id, patches));
+        rs.push_str(&family_rust(id, patches, "crate"));
         sw.push_str(&family_swift(id, patches));
         web_patch(id, patches, &mut ts, &mut css);
     }
