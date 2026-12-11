@@ -1,6 +1,8 @@
 # Vapor UI
 
-Shared color roles for Vapor’s native apps, terminal and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast and dark with increased contrast.
+Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
+
+[Use the colors](#use-the-colors) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
 ## Use the colors
 
@@ -135,6 +137,15 @@ For a native implementation, encode each ordered preimage in the [version 1 test
 ## Source releases
 
 Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commit and its declared version. The command checks that GitHub has enabled immutable releases before dispatching. The publishing workflow uses its own repository identity. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and checks that GitHub marked the published release and its two assets immutable.
+
+## Vapor suite
+
+- **[vapor.town](https://vapor.town)**: product overview, interactive tools, and documentation ([vapor.town/docs](https://vapor.town/docs))
+- **[Vapor Engineering Vocabulary](https://vapor.town/vocab)**: design engineering terms, live specimens, and visual lint rules
+- **[vapor](https://github.com/vaportown/vapor)**: CLI and daemon for Claude Code, Codex, and Antigravity ([vapor.town/harness](https://vapor.town/harness))
+- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: native macOS menu bar app, desktop session window, and iOS companion ([vapor.town/app](https://vapor.town/app))
+- **[vapor-spec](https://github.com/vaportown/vapor-spec)**: shared glossary, behaviour specs, and offline checker
+- **[vapor-diagrams](https://github.com/vaportown/vapor-diagrams)**: deterministic light and dark architecture SVGs sharing Vapor color tokens
 
 ## License
 
