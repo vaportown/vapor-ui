@@ -19,6 +19,7 @@ try {
   const assets = new Set([
     '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
     '/examples/session-review/releases.mjs','/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
+    '/web/bounded-view-json.mjs','/web/fuel-view.mjs','/web/fuel-panel.mjs','/web/fuel-panel.css','/examples/session-review/fuel-fixture.mjs',
   ]);
   const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
   for (const path of fontPaths) assets.add(path);
@@ -187,6 +188,53 @@ try {
   assert.equal(await first.evaluate(cell => cell === document.activeElement), true);
   await page.getByRole('button', {name: 'Return to current panel'}).click();
   assert.equal(await page.locator('td[data-selected]').count(), 0);
+  // An edit received in chat needs a current personal fork and an explicit Apply.
+  await page.locator('#fuel-edit summary').click();
+  await page.locator('#fuel-proposal').fill('```vapor-view-edit\n{"viewId":"sessions","baseRevision":1,"edits":[{"op":"showFuelWindow"}]}\n```');
+  await page.locator('#review-fuel').click();
+  await page.locator('#apply-fuel').waitFor();
+  await page.locator('#label').fill('My conversation');
+  await page.locator('#column').selectOption('session-name');
+  await page.locator('#rename').click();
+  await page.locator('#apply-fuel').click();
+  assert.equal(await page.locator('#fuel-view').isVisible(), false);
+  await page.locator('#review-fuel').click();
+  await page.locator('#apply-fuel').click();
+  await page.locator('#fuel-view .vapor-fuel-marks button').first().click();
+  assert.match(await page.locator('#fuel-view code').textContent(), /^m-[a-f0-9]{32} \/ v-/);
+  await page.locator('#fuel-view').getByRole('button',{name:'Show text'}).click();
+  assert.match(await page.locator('#fuel-view pre').textContent(), /3 Fuel measured · 4 measured passes · 3 unpriced/);
+  await page.locator('#return-table').click();
+  assert.equal(await page.locator('#board th').first().textContent(),'My conversation');
+
+  // One DOM renderer serves inline and standalone clients; authority changes clear all three.
+  const journeys = await page.evaluate(async () => {
+    const {fuelReader} = await import('/web/fuel-view.mjs');
+    const {mountFuelPanel} = await import('/web/fuel-panel.mjs');
+    const {fuelSource, fuelSeries} = await import('/examples/session-review/fuel-fixture.mjs');
+    let allowed = true;
+    const reader = fuelReader(fuelSource, purpose => allowed && purpose === 'display'
+      ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
+    const surfaces = ['chat', 'forum', 'panel'].map(name => {
+      const root = document.createElement('section');
+      root.setAttribute('aria-label',name);
+      document.body.append(root);
+      return {root, handle:mountFuelPanel(root,reader)};
+    });
+    const same = surfaces.every(surface => surface.root.textContent === surfaces[0].root.textContent);
+    const first = surfaces[0].root.querySelector('li button');
+    first.focus();
+    first.click();
+    const mark = surfaces[0].root.querySelector('code').textContent;
+    allowed = false;
+    for (const surface of surfaces) surface.handle.update();
+    const withdrawn = surfaces.every(s => s.root.textContent === 'Fuel view unavailable.');
+    for (const surface of surfaces) { surface.handle.close(); surface.root.remove(); }
+    return {same,mark,withdrawn};
+  });
+  assert.equal(journeys.same,true);
+  assert.match(journeys.mark,/^m-[a-f0-9]{32} \/ v-/);
+  assert.equal(journeys.withdrawn,true);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');
 } finally {

@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import {boundedViewJSON} from './bounded-view-json.mjs';
+
 // This reference format accepts JSON data. Its only query reads supplied session rows.
 const query = 'sessions.list';
 const fields = new Set(['name', 'status', 'project']);
@@ -156,4 +158,41 @@ export function rebaseView(baseValue, shippedValue, batchValue) {
     conflicts: Object.freeze(conflicts),
     batch,
   });
+}
+
+// A presentation proposal changes how a Sessions fork is drawn. Authoring it cannot
+// open a host query or grant access to a series. The host witnesses the current fork.
+const reviewedPresentations = new WeakSet();
+export const isReviewedFuelPresentation = value => reviewedPresentations.has(value);
+
+export function reviewFuelPresentation(viewValue, scope, source) {
+  const view = parseView(viewValue);
+  if (view.id !== 'sessions' || typeof source !== 'string' || source.length > 1024 ||
+      typeof scope?.instance !== 'string' || typeof scope.publisher !== 'string' ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(scope.instance) ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(scope.publisher) ||
+      !Number.isSafeInteger(scope.generation) || scope.generation < 1) return null;
+  const lines = source.replaceAll('\r\n', '\n').trimEnd().split('\n');
+  if (lines.shift() !== '```vapor-view-edit' || lines.pop() !== '```') return null;
+  const body = lines.join('\n');
+  const edit = boundedViewJSON(body, 1024, 3);
+  if (edit === null || Array.isArray(edit) || typeof edit !== 'object' ||
+      Object.keys(edit).length !== 3 || edit.viewId !== view.id || edit.baseRevision !== view.revision ||
+      !Array.isArray(edit.edits) || edit.edits.length !== 1) return null;
+  const operation = edit.edits[0];
+  if (!operation || typeof operation !== 'object' || Array.isArray(operation) ||
+      Object.keys(operation).length !== 1 || operation.op !== 'showFuelWindow') return null;
+  const expected = {viewId: view.id, baseRevision: view.revision, edits: [{op: 'showFuelWindow'}]};
+  const fence = '```vapor-view-edit\n' + JSON.stringify(expected) + '\n```';
+  const review = Object.freeze({instance: scope.instance, publisher: scope.publisher, generation: scope.generation,
+    table: JSON.stringify(view), source: fence});
+  reviewedPresentations.add(review);
+  return review;
+}
+
+export function fuelPresentationApplies(review, view, scope) {
+  if (!isReviewedFuelPresentation(review)) return false;
+  const current = reviewFuelPresentation(view, scope, review.source);
+  return current !== null && review.instance === current.instance && review.publisher === current.publisher &&
+    review.generation === current.generation && review.table === current.table;
 }

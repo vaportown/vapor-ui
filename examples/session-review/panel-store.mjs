@@ -3,7 +3,7 @@
 import {createHash} from 'node:crypto';
 import {statSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import {applyViewEdits, parseView, rebaseView} from '../../web/view-document.mjs';
+import {applyViewEdits, parseView, rebaseView, fuelPresentationApplies, isReviewedFuelPresentation} from '../../web/view-document.mjs';
 
 const applicationId = 0x5655504c; // "VUPL" in the SQLite file header.
 const schema = `
@@ -40,6 +40,13 @@ export function openPanelStore(path) {
     } else if (version !== 1) {
       throw new Error('Unsupported panel store version');
     }
+    // A v1 reader sees the intact table edition. The optional side table contains
+    // only a presentation choice, never aggregate data, source IDs or capabilities.
+    db.exec(`CREATE TABLE IF NOT EXISTS fuel_presentations (
+      instance TEXT NOT NULL, publisher TEXT NOT NULL, generation INTEGER NOT NULL,
+      PRIMARY KEY (instance, publisher, generation),
+      FOREIGN KEY (instance, publisher, generation) REFERENCES editions(instance, publisher, generation)
+    ) STRICT`);
     db.exec('COMMIT');
     return db;
   } catch (error) {
@@ -62,7 +69,10 @@ function edition(db, instance, publisher, generation) {
   if (digest(row.document) !== row.digest) throw new Error('Stored release digest mismatch');
   const base = parseView(JSON.parse(row.document));
   const batch = JSON.parse(row.edits);
-  return {generation, digest: row.digest, base, batch, view: applyViewEdits(base, batch)};
+  const fuel = db.prepare('SELECT 1 FROM fuel_presentations WHERE instance=? AND publisher=? AND generation=?')
+    .get(instance, publisher, generation);
+  return {generation, digest: row.digest, base, batch, view: applyViewEdits(base, batch),
+    presentation: fuel ? 'fuel.window' : 'sessions.list'};
 }
 
 export function readPanel(db, {instance, publisher}) {
@@ -91,11 +101,13 @@ function change(db, scope, expected, resolve) {
     if ((current?.generation ?? 0) !== expected) return {status: 'stale'};
     const candidate = resolve(current, {instance, publisher});
     if (candidate.status === 'conflict') return candidate;
+    if (candidate.status === 'stale') return candidate;
     const {base, batch} = candidate;
+    const presentation = candidate.presentation ?? current?.presentation ?? 'sessions.list';
     const text = JSON.stringify(base);
     const hash = digest(text);
     const edits = JSON.stringify(batch);
-    if (current?.digest === hash && JSON.stringify(current.batch) === edits) {
+    if (current?.digest === hash && JSON.stringify(current.batch) === edits && current.presentation === presentation) {
       return {status: 'current', generation: expected};
     }
     // A second publisher may independently use the same view ID and revision.
@@ -106,6 +118,10 @@ function change(db, scope, expected, resolve) {
     const generation = expected + 1;
     db.prepare(`INSERT INTO editions (instance, publisher, generation, digest, edits)
       VALUES (?, ?, ?, ?, ?)`).run(instance, publisher, generation, hash, edits);
+    if (presentation === 'fuel.window') {
+      db.prepare('INSERT INTO fuel_presentations(instance,publisher,generation) VALUES (?,?,?)')
+        .run(instance, publisher, generation);
+    }
     db.prepare(`INSERT INTO active (instance, publisher, generation) VALUES (?, ?, ?)
       ON CONFLICT (instance) DO UPDATE SET generation=excluded.generation`).run(instance, publisher, generation);
     db.exec('COMMIT');
@@ -138,4 +154,22 @@ export function replaceEdits(db, scope, expected, edits) {
 export function restoreEdition(db, scope, expected, previous) {
   if (!Number.isSafeInteger(previous) || previous < 1) throw new TypeError('Invalid edition');
   return change(db, scope, expected, (_current, {instance, publisher}) => edition(db, instance, publisher, previous));
+}
+
+
+export function applyFuelPresentation(db, scope, review) {
+  if (!isReviewedFuelPresentation(review)) throw new TypeError('Review the presentation in this client first');
+  return change(db, scope, review.generation, current => {
+    if (!current || !fuelPresentationApplies(review, current.view, {...scope, generation: current.generation})) {
+      return {status: 'stale'};
+    }
+    return {...current, presentation: 'fuel.window'};
+  });
+}
+
+export function showPersonalTable(db, scope, expected) {
+  return change(db, scope, expected, current => {
+    if (!current) throw new Error('Unknown panel');
+    return {...current, presentation: 'sessions.list'};
+  });
 }
