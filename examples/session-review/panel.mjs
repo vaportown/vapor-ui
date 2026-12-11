@@ -1,6 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
-import fixture from '../../fixtures/session-view.json' with {type: 'json'};
+import {firstRelease as fixture, activityRelease} from './releases.mjs';
 import {applyViewEdits, parseView, rebaseView} from '../../web/view-document.mjs';
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
@@ -326,16 +326,14 @@ el('rename').onclick = () => {
   }
 };
 el('upgrade').onclick = () => {
-  const shipped = {...fixture, revision: 2, title: 'Session activity',
-    columns: fixture.columns.map(c => c.id === 'session-status' ? {...c, label: 'Activity'} : c)};
-  const result = rebaseView(base, shipped, batch);
+  const result = rebaseView(base, activityRelease, batch);
   if (result.disposition === 'conflict') {
     el('update').textContent = 'Update needs review. Your current panel is still active. Conflicts: ' +
       result.conflicts.map(c => c.id + ' / ' + c.field).join(', ');
     return;
   }
   view = result.view;
-  base = parseView(shipped);
+  base = parseView(activityRelease);
   batch = result.batch;
   selected.clear();
   el('update').textContent = 'Revision 2 applied. Compatible personal edits were kept.';
