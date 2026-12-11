@@ -77,7 +77,7 @@ test('upstream deletion and ID rebinding require a decision for local renames', 
   const v2 = upgrade();
   v2.columns.splice(0, 1);
   v2.columns[0].field = 'name';
-  const result = rebaseView(base, v2, batch(rename('session-name', 'Task'), rename('session-status', 'State')));
+  const result = rebaseView(base, v2, batch(rename('session-name', 'Conversation'), rename('session-status', 'State')));
   assert.deepEqual(result.conflicts, [
     {id:'session-name', field:'label', reason:'deleted'},
     {id:'session-status', field:'field', reason:'rebound'},
@@ -103,7 +103,7 @@ test('invalid or stale inputs fail before applying any changes', () => {
     batch(title('One'), title('Two')), batch(hide('missing-column')),
     batch(...base.columns.map(c => hide(c.id))),
     batch(title('Mine'), {op: 'setQuery', query: 'sessions.stop'}),
-    batch({...rename('session-name', 'Task'), href: '/private'}),
+    batch({...rename('session-name', 'Conversation'), href: '/private'}),
     batch(title('A\u001b[31m')), batch(title('A'.repeat(97))),
     {...batch(), edits: new Array(2)}, {...batch(), edits: Array(33).fill(title('Mine'))},
   ]) {
