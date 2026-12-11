@@ -171,8 +171,10 @@ test('a reviewed edit retains personal forks, rejects stale writers and restores
   const current = review(source);
   assert.equal(applyFuelPresentation(db,second,current).status,'stale');
   assert.throws(() => applyFuelPresentation(db,source,{...current}));
+  const rootMembersStart = post.indexOf('{') + 1;
   for (const substitute of ['"keep":true,', '"baseRevi\\u0073ion":1,', '"host_id":"other",']) {
-    assert.equal(reviewFuelPresentation(firstRelease,{...source,generation:1},post.replace('{','{'+substitute)),null);
+    const changedPost = post.slice(0, rootMembersStart) + substitute + post.slice(rootMembersStart);
+    assert.equal(reviewFuelPresentation(firstRelease,{...source,generation:1},changedPost),null);
   }
   assert.deepEqual(applyFuelPresentation(db,source,current),{status:'applied',generation:3});
   db.close(); db=openPanelStore(path);
