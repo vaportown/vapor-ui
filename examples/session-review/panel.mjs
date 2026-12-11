@@ -133,6 +133,7 @@ el('frame').oninput = event => {
   selected.clear();
   render();
 };
+el('palette').onchange = event => { document.documentElement.dataset.vaporPalette = event.target.value; };
 el('theme').onchange = event => { document.documentElement.dataset.vaporAppearance = event.target.value; };
 el('surface').onchange = event => {
   const terminal = event.target.value === 'terminal';

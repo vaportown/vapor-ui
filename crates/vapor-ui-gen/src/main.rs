@@ -1,10 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+mod families;
 mod render;
 
 use serde_json::{Map, Value};
-use std::{collections::BTreeMap, env, fs, path::Path};
+use std::{collections::BTreeMap, env, fs, io::Read, path::Path};
 
 type Result<T> = std::result::Result<T, String>;
 type Palette = BTreeMap<String, Color>;
@@ -86,8 +87,7 @@ fn name(s: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
 }
 
-fn read(source: &str) -> Result<Vec<Palette>> {
-    let doc: Value = serde_json::from_str(source).map_err(|e| e.to_string())?;
+fn read(doc: &Value) -> Result<Vec<Palette>> {
     if doc["$type"] != "color" {
         return Err("expected color tokens".into());
     }
@@ -126,17 +126,73 @@ fn read(source: &str) -> Result<Vec<Palette>> {
     Ok(themes)
 }
 
+fn read_pack(
+    doc: &Value,
+    families: &families::Families,
+    pack: &mut Value,
+) -> Result<families::Families> {
+    if pack["$type"] != "color" {
+        return Err("expected a color token pack".into());
+    }
+    let mut bases = object(&doc["base"], "base")?.clone();
+    if let Some(extra) = pack.get("base") {
+        for (id, color) in object(extra, "pack base")? {
+            if bases.insert(id.clone(), color.clone()).is_some() {
+                return Err(format!("pack redefines shipped color {id}"));
+            }
+        }
+    }
+    pack["base"] = Value::Object(bases);
+    let additional = families::read(pack)?;
+    if additional.is_empty() || additional.keys().any(|id| families.contains_key(id)) {
+        return Err("pack requires a distinct palette identifier".into());
+    }
+    Ok(additional)
+}
+
 fn run() -> Result<()> {
-    let check = match env::args().skip(1).collect::<Vec<_>>().as_slice() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let doc: Value = serde_json::from_str(include_str!("../../../tokens/vapor.tokens.json"))
+        .map_err(|e| e.to_string())?;
+    let themes = read(&doc)?;
+    let families = families::read(&doc)?;
+    let args: Vec<_> = env::args().skip(1).collect();
+    let check = match args.as_slice() {
         [] => false,
         [flag] if flag == "--check" => true,
-        _ => return Err("usage: vapor-ui-gen [--check]".into()),
+        [input, path, emit, target] if input == "--palette-file" && emit == "--emit" => {
+            let suffix = match target.as_str() {
+                "rust" => ".rs",
+                "swift" => ".swift",
+                "css" => ".css",
+                "typescript" => ".ts",
+                _ => return Err("expected rust, swift, css or typescript".into()),
+            };
+            const MAX_PACK_BYTES: u64 = 256 * 1024;
+            let mut source = String::new();
+            fs::File::open(path)
+                .map_err(|e| e.to_string())?
+                .take(MAX_PACK_BYTES + 1)
+                .read_to_string(&mut source)
+                .map_err(|e| e.to_string())?;
+            if source.len() as u64 > MAX_PACK_BYTES {
+                return Err("palette pack exceeds 256 KiB".into());
+            }
+            let mut pack = serde_json::from_str(&source).map_err(|e| e.to_string())?;
+            let additional = read_pack(&doc, &families, &mut pack)?;
+            for (file, content) in render::pack_outputs(&additional) {
+                if file.ends_with(suffix) {
+                    print!("{content}");
+                }
+            }
+            return Ok(());
+        }
+        _ => return Err(
+            "usage: vapor-ui-gen [--check | --palette-file PATH --emit rust|swift|css|typescript]"
+                .into(),
+        ),
     };
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let source =
-        fs::read_to_string(root.join("tokens/vapor.tokens.json")).map_err(|e| e.to_string())?;
-    let themes = read(&source)?;
-    for (file, content) in render::outputs(&themes) {
+    for (file, content) in render::outputs(&themes, &families) {
         let path = root.join(file);
         if check {
             if fs::read_to_string(path).as_deref().ok() != Some(&content) {
@@ -169,21 +225,57 @@ mod tests {
     fn invalid_aliases_and_incomplete_appearances_fail_before_emission() {
         let mut input = source();
         input["appearance"]["dark"]["ink"]["primary"]["$value"] = "{base.missing}".into();
-        assert!(
-            read(&input.to_string())
-                .unwrap_err()
-                .contains("undefined base")
-        );
+        assert!(read(&input).unwrap_err().contains("undefined base"));
         let mut input = source();
         input["appearance"]["light"]["provider"]
             .as_object_mut()
             .unwrap()
             .remove("claude");
-        assert!(
-            read(&input.to_string())
-                .unwrap_err()
-                .contains("inconsistent role set")
+        assert!(read(&input).unwrap_err().contains("inconsistent role set"));
+    }
+
+    #[test]
+    fn a_personal_pack_inherits_shipped_colors_and_cannot_redefine_shipped_ids() {
+        let doc = source();
+        let mut families = families::read(&doc).unwrap();
+        let mut pack: Value =
+            serde_json::from_str(include_str!("../../../fixtures/studio-palette.json")).unwrap();
+        let extra = read_pack(&doc, &families, &mut pack.clone()).unwrap();
+        families.extend(extra);
+        assert_eq!(
+            families["studio"][0]["surface.field"].hex,
+            families["linen"][0]["surface.field"].hex
         );
+        assert_eq!(
+            families["studio"][1]["ink.primary"].index,
+            families["fjord"][1]["ink.primary"].index
+        );
+        assert!(
+            read_pack(&doc, &families, &mut pack.clone())
+                .unwrap_err()
+                .contains("distinct palette")
+        );
+        pack["base"]["000000-black"] = Value::Null;
+        assert!(
+            read_pack(&doc, &families, &mut pack)
+                .unwrap_err()
+                .contains("redefines shipped color")
+        );
+    }
+
+    #[test]
+    fn palette_patches_reject_hidden_role_changes_and_unreadable_terminal_fallbacks() {
+        let key = "town.vapor.panel-palettes";
+        let mut doc = source();
+        doc["$extensions"][key]["linen"]["light"]["provider.claude"] = "{base.invalid}".into();
+        assert!(families::read(&doc).is_err());
+        let mut doc = source();
+        let ink = doc["$extensions"][key]["linen"]["dark"]["ink.primary"].clone();
+        doc["$extensions"][key]["linen"]["dark"]["surface.panel"] = ink;
+        assert!(families::read(&doc).is_err());
+        let mut doc = source();
+        doc["base"]["34271e-black"]["$extensions"]["town.vapor.terminal"]["index256"] = 231.into();
+        assert!(families::read(&doc).unwrap_err().contains("contrast"));
     }
 
     #[test]

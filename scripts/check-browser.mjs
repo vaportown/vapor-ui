@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright-core";
 import { resolvePinnedBrowserPath, pinnedChromiumLaunchOptions } from "./pinned-browser.cjs";
-import { vaporColors } from "../web/vapor-tokens.ts";
+import { vaporColor, vaporColors } from "../web/vapor-tokens.ts";
 
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(await readFile(join(dirname(require.resolve("playwright-core/package.json")), "browsers.json")));
@@ -22,13 +22,13 @@ try {
     const page = await context.newPage();
     await page.setContent('<div id="sample" style="background-color:var(--vapor-surface-panel);color:var(--vapor-ink-primary)">Fixture project</div>');
     await page.addStyleTag({ content: css });
-    async function check(mode) {
+    async function check(mode, palette = "vapor") {
       const sample = await page.locator("#sample").evaluate((el) => {
         const css = getComputedStyle(el);
         const values = Object.fromEntries(Array.from(css).filter(k=>k.startsWith("--vapor-")).map(k=>[k,css.getPropertyValue(k).trim()]));
         return { values, bg: css.backgroundColor, ink: css.color };
       });
-      const expected = vaporColors[mode];
+      const expected = Object.fromEntries(Object.keys(vaporColors[mode]).map(role => [role, vaporColor(role, mode, palette)]));
       assert.deepEqual(sample.values, Object.fromEntries(Object.entries(expected).map(([role,c])=>["--vapor-"+role.replace(".","-"),c.hex])));
       const rgb = (hex) => "rgb(" + hex.slice(1).match(/../g).map(v=>parseInt(v,16)).join(", ") + ")";
       assert.equal(sample.bg, rgb(expected["surface.panel"].hex));
@@ -40,6 +40,23 @@ try {
         await check(colorScheme+(contrast==="more"?"Contrast":""));
       }
     }
+    for (const palette of ["linen", "fjord"]) {
+      await page.evaluate(palette => document.documentElement.dataset.vaporPalette = palette, palette);
+      for (const colorScheme of ["light", "dark"]) {
+        for (const contrast of ["no-preference", "more"]) {
+          await page.emulateMedia({ colorScheme, contrast });
+          const mode = colorScheme + (contrast === "more" ? "Contrast" : "");
+          for (const value of ["", "future-appearance"]) {
+            await page.evaluate(value => document.documentElement.dataset.vaporAppearance = value, value);
+            await check(mode, palette);
+          }
+          const override = colorScheme === "dark" ? "light" : "darkContrast";
+          await page.evaluate(value => document.documentElement.dataset.vaporAppearance = value, override);
+          await check(override, palette);
+        }
+      }
+    }
+    await page.evaluate(() => delete document.documentElement.dataset.vaporPalette);
     await page.evaluate(() => document.documentElement.dataset.vaporAppearance = "future-appearance");
     await check("darkContrast");
     for (const mode of Object.keys(vaporColors)) {

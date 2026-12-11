@@ -6,6 +6,12 @@ public struct VaporColorToken: Sendable, Equatable {
     public let rgb: UInt32
     public let index256: UInt8
     public let ansi16: String
+
+    public init(rgb: UInt32, index256: UInt8, ansi16: String) {
+        self.rgb = rgb
+        self.index256 = index256
+        self.ansi16 = ansi16
+    }
 }
 
 public enum VaporAppearance: String, CaseIterable, Sendable {
@@ -123,6 +129,54 @@ public enum VaporColorRole: String, CaseIterable, Sendable {
             case .surfaceField: return VaporColorToken(rgb: 0x060606, index256: 232, ansi16: "black")
             case .surfacePanel: return VaporColorToken(rgb: 0x000000, index256: 16, ansi16: "black")
             }
+        }
+    }
+}
+
+public struct FjordPalette: VaporPanelPalette {
+    public init() {}
+    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {
+        switch (appearance, role) {
+        case (.light, .inkPrimary): return VaporColorToken(rgb: 0x152e3d, index256: 235, ansi16: "black")
+        case (.light, .inkSecondary): return VaporColorToken(rgb: 0x3c5768, index256: 240, ansi16: "brightBlack")
+        case (.light, .surfaceField): return VaporColorToken(rgb: 0xdce9ef, index256: 254, ansi16: "white")
+        case (.light, .surfacePanel): return VaporColorToken(rgb: 0xf2f9fc, index256: 255, ansi16: "brightWhite")
+        case (.dark, .inkPrimary): return VaporColorToken(rgb: 0xe3f2fa, index256: 255, ansi16: "brightWhite")
+        case (.dark, .inkSecondary): return VaporColorToken(rgb: 0xaac5d5, index256: 152, ansi16: "white")
+        case (.dark, .surfaceField): return VaporColorToken(rgb: 0x101f2a, index256: 233, ansi16: "black")
+        case (.dark, .surfacePanel): return VaporColorToken(rgb: 0x1b2f3b, index256: 235, ansi16: "black")
+        default: return role.color(in: appearance)
+        }
+    }
+}
+
+public struct LinenPalette: VaporPanelPalette {
+    public init() {}
+    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {
+        switch (appearance, role) {
+        case (.light, .inkPrimary): return VaporColorToken(rgb: 0x34271e, index256: 235, ansi16: "black")
+        case (.light, .inkSecondary): return VaporColorToken(rgb: 0x665140, index256: 239, ansi16: "brightBlack")
+        case (.light, .surfaceField): return VaporColorToken(rgb: 0xeee2cf, index256: 223, ansi16: "white")
+        case (.light, .surfacePanel): return VaporColorToken(rgb: 0xfff6e6, index256: 230, ansi16: "brightWhite")
+        case (.dark, .inkPrimary): return VaporColorToken(rgb: 0xf7e6ce, index256: 230, ansi16: "brightWhite")
+        case (.dark, .inkSecondary): return VaporColorToken(rgb: 0xd0b99f, index256: 187, ansi16: "white")
+        case (.dark, .surfaceField): return VaporColorToken(rgb: 0x211b17, index256: 234, ansi16: "black")
+        case (.dark, .surfacePanel): return VaporColorToken(rgb: 0x302720, index256: 235, ansi16: "black")
+        default: return role.color(in: appearance)
+        }
+    }
+}
+
+public enum VaporPalette: String, CaseIterable, VaporPanelPalette {
+    case vapor
+    case `fjord`
+    case `linen`
+
+    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {
+        switch self {
+        case .vapor: return role.color(in: appearance)
+        case .`fjord`: return FjordPalette().color(role, in: appearance)
+        case .`linen`: return LinenPalette().color(role, in: appearance)
         }
     }
 }

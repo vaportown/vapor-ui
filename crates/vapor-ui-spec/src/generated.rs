@@ -149,3 +149,61 @@ const COLORS: [[Color; 19]; 4] = [
         Color { rgb: 0x000000, index256: 16, ansi16: "black" }, // surface.panel
     ],
 ];
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FjordPalette;
+impl FjordPalette {
+    pub const fn color(self, appearance: Appearance, role: Role) -> Color {
+        match (appearance, role) {
+            (Appearance::Light, Role::InkPrimary) => Color { rgb: 0x152e3d, index256: 235, ansi16: "black" },
+            (Appearance::Light, Role::InkSecondary) => Color { rgb: 0x3c5768, index256: 240, ansi16: "brightBlack" },
+            (Appearance::Light, Role::SurfaceField) => Color { rgb: 0xdce9ef, index256: 254, ansi16: "white" },
+            (Appearance::Light, Role::SurfacePanel) => Color { rgb: 0xf2f9fc, index256: 255, ansi16: "brightWhite" },
+            (Appearance::Dark, Role::InkPrimary) => Color { rgb: 0xe3f2fa, index256: 255, ansi16: "brightWhite" },
+            (Appearance::Dark, Role::InkSecondary) => Color { rgb: 0xaac5d5, index256: 152, ansi16: "white" },
+            (Appearance::Dark, Role::SurfaceField) => Color { rgb: 0x101f2a, index256: 233, ansi16: "black" },
+            (Appearance::Dark, Role::SurfacePanel) => Color { rgb: 0x1b2f3b, index256: 235, ansi16: "black" },
+            _ => role.color(appearance),
+        }
+    }
+}
+impl crate::PanelPalette for FjordPalette {
+    fn color(&self, appearance: Appearance, role: Role) -> Color {
+        (*self).color(appearance, role)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LinenPalette;
+impl LinenPalette {
+    pub const fn color(self, appearance: Appearance, role: Role) -> Color {
+        match (appearance, role) {
+            (Appearance::Light, Role::InkPrimary) => Color { rgb: 0x34271e, index256: 235, ansi16: "black" },
+            (Appearance::Light, Role::InkSecondary) => Color { rgb: 0x665140, index256: 239, ansi16: "brightBlack" },
+            (Appearance::Light, Role::SurfaceField) => Color { rgb: 0xeee2cf, index256: 223, ansi16: "white" },
+            (Appearance::Light, Role::SurfacePanel) => Color { rgb: 0xfff6e6, index256: 230, ansi16: "brightWhite" },
+            (Appearance::Dark, Role::InkPrimary) => Color { rgb: 0xf7e6ce, index256: 230, ansi16: "brightWhite" },
+            (Appearance::Dark, Role::InkSecondary) => Color { rgb: 0xd0b99f, index256: 187, ansi16: "white" },
+            (Appearance::Dark, Role::SurfaceField) => Color { rgb: 0x211b17, index256: 234, ansi16: "black" },
+            (Appearance::Dark, Role::SurfacePanel) => Color { rgb: 0x302720, index256: 235, ansi16: "black" },
+            _ => role.color(appearance),
+        }
+    }
+}
+impl crate::PanelPalette for LinenPalette {
+    fn color(&self, appearance: Appearance, role: Role) -> Color {
+        (*self).color(appearance, role)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PaletteFamily { #[default] Vapor, Fjord, Linen }
+impl PaletteFamily {
+    pub const fn color(self, appearance: Appearance, role: Role) -> Color {
+        match self {
+            Self::Vapor => role.color(appearance),
+            Self::Fjord => FjordPalette.color(appearance, role),
+            Self::Linen => LinenPalette.color(appearance, role),
+        }
+    }
+}
