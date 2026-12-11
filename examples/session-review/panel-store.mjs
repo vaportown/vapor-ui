@@ -3,7 +3,7 @@
 import {createHash} from 'node:crypto';
 import {statSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import {applyViewEdits, parseView, rebaseView, fuelPresentationApplies, isReviewedFuelPresentation} from '../../web/view-document.mjs';
+import {applyViewEdits, parseView, rebaseView, reviewedColumnBatch, fuelPresentationApplies, isReviewedFuelPresentation} from '../../web/view-document.mjs';
 
 const applicationId = 0x5655504c; // "VUPL" in the SQLite file header.
 const schema = `
@@ -47,6 +47,31 @@ export function openPanelStore(path) {
       PRIMARY KEY (instance, publisher, generation),
       FOREIGN KEY (instance, publisher, generation) REFERENCES editions(instance, publisher, generation)
     ) STRICT`);
+    // Previous readers can still load all headings, hidden columns and old editions.
+    db.exec(`CREATE TABLE IF NOT EXISTS column_orders (
+      instance TEXT NOT NULL, publisher TEXT NOT NULL, generation INTEGER NOT NULL, ids TEXT NOT NULL,
+      PRIMARY KEY (instance, publisher, generation),
+      FOREIGN KEY (instance, publisher, generation) REFERENCES editions(instance, publisher, generation)
+    ) STRICT`);
+    // Older writers use the same transactional active pointer but have no
+    // column_orders row of their own. Preserve a compatible personal order.
+    // A publisher upgrade needs the current reader's three-way merge.
+    const shape = row => `(SELECT json_group_array(json_array(c.value ->> 'id', c.value ->> 'field') ORDER BY c.key)
+      FROM editions e JOIN releases r ON r.publisher=e.publisher AND r.digest=e.digest, json_each(r.document,'$.columns') c
+      WHERE e.instance=${row}.instance AND e.publisher=${row}.publisher AND e.generation=${row}.generation)`;
+    db.exec(`CREATE TRIGGER IF NOT EXISTS carry_column_order BEFORE UPDATE OF generation ON active
+      WHEN EXISTS (SELECT 1 FROM column_orders WHERE instance=OLD.instance AND publisher=OLD.publisher
+                   AND generation=OLD.generation AND ids != 'null')
+       AND NOT EXISTS (SELECT 1 FROM column_orders WHERE instance=NEW.instance AND publisher=NEW.publisher
+                       AND generation=NEW.generation)
+      BEGIN
+        SELECT CASE WHEN OLD.publisher != NEW.publisher OR
+          ${shape('OLD')} IS NOT ${shape('NEW')}
+          THEN RAISE(ABORT, 'A newer panel reader is needed to merge this column order') END;
+        INSERT INTO column_orders(instance,publisher,generation,ids)
+          SELECT NEW.instance,NEW.publisher,NEW.generation,ids FROM column_orders
+          WHERE instance=OLD.instance AND publisher=OLD.publisher AND generation=OLD.generation;
+      END`);
     db.exec('COMMIT');
     return db;
   } catch (error) {
@@ -69,6 +94,9 @@ function edition(db, instance, publisher, generation) {
   if (digest(row.document) !== row.digest) throw new Error('Stored release digest mismatch');
   const base = parseView(JSON.parse(row.document));
   const batch = JSON.parse(row.edits);
+  const order = db.prepare('SELECT ids FROM column_orders WHERE instance=? AND publisher=? AND generation=?')
+    .get(instance, publisher, generation);
+  if (order && order.ids !== 'null') batch.edits.push({op: 'orderColumns', ids: JSON.parse(order.ids)});
   const fuel = db.prepare('SELECT 1 FROM fuel_presentations WHERE instance=? AND publisher=? AND generation=?')
     .get(instance, publisher, generation);
   return {generation, digest: row.digest, base, batch, view: applyViewEdits(base, batch),
@@ -106,8 +134,11 @@ function change(db, scope, expected, resolve) {
     const presentation = candidate.presentation ?? current?.presentation ?? 'sessions.list';
     const text = JSON.stringify(base);
     const hash = digest(text);
-    const edits = JSON.stringify(batch);
-    if (current?.digest === hash && JSON.stringify(current.batch) === edits && current.presentation === presentation) {
+    const order = batch.edits.find(edit => edit.op === 'orderColumns');
+    const legacy = {...batch, edits: batch.edits.filter(edit => edit.op !== 'orderColumns')};
+    const edits = JSON.stringify(legacy);
+    const canonicalBatch = order ? {...legacy, edits: [...legacy.edits, order]} : legacy;
+    if (current?.digest === hash && JSON.stringify(current.batch) === JSON.stringify(canonicalBatch) && current.presentation === presentation) {
       return {status: 'current', generation: expected};
     }
     // A second publisher may independently use the same view ID and revision.
@@ -118,6 +149,11 @@ function change(db, scope, expected, resolve) {
     const generation = expected + 1;
     db.prepare(`INSERT INTO editions (instance, publisher, generation, digest, edits)
       VALUES (?, ?, ?, ?, ?)`).run(instance, publisher, generation, hash, edits);
+    if (order || current?.batch.edits.some(edit => edit.op === 'orderColumns')) {
+      // Record explicit restoration by a current reader, including the shipped order.
+      db.prepare('INSERT INTO column_orders(instance, publisher, generation, ids) VALUES (?, ?, ?, ?)')
+        .run(instance, publisher, generation, JSON.stringify(order?.ids ?? null));
+    }
     if (presentation === 'fuel.window') {
       db.prepare('INSERT INTO fuel_presentations(instance,publisher,generation) VALUES (?,?,?)')
         .run(instance, publisher, generation);
@@ -171,5 +207,13 @@ export function showPersonalTable(db, scope, expected) {
   return change(db, scope, expected, current => {
     if (!current) throw new Error('Unknown panel');
     return {...current, presentation: 'sessions.list'};
+  });
+}
+
+export function applyReviewedColumnOrder(db, scope, review) {
+  return change(db, scope, review?.generation, current => {
+    if (!current) return {status: 'stale'};
+    const batch = reviewedColumnBatch(review, current.base, current.batch, {...scope, generation: current.generation});
+    return batch ? {base: current.base, batch} : {status: 'stale'};
   });
 }

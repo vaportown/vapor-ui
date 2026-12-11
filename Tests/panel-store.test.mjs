@@ -175,3 +175,27 @@ test('simultaneous first open and compare-and-swap use one local authority', asy
   assert.deepEqual(counts(db), [1, 3, 1]);
   db.close();
 });
+
+test('chat column order is scoped to the reviewed edition and older readers retain the personal table', async t => {
+  const {reviewColumnOrder} = await import('../web/view-document.mjs');
+  const {applyReviewedColumnOrder} = await import('../examples/session-review/panel-store.mjs');
+  const path = databasePath(t);
+  let db = seed(path);
+  const before = readPanel(db, desk);
+  const ids = before.view.columns.map(col => col.id).reverse();
+  const post = '```vapor-view-edit\n' + JSON.stringify({viewId:before.view.id, baseRevision:1, edits:[{op:'orderColumns',ids}]}) + '\n```';
+  const review = reviewColumnOrder(before.view,{...desk,generation:before.generation},post);
+  assert.deepEqual(applyReviewedColumnOrder(db,desk,review),{status:'applied',generation:3});
+  assert.deepEqual(applyReviewedColumnOrder(db,desk,review),{status:'stale'});
+  db.close();
+  db = openPanelStore(path);
+  try {
+    assert.deepEqual(labels(readPanel(db,desk)),['Project','Status','Conversation']);
+    const legacy = JSON.parse(db.prepare('SELECT edits FROM editions WHERE instance=? AND generation=3').get(desk.instance).edits);
+    assert.deepEqual(legacy.edits,rename('Conversation').edits);
+    assert.equal(installRelease(db,desk,3,activityRelease).status,'applied');
+    assert.deepEqual(labels(readPanel(db,desk)),['Project','Activity','Conversation']);
+    assert.equal(restoreEdition(db,desk,4,2).status,'applied');
+    assert.deepEqual(labels(readPanel(db,desk)),['Conversation','Status','Project']);
+  } finally { db.close(); }
+});

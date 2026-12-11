@@ -18,7 +18,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   const assets = new Set([
     '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
-    '/examples/session-review/releases.mjs','/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
+    '/examples/session-review/releases.mjs','/examples/session-review/style.css','/web/view-document.mjs','/web/column-order.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
     '/web/bounded-view-json.mjs','/web/fuel-view.mjs','/web/fuel-panel.mjs','/web/fuel-panel.css','/examples/session-review/fuel-fixture.mjs',
   ]);
   const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
@@ -190,6 +190,25 @@ try {
   assert.equal(await page.locator('td[data-selected]').count(), 0);
   // An edit received in chat needs a current personal fork and an explicit Apply.
   await page.locator('#fuel-edit summary').click();
+  const projectFirst = ['session-project','session-name','session-status'];
+  const move = JSON.stringify({viewId:'sessions', baseRevision:1, edits:[{op:'orderColumns', ids:projectFirst}]});
+  await page.locator('#fuel-proposal').fill('```vapor-view-edit\n' + move + '\n```');
+  await page.locator('#review-fuel').click();
+  assert.match(await page.locator('#fuel-review-status').innerText(), /Project → Session → Status/);
+  const focused = page.locator('tbody tr').first().locator('[data-column="session-name"]');
+  await focused.focus();
+  await focused.press('Space');
+  const beforeMove = await page.evaluate(() => ({
+    ref:document.activeElement.dataset.ref, column:document.activeElement.dataset.column, y:scrollY,
+    selected:document.querySelector('#target').textContent,
+  }));
+  await page.getByRole('button',{name:'Apply column order'}).evaluate(button => button.click());
+  assert.deepEqual(await page.locator('th').allTextContents(), ['Project','Session','Status']);
+  assert.deepEqual(await page.evaluate(() => ({
+    ref:document.activeElement.dataset.ref, column:document.activeElement.dataset.column, y:scrollY,
+    selected:document.querySelector('#target').textContent,
+  })),beforeMove);
+  await page.locator('#reset').click();
   await page.locator('#fuel-proposal').fill('```vapor-view-edit\n{"viewId":"sessions","baseRevision":1,"edits":[{"op":"showFuelWindow"}]}\n```');
   await page.locator('#review-fuel').click();
   await page.locator('#apply-fuel').waitFor();

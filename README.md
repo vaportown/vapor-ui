@@ -93,6 +93,16 @@ node --test Tests/*.test.mjs
 node scripts/check-session-panel.mjs
 ```
 
+To move columns from a chat, paste a `vapor-view-edit` proposal into **Review a chat edit**. For example:
+
+````markdown
+```vapor-view-edit
+{"viewId":"sessions","baseRevision":1,"edits":[{"op":"orderColumns","ids":["session-project","session-name","session-status"]}]}
+```
+````
+
+The review displays the resulting headings. Applying it preserves each cell's source, the selected passage, and a focused cell's position in keyboard navigation. The proposal includes each visible column ID exactly once. Its authority ends when the fork, edition or rendered table changes. Text-only clients use the same column sequence.
+
 ### Keep a personal panel through shipped updates
 
 Run the session-review example in Node 24. It creates a temporary SQLite file and renders both forks against the same synthetic session snapshot.
@@ -102,6 +112,8 @@ node examples/session-review/personal-panel.mjs
 ```
 
 The desktop fork calls its first column **Conversation**. The studio fork calls its status column **State**. When the publisher changes **Status** to **Activity**, the desktop accepts the update with its own wording intact. The studio stays on its previous edition and receives the exact conflicting column and field. A person can replace that edit and retry. The example reopens the database, restores the desktop’s earlier edition, and shows what a stale editor receives. [Runnable example](examples/session-review/personal-panel.mjs)
+
+Personal column ordering is stored per edition. A publisher can change labels, add columns or independently reorder other pairs. The reader combines compatible order changes and keeps new publisher columns with their published neighbors. A conflicting cycle, removed moved column or rebound field leaves the last working edition active. Older readers retain personal headings and hidden columns. An older writer can update a heading or move to a release with the same column structure while preserving the newer order. A structural upgrade uses a reader that understands both orders.
 
 Each host-owned instance has a stable ID and a pinned publisher. The host authenticates publishers, admits releases and grants data access before invoking this sample. A release is identified by its publisher, view ID and revision. All forks of that publisher share its normalized document and SHA-256 digest. Different publishers can use the same view ID and revision. Only definitions and personal edits are persisted. Renderers still receive session rows from their caller. [SQLite store](examples/session-review/panel-store.mjs) · [Shared view operations](web/view-document.mjs)
 

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import {mergeColumnOrder} from './column-order.mjs';
 import {boundedViewJSON} from './bounded-view-json.mjs';
 
 // This reference format accepts JSON data. Its only query reads supplied session rows.
@@ -11,6 +12,7 @@ const editKeys = {
   renameView: ['op', 'title'],
   renameColumn: ['op', 'id', 'label'],
   hideColumn: ['op', 'id'],
+  orderColumns: ['op', 'ids'],
 };
 
 function requireValue(condition, message) {
@@ -78,6 +80,15 @@ function parseBatch(base, value) {
     const op = edit && Object.getOwnPropertyDescriptor(edit, 'op')?.value;
     requireValue(typeof op === 'string' && Object.hasOwn(editKeys, op), 'Unknown view edit');
     record(edit, editKeys[op]);
+    if (op === 'orderColumns') {
+      requireValue(!seen.has('columns:order'), 'Duplicate column order');
+      seen.add('columns:order');
+      list(edit.ids, 16);
+      const ids = edit.ids.map(identifier);
+      requireValue(ids.length === base.columns.length && new Set(ids).size === ids.length &&
+        base.columns.every(column => ids.includes(column.id)), 'Expected every base column exactly once');
+      return Object.freeze({op, ids: Object.freeze(ids)});
+    }
     const target = op === 'renameView' ? null : identifier(edit.id);
     requireValue(!seen.has(target), 'More than one edit for the same target');
     seen.add(target);
@@ -91,7 +102,8 @@ function parseBatch(base, value) {
 
 function apply(base, edits) {
   let title = base.title;
-  let columns = [...base.columns];
+  const order = edits.find(edit => edit.op === 'orderColumns');
+  let columns = order ? order.ids.map(id => base.columns.find(column => column.id === id)) : [...base.columns];
   for (const edit of edits) {
     if (edit.op === 'renameView') title = edit.title;
     if (edit.op === 'hideColumn') columns = columns.filter(column => column.id !== edit.id);
@@ -119,11 +131,18 @@ export function rebaseView(baseValue, shippedValue, batchValue) {
   const personal = apply(base, original.edits);
   const pending = [];
   const conflicts = [];
+  const hidden = new Set(original.edits.filter(edit => edit.op === 'hideColumn').map(edit => edit.id));
   function conflict(id, field, reason) {
     conflicts.push(Object.freeze({id, field, reason}));
   }
 
   for (const edit of original.edits) {
+    if (edit.op === 'orderColumns') {
+      const order = mergeColumnOrder(base, shipped, edit.ids, hidden);
+      if (order.conflict) conflicts.push(Object.freeze(order.conflict));
+      if (order.ids) pending.push(Object.freeze({op: 'orderColumns', ids: order.ids}));
+      continue;
+    }
     if (edit.op === 'renameView') {
       if (edit.title === base.title || edit.title === shipped.title) continue;
       if (shipped.title !== base.title) conflict(base.id, 'title', 'changed');
@@ -165,9 +184,8 @@ export function rebaseView(baseValue, shippedValue, batchValue) {
 const reviewedPresentations = new WeakSet();
 export const isReviewedFuelPresentation = value => reviewedPresentations.has(value);
 
-export function reviewFuelPresentation(viewValue, scope, source) {
-  const view = parseView(viewValue);
-  if (view.id !== 'sessions' || typeof source !== 'string' || source.length > 1024 ||
+function proposedOperation(view, scope, source, maximum, depth) {
+  if (view.id !== 'sessions' || typeof source !== 'string' || source.length > maximum ||
       typeof scope?.instance !== 'string' || typeof scope.publisher !== 'string' ||
       !/^[A-Za-z0-9._:-]{1,128}$/.test(scope.instance) ||
       !/^[A-Za-z0-9._:-]{1,128}$/.test(scope.publisher) ||
@@ -175,11 +193,16 @@ export function reviewFuelPresentation(viewValue, scope, source) {
   const lines = source.replaceAll('\r\n', '\n').trimEnd().split('\n');
   if (lines.shift() !== '```vapor-view-edit' || lines.pop() !== '```') return null;
   const body = lines.join('\n');
-  const edit = boundedViewJSON(body, 1024, 3);
+  const edit = boundedViewJSON(body, maximum, depth);
   if (edit === null || Array.isArray(edit) || typeof edit !== 'object' ||
       Object.keys(edit).length !== 3 || edit.viewId !== view.id || edit.baseRevision !== view.revision ||
       !Array.isArray(edit.edits) || edit.edits.length !== 1) return null;
-  const operation = edit.edits[0];
+  return edit.edits[0];
+}
+
+export function reviewFuelPresentation(viewValue, scope, source) {
+  const view = parseView(viewValue);
+  const operation = proposedOperation(view, scope, source, 1024, 3);
   if (!operation || typeof operation !== 'object' || Array.isArray(operation) ||
       Object.keys(operation).length !== 1 || operation.op !== 'showFuelWindow') return null;
   const expected = {viewId: view.id, baseRevision: view.revision, edits: [{op: 'showFuelWindow'}]};
@@ -195,4 +218,38 @@ export function fuelPresentationApplies(review, view, scope) {
   const current = reviewFuelPresentation(view, scope, review.source);
   return current !== null && review.instance === current.instance && review.publisher === current.publisher &&
     review.generation === current.generation && review.table === current.table;
+}
+
+const reviewedOrders = new WeakSet();
+
+export function reviewColumnOrder(viewValue, scope, source) {
+  const view = parseView(viewValue);
+  const op = proposedOperation(view, scope, source, 2048, 4);
+  if (op?.op !== 'orderColumns') return null;
+  try {
+    const batch = parseBatch(view, {viewId: view.id, baseRevision: view.revision, edits: [op]});
+    const review = Object.freeze({instance: scope.instance, publisher: scope.publisher, generation: scope.generation,
+      table: JSON.stringify(view), ids: batch.edits[0].ids});
+    reviewedOrders.add(review);
+    return review;
+  } catch (error) {
+    if (error instanceof TypeError) return null;
+    throw error;
+  }
+}
+
+// Resolve the reviewed visible IDs against the entire current edition. Keep hidden
+// columns in their own slots and preserve the person's existing headings and hides.
+export function reviewedColumnBatch(review, base, currentBatch, scope) {
+  if (!reviewedOrders.has(review) || review.instance !== scope?.instance ||
+      review.publisher !== scope.publisher || review.generation !== scope.generation) return null;
+  const current = applyViewEdits(base, currentBatch);
+  if (review.table !== JSON.stringify(current)) return null;
+  if (current.columns.every((column, i) => column.id === review.ids[i])) return parseBatch(parseView(base), currentBatch);
+  const previous = currentBatch.edits.find(edit => edit.op === 'orderColumns')?.ids ?? base.columns.map(col => col.id);
+  const visible = new Set(review.ids);
+  let index = 0;
+  const ids = previous.map(id => visible.has(id) ? review.ids[index++] : id);
+  return rebaseView(base, base, {...currentBatch,
+    edits: [...currentBatch.edits.filter(edit => edit.op !== 'orderColumns'), {op: 'orderColumns', ids}]}).batch;
 }

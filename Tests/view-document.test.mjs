@@ -133,3 +133,42 @@ test('the envelope and named query cannot widen what the renderer can read or do
   assert.throws(() => parseView(getter), TypeError);
   assert.equal(executed, false);
 });
+
+test('stable column order merges independent publisher edits and keeps the complete fork on a cycle', () => {
+  const ids = base.columns.map(c => c.id);
+  const [a, b, c] = ids;
+  const order = (...ids) => ({op: 'orderColumns', ids});
+  const personal = batch(rename(a, 'Conversation'), order(b, a, c));
+  const names = v => v.columns.map(x => x.id);
+  assert.deepEqual(names(applyViewEdits(base, personal)), [b, a, c]);
+  const next = upgrade();
+  next.columns[1].label = 'Activity';
+  next.columns.splice(1, 0, {id: 'new-column', field: 'status', label: 'New'});
+  const merged = rebaseView(base, next, personal);
+  assert.equal(merged.disposition, 'rebased');
+  assert.deepEqual(names(merged.view), [b, a, 'new-column', c]);
+  assert.deepEqual(merged.view.columns.map(x => x.label), ['Activity','Conversation','New','Project']);
+  const concurrent = upgrade();
+  concurrent.columns = [base.columns[0], base.columns[2], base.columns[1]];
+  const conflict = rebaseView(base, concurrent, personal);
+  assert.equal(conflict.disposition, 'conflict');
+  assert.deepEqual(conflict.view, applyViewEdits(base, personal));
+  assert.deepEqual(conflict.conflicts, [{id:base.id, field:'columns', reason:'order'}]);
+  assert.throws(() => applyViewEdits(base,batch(order(a,a,c))));
+  assert.throws(() => applyViewEdits(base,batch(order(a,b,'unknown'))));
+  assert.throws(() => applyViewEdits(base,batch(order(a,b))));
+  assert.throws(() => applyViewEdits(base,batch(order(...ids),order(...ids))));
+  const retarget = upgrade();
+  retarget.columns[1].field = 'project';
+  assert.equal(rebaseView(base, retarget, personal).disposition,'conflict');
+});
+
+test('ordering just the visible columns keeps hidden slots and tolerates their later removal', () => {
+  const [a,b,c] = base.columns.map(column => column.id);
+  const edits = batch(hide(b),{op:'orderColumns',ids:[c,b,a]});
+  const same = rebaseView(base, upgrade(), edits);
+  assert.deepEqual(same.batch.edits.find(edit => edit.op === 'orderColumns').ids,[c,b,a]);
+  const removed = upgrade();
+  removed.columns = removed.columns.filter(column => column.id !== b);
+  assert.deepEqual(rebaseView(base,removed,edits).view.columns.map(column => column.id),[c,a]);
+});
