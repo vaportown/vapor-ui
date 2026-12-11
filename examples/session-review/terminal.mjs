@@ -1,0 +1,13 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+import view from '../../fixtures/session-view.json' with {type: 'json'};
+import {projectSessions, terminalText} from '../../web/session-projection.mjs';
+import {frames} from './frames.mjs';
+
+const index = Number(process.argv[2] ?? 0);
+if (!Number.isInteger(index) || !frames[index]) {
+  console.error('Choose a snapshot from 0 to ' + (frames.length - 1));
+  process.exitCode = 1;
+} else {
+  console.log(terminalText(projectSessions(view, frames[index].rows)));
+}

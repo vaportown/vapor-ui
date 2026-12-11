@@ -54,6 +54,21 @@ node scripts/check-browser.mjs
 
 The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
 
+## Try an editable session panel
+
+The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example stores comments in the current tab's memory. It runs offline once the local files have loaded.
+
+From the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1` and open the [session review example](http://127.0.0.1:8080/examples/session-review/). With Node 24 or later, `node examples/session-review/terminal.mjs 1` prints the same projected rows at the second snapshot.
+
+Try renaming **Project** to **Workspace**, then apply the upstream update. The updated title and Activity heading appear alongside your own heading. Reload, rename **Status**, and apply the update again. The two edits address the same heading, so the panel keeps the personal version and identifies the conflict.
+
+The fixture pairs a bounded, versioned session query with ordered columns. The renderer receives an authorized snapshot from its caller. A cell can refer only to name, status or project. Replaying a snapshot has no effects. A selection names its view, revision, snapshot, column and session, with a code-point range and surrounding text for quotes. The prototype exercises the query and update design locally. The production daemon registry, Field persistence and native application renderers are separate integrations. [Example document](fixtures/session-view.json) · [View operations](web/view-document.mjs) · [Product design for view edits](https://github.com/vaportown/vapor-spec/blob/6abd560e6c353b1305aabe2d6718cb057d1e03b0/decisions/0502-view-descriptions-and-typed-operations.md)
+
+```sh
+node --test Tests/*.test.mjs
+node scripts/check-session-panel.mjs
+```
+
 ## Source releases
 
 Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commit and its declared version. The command checks that GitHub has enabled immutable releases before dispatching. The publishing workflow uses its own repository identity. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and checks that GitHub marked the published release and its two assets immutable.

@@ -1,0 +1,97 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
+import {createRequire} from 'node:module';
+import {chromium} from 'playwright-core';
+import {resolvePinnedBrowserPath, pinnedChromiumLaunchOptions} from './pinned-browser.cjs';
+
+const require = createRequire(import.meta.url);
+const manifest = JSON.parse(await readFile(join(dirname(require.resolve('playwright-core/package.json')), 'browsers.json'), 'utf8'));
+const build = manifest.browsers.find(entry => entry.name === 'chromium');
+const executablePath = await resolvePinnedBrowserPath(chromium.executablePath(), [build.revision, ...Object.values(build.revisionOverrides ?? {})]);
+const browser = await chromium.launch({executablePath, headless:true, ...pinnedChromiumLaunchOptions()});
+try {
+  const page = await browser.newPage({viewport:{width:420,height:900}, offline:true});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const assets = new Set([
+    '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
+    '/examples/session-review/style.css','/web/view-document.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
+  ]);
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== 'https://fixture.invalid' || !assets.has(url.pathname)) {
+      errors.push('Unexpected resource ' + url.pathname);
+      return route.abort();
+    }
+    const ext = url.pathname.split('.').pop();
+    await route.fulfill({body:await readFile(new URL('..' + url.pathname,import.meta.url)),
+      contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html'}[ext]});
+  });
+  await page.goto('https://fixture.invalid/examples/session-review/index.html');
+  const first = page.locator('td').first();
+  await first.waitFor();
+  assert.equal(await page.locator('tbody tr').count(),3);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.equal(overflow,false);
+  await first.focus();
+  await page.keyboard.press('Space');
+  await page.locator('tbody tr').first().locator('td').nth(1).focus();
+  await page.keyboard.press('Shift+Space');
+  assert.equal(await page.locator('[data-selected]').count(),2);
+  // A real text selection anchored within the cell.
+  await first.evaluate(cell => {
+    const range = document.createRange();
+    range.setStart(cell.firstChild,0); range.setEnd(cell.firstChild,7);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(range); cell.click();
+  });
+  await page.locator('#comment').fill('Check chapter');
+  await page.locator('#save').click();
+  assert.match(await page.locator('#notes').innerText(),/“Chapter”.*Check chapter/s);
+  await page.locator('#search').fill('unrelated');
+  assert.equal(await page.locator('#notes li').count(),0);
+  await page.locator('#search').fill('');
+  await page.locator('#frame').focus(); await page.keyboard.press('ArrowRight');
+  assert.match(await page.locator('#board').innerText(),/Needs you/);
+  await page.getByRole('button',{name:'Show source'}).click();
+  assert.equal(await page.locator('#frame').inputValue(),'0');
+  await page.locator('#return').click();
+  assert.equal(await page.locator('#frame').inputValue(),'1');
+
+  await page.locator('#box').check();
+  const a = await first.boundingBox();
+  const b = await page.locator('tbody tr').first().locator('td').nth(1).boundingBox();
+  await page.mouse.move(a.x+3,a.y+3); await page.mouse.down();
+  await page.mouse.move(b.x+b.width-3,b.y+b.height-3,{steps:5}); await page.mouse.up();
+  assert.equal(await page.locator('[data-selected]').count(),2);
+  await page.locator('#box').uncheck();
+  await page.locator('#column').selectOption('session-status');
+  await page.locator('#label').fill('My status');
+  await page.locator('#rename').click(); await page.locator('#upgrade').click();
+  assert.match(await page.locator('#update').innerText(),/needs review/);
+  assert.match(await page.locator('#board').innerText(),/My status/);
+  await page.locator('#reset').click();
+  await page.locator('#column').selectOption('session-project');
+  await page.locator('#label').fill('Workspace');
+  await page.locator('#rename').click(); await page.locator('#upgrade').click();
+  assert.equal(await page.locator('#panel-title').innerText(),'Session activity');
+  assert.deepEqual(await page.locator('th').allTextContents(),['Session','Activity','Workspace']);
+  await page.locator('#surface').selectOption('terminal');
+  assert.match(await page.locator('#terminal').innerText(),/Activity: Needs you\nWorkspace: Trail/);
+  await page.getByRole('button',{name:'Show source'}).click();
+  assert.equal(await page.locator('#panel-title').innerText(),'Sessions');
+  assert.deepEqual(await page.locator('th').allTextContents(),['Session','Status','Project']);
+  assert.equal(await page.locator('#frame').inputValue(),'0');
+  assert.equal(await page.locator('#rename').isDisabled(),true);
+  assert.match(await page.locator('#target').innerText(),/“Chapter”/);
+  await page.locator('#return').click();
+  assert.equal(await page.locator('#panel-title').innerText(),'Session activity');
+  assert.equal(await page.locator('#frame').inputValue(),'1');
+  assert.equal(await page.locator('[data-selected]').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('Offline session panel passed selection, replay, update and terminal journeys.');
+} finally {
+  await browser.close();
+}
