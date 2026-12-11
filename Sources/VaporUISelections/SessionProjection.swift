@@ -120,6 +120,12 @@ public struct VaporSessionProjection: Sendable {
         return Selection(ref: ref, columnID: columnID, text: selected, field: column.field, scalarRange: scalarRange, receipt: wire)
     }
 
+    /// Decode a bounded v1 receipt without losing duplicate keys or leading Unicode scalars.
+    public func resolve(_ receipt: Data) -> Selection? {
+        guard let record = SelectionReceiptJSON.read(receipt) else { return nil }
+        return resolve(record)
+    }
+
     /// Resolve an already parsed JSON object against this authorized projection. A wire reader
     /// should reject duplicate keys before parsing. Return freshly derived text only.
     public func resolve(_ record: [String: Any]) -> Selection? {
