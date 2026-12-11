@@ -165,6 +165,28 @@ try {
   });
   assert.equal(await page.locator('#save').isDisabled(),true);
   assert.equal(await page.locator('[data-selected]').count(),0);
+  // A reopened passage can expand through its containing cell, row and table.
+  await page.getByRole('button', {name: 'Show source'}).click();
+  await page.getByRole('button', {name: 'Select cell', exact: true}).press('Enter');
+  assert.equal(await page.locator('td[data-selected]').count(), 1);
+  assert.doesNotMatch(await page.locator('#target').innerText(), /“/);
+  await page.getByRole('button', {name: 'Select row', exact: true}).press('Enter');
+  assert.deepEqual(await page.locator('td[data-selected]').evaluateAll(cells => cells.map(cell =>
+    [cell.dataset.ref, cell.dataset.column])), [
+    ['session/reader', 'session-name'], ['session/reader', 'session-status'], ['session/reader', 'session-project'],
+  ]);
+  await page.getByLabel('Comment', {exact: true}).fill('Check the entire row');
+  await page.getByRole('button', {name: 'Save selection'}).click();
+  await page.locator('#notes li', {hasText: 'Check the entire row'}).waitFor();
+  await page.reload();
+  await page.locator('#notes li', {hasText: 'Check the entire row'}).getByRole('button', {name: 'Show source'}).click();
+  assert.equal(await page.locator('td[data-selected]').count(), 3);
+  await page.getByRole('button', {name: 'Select table', exact: true}).click();
+  assert.equal(await page.locator('td[data-selected]').count(), 9);
+  assert.equal(await page.getByRole('button', {name: 'Expand selection'}).isDisabled(), true);
+  assert.equal(await first.evaluate(cell => cell === document.activeElement), true);
+  await page.getByRole('button', {name: 'Return to current panel'}).click();
+  assert.equal(await page.locator('td[data-selected]').count(), 0);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');
 } finally {

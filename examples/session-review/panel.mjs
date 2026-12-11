@@ -21,12 +21,26 @@ if (!/^[a-z][a-z0-9-]{0,63}$/.test(fork)) throw new Error('Invalid example fork'
 const instanceId = 'session-review.' + fork;
 const notesKey = 'vapor.session-review.notes.v1.' + instanceId;
 const storeLimit = 512 * 1024;
+const maxNoteTargets = 48;
 let saving = false;
 let generation = 0;
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];
 const cellTarget = (cell, range) => selectionTarget(projected, archive?.frame ?? frame, cell.dataset.ref, cell.dataset.column, range);
+
+// The containing row and table come from the same visible projection as the cells.
+function parentSelection() {
+  if (!selected.size) return null;
+  const targets = [...selected.values()];
+  const first = targets[0];
+  if (targets.length === 1 && first.quote) return 'cell';
+  const wholeCells = targets.every(target => !target.quote);
+  if (targets.every(target => target.ref === first.ref) &&
+      (!wholeCells || targets.length < projected.view.columns.length)) return 'row';
+  if (!wholeCells || targets.length < projected.rows.length * projected.view.columns.length) return 'table';
+  return null;
+}
 
 function showSelection() {
   for (const cell of cellElements()) {
@@ -35,7 +49,12 @@ function showSelection() {
   const summary = [...selected.values()].map(target =>
     target.ref + ' / ' + target.columnId + (target.quote ? ' · “' + target.quote.exact + '”' : ''));
   el('target').textContent = summary.join(' · ') || 'Select a cell.';
-  el('save').disabled = saving || !selected.size || notes.length >= 100;
+  const parent = parentSelection();
+  const expand = el('expand-selection');
+  expand.disabled = !parent;
+  expand.textContent = parent ? 'Select ' + parent : 'Expand selection';
+  if (selected.size > maxNoteTargets) el('target').append(' · Select up to ' + maxNoteTargets + ' cells to save a note.');
+  el('save').disabled = saving || !selected.size || selected.size > maxNoteTargets || notes.length >= 100;
 }
 
 function selectCell(cell, additive, range) {
@@ -46,6 +65,26 @@ function selectCell(cell, additive, range) {
   else selected.set(key(target), target);
   showSelection();
 }
+
+el('expand-selection').onclick = () => {
+  const parent = parentSelection();
+  if (!parent) return;
+  const first = selected.values().next().value;
+  const shownFrame = archive?.frame ?? frame;
+  selected.clear();
+  for (const row of projected.rows) {
+    if (parent !== 'table' && row.ref !== first.ref) continue;
+    for (const cell of row.cells) {
+      if (parent === 'cell' && cell.id !== first.columnId) continue;
+      const target = selectionTarget(projected, shownFrame, row.ref, cell.id);
+      selected.set(key(target), target);
+    }
+  }
+  // Supersede the browser's partial text highlight with the promoted selection.
+  window.getSelection()?.removeAllRanges();
+  showSelection();
+  if (el('expand-selection').disabled) board.querySelector('td[data-selected]')?.focus();
+};
 
 function render() {
   generation++;
@@ -201,7 +240,7 @@ function contextFor(projection, index) {
 
 async function reopen(note) {
   if (!Number.isSafeInteger(note?.frame) || !frames[note.frame] || typeof note.comment !== 'string' ||
-      note.comment.length > 512 || !Array.isArray(note.targets) || !note.targets.length || note.targets.length > 48) return null;
+      note.comment.length > 512 || !Array.isArray(note.targets) || !note.targets.length || note.targets.length > maxNoteTargets) return null;
   const layout = layouts.get(note.targets[0]?.viewDigest);
   if (!layout) return null;
   try {
@@ -272,7 +311,7 @@ function drawNotes() {
   }
 }
 el('save').onclick = async () => {
-  if (saving || !selected.size || notes.length >= 100) return;
+  if (saving || !selected.size || selected.size > maxNoteTargets || notes.length >= 100) return;
   const index = archive?.frame ?? frame;
   const projection = projected;
   const selection = [...selected.values()];

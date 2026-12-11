@@ -78,7 +78,7 @@ The three original regular OpenType files total 374,780 bytes. A browser fetches
 
 ## Try an editable session panel
 
-The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example keeps verified notes in this tab across reloads. Open it with `?fork=studio` for a separately identified personal panel. It runs offline once the local files have loaded.
+The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example keeps verified notes in this tab across reloads. Open it with `?fork=studio` for a separately identified personal panel. It runs offline once the local files have loaded. A selection can expand from a passage to its cell, row and table. Saving a row or table records its visible cells at that frame.
 
 From the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1` and open the [session review example](http://127.0.0.1:8080/examples/session-review/). With Node 24 or later, `node examples/session-review/terminal.mjs 1` prints the same projected rows at the second snapshot.
 
