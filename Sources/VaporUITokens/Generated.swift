@@ -133,6 +133,21 @@ public enum VaporColorRole: String, CaseIterable, Sendable {
     }
 }
 
+public enum VaporTypeface: String, CaseIterable, Sendable {
+    case host
+    case `plexMono`
+    case `plexSans`
+    case `plexSerif`
+    public var postScriptName: String? {
+        switch self {
+        case .host: return nil
+        case .`plexMono`: return "IBMPlexMono-Regular"
+        case .`plexSans`: return "IBMPlexSans-Regular"
+        case .`plexSerif`: return "IBMPlexSerif-Regular"
+        }
+    }
+}
+
 public struct FjordPalette: VaporPanelPalette {
     public init() {}
     public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {
@@ -177,6 +192,13 @@ public enum VaporPalette: String, CaseIterable, VaporPanelPalette {
         case .vapor: return role.color(in: appearance)
         case .`fjord`: return FjordPalette().color(role, in: appearance)
         case .`linen`: return LinenPalette().color(role, in: appearance)
+        }
+    }
+    public var typography: VaporTypography {
+        switch self {
+        case .vapor: return VaporTypography()
+        case .`fjord`: return FjordPalette().typography
+        case .`linen`: return LinenPalette().typography
         }
     }
 }

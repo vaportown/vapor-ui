@@ -31,6 +31,11 @@
         <label>Find saved selections <input type="search" id="search"></label><ul id="notes"></ul>
       </section>
       <section class="paper"><h2>Customize the panel</h2>
+        <details><summary>Typefaces</summary>
+          <label for="font-ui">Interface typeface</label><select id="font-ui" data-type-role="ui"></select>
+          <label for="font-reading">Reading typeface</label><select id="font-reading" data-type-role="reading"></select>
+          <label for="font-code">Code typeface</label><select id="font-code" data-type-role="code"></select>
+        </details>
         <label>Column <select id="column"></select></label>
         <label>New heading <input id="label" maxlength="96"></label>
         <div class="toolbar"><button id="rename" type="button">Rename</button><button id="upgrade" type="button">Try upstream update</button>

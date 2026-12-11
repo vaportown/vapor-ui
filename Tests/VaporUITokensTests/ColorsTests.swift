@@ -6,6 +6,19 @@ import XCTest
 import VaporUITokens
 
 final class ColorsTests: XCTestCase {
+    func testTypefaceDefaultsAndNativeResources() {
+        for palette in VaporPalette.allCases {
+            XCTAssertEqual(palette.typography, VaporTypography())
+        }
+        #if canImport(CoreText) && canImport(SwiftUI)
+        XCTAssertNil(VaporTypeface.host.registeredPostScriptName)
+        for face in [VaporTypeface.plexSans, .plexSerif, .plexMono] {
+            XCTAssertEqual(face.registeredPostScriptName, face.postScriptName)
+            XCTAssertEqual(face.registeredPostScriptName, face.postScriptName)
+        }
+        #endif
+    }
+
     func testPaletteColorsPreserveStatusAndIncreasedContrast() {
         XCTAssertEqual(VaporPalette.linen.color(.surfaceField, in: .light).rgb, 0xeee2cf)
         XCTAssertEqual(VaporPalette.fjord.color(.surfaceField, in: .dark).index256, 233)
