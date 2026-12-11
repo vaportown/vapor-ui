@@ -23,6 +23,7 @@ try {
   const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
   for (const path of fontPaths) assets.add(path);
   const fontsRequested = new Set();
+  let replacementName;
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== 'https://fixture.invalid' || !assets.has(url.pathname)) {
@@ -31,7 +32,9 @@ try {
     }
     const ext = url.pathname.split('.').pop();
     if (ext === 'otf') fontsRequested.add(url.pathname);
-    await route.fulfill({body:await readFile(new URL('..' + url.pathname,import.meta.url)),
+    let body = await readFile(new URL('..' + url.pathname,import.meta.url));
+    if (replacementName && url.pathname.endsWith('/frames.mjs')) body = body.toString().replace('Chapter reader', replacementName);
+    await route.fulfill({body,
       contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html',otf:'font/otf'}[ext]});
   });
   await page.goto('https://fixture.invalid/examples/session-review/index.html');
@@ -115,6 +118,52 @@ try {
   await page.locator('#return').click();
   assert.equal(await page.locator('#panel-title').innerText(),'Session activity');
   assert.equal(await page.locator('#frame').inputValue(),'1');
+  assert.equal(await page.locator('[data-selected]').count(),0);
+  // Reopen the actual persisted receipt after a reload and across two named personal forks.
+  const desk = 'vapor.session-review.notes.v1.session-review.desk';
+  const studio = 'vapor.session-review.notes.v1.session-review.studio';
+  await page.reload();
+  await page.getByRole('button',{name:'Show source'}).click();
+  assert.match(await page.locator('#target').innerText(), /“Chapter”/);
+  const original = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), desk);
+  await page.evaluate(([key, state]) => sessionStorage.setItem(key, JSON.stringify(state)), [studio, original]);
+  await page.goto('https://fixture.invalid/examples/session-review/index.html?fork=studio');
+  await first.waitFor();
+  assert.equal(await page.locator('#notes li').count(), 0);
+  assert.match(await page.locator('#note-status').innerText(), /unavailable/);
+  await first.focus();
+  await page.keyboard.press('Space');
+  await page.locator('#save').click();
+  await page.locator('#notes li').waitFor();
+  const second = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)).entries[0].targets[0], studio);
+  assert.notEqual(second.instanceId, original.entries[0].targets[0].instanceId);
+  assert.equal(second.viewDigest, original.entries[0].targets[0].viewDigest);
+  assert.equal(second.dataDigest, original.entries[0].targets[0].dataDigest);
+
+  // Same source, snapshot ID and coordinates, but replaced data. The saved passage stays hidden.
+  replacementName = 'A🪶読B';
+  await page.goto('https://fixture.invalid/examples/session-review/index.html');
+  await first.waitFor();
+  assert.equal(await page.locator('#notes li').count(), 0);
+  assert.match(await page.locator('#note-status').innerText(), /unavailable/);
+  await first.evaluate(cell => {
+    const range = document.createRange();
+    range.setStart(cell.firstChild, 1); range.setEnd(cell.firstChild, 4);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(range); cell.click();
+  });
+  await page.locator('#save').click();
+  await page.locator('#notes li').waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'Show source'}).click();
+  assert.match(await page.locator('#target').innerText(), /“🪶読”/);
+  const unicode = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)).entries[0].targets[0].quote, desk);
+  assert.deepEqual(unicode, {start:1,end:3,exact:'🪶読',prefix:'A',suffix:'B'});
+  await first.evaluate(cell => {
+    const range = document.createRange();
+    range.setStart(cell.firstChild, 2); range.setEnd(cell.firstChild, 4);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(range); cell.click();
+  });
+  assert.equal(await page.locator('#save').isDisabled(),true);
   assert.equal(await page.locator('[data-selected]').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');

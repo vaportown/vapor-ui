@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 import fixture from '../../fixtures/session-view.json' with {type: 'json'};
 import {applyViewEdits, parseView, rebaseView} from '../../web/view-document.mjs';
-import {projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
+import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
 
 const el = id => document.getElementById(id);
@@ -15,6 +15,14 @@ let projected;
 let archive;
 let selected = new Map();
 const notes = [];
+const layouts = new Map();
+const fork = new URL(location.href).searchParams.get('fork') ?? 'desk';
+if (!/^[a-z][a-z0-9-]{0,63}$/.test(fork)) throw new Error('Invalid example fork');
+const instanceId = 'session-review.' + fork;
+const notesKey = 'vapor.session-review.notes.v1.' + instanceId;
+const storeLimit = 512 * 1024;
+let saving = false;
+let generation = 0;
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];
@@ -27,7 +35,7 @@ function showSelection() {
   const summary = [...selected.values()].map(target =>
     target.ref + ' / ' + target.columnId + (target.quote ? ' · “' + target.quote.exact + '”' : ''));
   el('target').textContent = summary.join(' · ') || 'Select a cell.';
-  el('save').disabled = !selected.size || notes.length >= 100;
+  el('save').disabled = saving || !selected.size || notes.length >= 100;
 }
 
 function selectCell(cell, additive, range) {
@@ -40,9 +48,10 @@ function selectCell(cell, additive, range) {
 }
 
 function render() {
+  generation++;
   const shownFrame = archive?.frame ?? frame;
-  const shownView = archive?.view ?? view;
-  projected = projectSessions(shownView, frames[shownFrame].rows);
+  projected = archive?.projection ?? projectSessions(view, frames[shownFrame].rows);
+  const shownView = projected.view;
   el('archive').hidden = !archive;
   for (const id of ['rename', 'reset', 'column', 'label', 'frame']) el(id).disabled = !!archive;
   el('frame').value = shownFrame;
@@ -73,7 +82,7 @@ function render() {
   board.replaceChildren(table);
   el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
-  el('time').textContent = frames[shownFrame].time;
+  el('time').textContent = archive?.time ?? frames[shownFrame].time;
   el('upgrade').disabled = !!archive || base.revision > 1;
   showSelection();
 }
@@ -84,11 +93,21 @@ function textRange(cell) {
   const range = selection.getRangeAt(0);
   if (range.startContainer !== cell.firstChild || range.endContainer !== cell.firstChild) return;
   const text = cell.textContent;
-  return {start: [...text.slice(0, range.startOffset)].length, end: [...text.slice(0, range.endOffset)].length};
+  const before = text.slice(0, range.startOffset);
+  const through = text.slice(0, range.endOffset);
+  if (!before.isWellFormed() || !through.isWellFormed()) return null;
+  return {start: [...before].length, end: [...through].length};
 }
 board.addEventListener('click', event => {
   const cell = event.target.closest('td');
-  if (cell && !el('box').checked) selectCell(cell, event.shiftKey, textRange(cell));
+  if (cell && !el('box').checked) {
+    const range = textRange(cell);
+    if (range === null) {
+      selected.clear();
+      showSelection();
+      el('target').textContent = 'Select complete characters to save a passage.';
+    } else selectCell(cell, event.shiftKey, range);
+  }
 });
 board.addEventListener('keydown', event => {
   if ((event.key === ' ' || event.key === 'Enter') && event.target.matches('td')) {
@@ -174,6 +193,50 @@ el('surface').onchange = event => {
   showSelection();
 };
 
+function contextFor(projection, index) {
+  // These IDs come from this application's registered panel and authorized frame source.
+  return prepareSelectionReceipts(projection, {instanceId, sourceId: 'demo.session-history',
+    snapshotId: frames[index].id, frame: index});
+}
+
+async function reopen(note) {
+  if (!Number.isSafeInteger(note?.frame) || !frames[note.frame] || typeof note.comment !== 'string' ||
+      note.comment.length > 512 || !Array.isArray(note.targets) || !note.targets.length || note.targets.length > 48) return null;
+  const layout = layouts.get(note.targets[0]?.viewDigest);
+  if (!layout) return null;
+  try {
+    const source = frames[note.frame];
+    const projection = projectSessions(layout, source.rows);
+    const context = await contextFor(projection, note.frame);
+    const targets = await Promise.all(note.targets.map(receipt => context.resolve(receipt)));
+    if (source !== frames[note.frame] || targets.some(t => !t) || new Set(targets.map(key)).size !== targets.length) return null;
+    return {frame:note.frame, time:source.time, projection, targets, comment:note.comment};
+  } catch {
+    // The current source may no longer supply the columns of this historical layout.
+    return null;
+  }
+}
+
+async function restoreNotes() {
+  try {
+    const stored = sessionStorage.getItem(notesKey);
+    if (!stored || stored.length > storeLimit) return;
+    const {views, entries} = JSON.parse(stored);
+    if (!Array.isArray(views) || views.length > 100 || !Array.isArray(entries) || entries.length > 100) return;
+    for (const pair of views) {
+      if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !/^[0-9a-f]{64}$/.test(pair[0])) continue;
+      try { layouts.set(pair[0], parseView(pair[1])); } catch { /* Unavailable authored layout. */ }
+    }
+    for (const entry of entries) {
+      const note = await reopen(entry);
+      if (note) notes.push({frame:note.frame, targets:note.targets, comment:note.comment});
+    }
+    const retained = new Set(notes.map(note => note.targets[0].viewDigest));
+    for (const digest of layouts.keys()) if (!retained.has(digest)) layouts.delete(digest);
+    if (notes.length < entries.length) el('note-status').textContent = 'Some saved sources are unavailable.';
+  } catch { el('note-status').textContent = 'Saved notes are unavailable in this tab.'; }
+}
+
 function drawNotes() {
   const filter = el('search').value.toLowerCase();
   const list = el('notes');
@@ -186,11 +249,21 @@ function drawNotes() {
     li.textContent = text + ' ';
     const button = document.createElement('button');
     button.textContent = 'Show source';
-    button.onclick = () => {
-      archive = note;
+    button.onclick = async () => {
+      const request = ++generation;
+      const fresh = await reopen(note);
+      if (request !== generation) return;
+      if (!fresh) {
+        notes.splice(notes.indexOf(note), 1);
+        drawNotes();
+        el('note-status').textContent = 'This source no longer matches the saved selection.';
+        return;
+      }
+      archive = fresh;
+      el('note-status').textContent = '';
       el('surface').value = 'table';
       el('surface').onchange({target: el('surface')});
-      selected = new Map(note.targets.map(t => [key(t), t]));
+      selected = new Map(fresh.targets.map(t => [key(t), t]));
       render();
       board.querySelector('td[data-selected]')?.focus();
     };
@@ -198,12 +271,39 @@ function drawNotes() {
     list.append(li);
   }
 }
-el('save').onclick = () => {
-  if (!selected.size || notes.length >= 100) return;
-  notes.unshift({frame: archive?.frame ?? frame, view: projected.view, targets: [...selected.values()], comment: el('comment').value.trim()});
-  el('comment').value = '';
-  drawNotes();
+el('save').onclick = async () => {
+  if (saving || !selected.size || notes.length >= 100) return;
+  const index = archive?.frame ?? frame;
+  const projection = projected;
+  const selection = [...selected.values()];
+  const comment = el('comment').value.trim();
+  const request = generation;
+  saving = true;
   showSelection();
+  try {
+    const context = await contextFor(projection, index);
+    if (request !== generation) return;
+    const targets = await Promise.all(selection.map(t => context.capture(t.ref, t.columnId, t.quote)));
+    if (request !== generation) return;
+    const note = {frame:index, targets, comment};
+    layouts.set(targets[0].viewDigest, projection.view);
+    notes.unshift(note);
+    const stored = JSON.stringify({views:[...layouts], entries:notes.map(({frame, targets, comment}) => ({frame, targets, comment}))});
+    try {
+      if (stored.length > storeLimit) throw new RangeError();
+      sessionStorage.setItem(notesKey, stored);
+      el('note-status').textContent = 'Saved in this tab.';
+    } catch {
+      el('note-status').textContent = 'Saved for this page. Tab storage is unavailable or full.';
+    }
+    if (el('comment').value.trim() === comment) el('comment').value = '';
+    drawNotes();
+  } catch {
+    el('note-status').textContent = 'This selection could not be verified.';
+  } finally {
+    saving = false;
+    showSelection();
+  }
 };
 el('search').oninput = drawNotes;
 el('return').onclick = () => {
@@ -248,4 +348,6 @@ el('reset').onclick = () => {
   el('update').textContent = 'Restored the current shipped headings.';
   render();
 };
+await restoreNotes();
+drawNotes();
 render();

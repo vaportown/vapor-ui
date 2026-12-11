@@ -9,7 +9,7 @@ const sessions = [
 ];
 
 export const frames = [
-  {time: '09:40', rows: sessions},
-  {time: '09:42', rows: sessions.map(row => row.id === 'reader' ? {...row, status: 'Needs you'} : row)},
-  {time: '09:45', rows: sessions.map(row => row.id === 'diagram' ? {...row, status: 'Ready'} : row)},
+  {id: 'morning-0940', time: '09:40', rows: sessions},
+  {id: 'morning-0942', time: '09:42', rows: sessions.map(row => row.id === 'reader' ? {...row, status: 'Needs you'} : row)},
+  {id: 'morning-0945', time: '09:45', rows: sessions.map(row => row.id === 'diagram' ? {...row, status: 'Ready'} : row)},
 ];

@@ -78,18 +78,39 @@ The three original regular OpenType files total 374,780 bytes. A browser fetches
 
 ## Try an editable session panel
 
-The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example stores comments in the current tab's memory. It runs offline once the local files have loaded.
+The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example keeps verified notes in this tab across reloads. Open it with `?fork=studio` for a separately identified personal panel. It runs offline once the local files have loaded.
 
 From the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1` and open the [session review example](http://127.0.0.1:8080/examples/session-review/). With Node 24 or later, `node examples/session-review/terminal.mjs 1` prints the same projected rows at the second snapshot.
 
 Try renaming **Project** to **Workspace**, then apply the upstream update. The updated title and Activity heading appear alongside your own heading. Reload, rename **Status**, and apply the update again. The two edits address the same heading, so the panel keeps the personal version and identifies the conflict.
 
-The fixture pairs a bounded, versioned session query with ordered columns. The renderer receives an authorized snapshot from its caller. A cell can refer only to name, status or project. Replaying a snapshot has no effects. A selection names its view, revision, snapshot, column and session, with a code-point range and surrounding text for quotes. The prototype exercises the query and update design locally. The production daemon registry, Field persistence and native application renderers are separate integrations. [Example document](fixtures/session-view.json) · [View operations](web/view-document.mjs) · [Product design for view edits](https://github.com/vaportown/vapor-spec/blob/6abd560e6c353b1305aabe2d6718cb057d1e03b0/decisions/0502-view-descriptions-and-typed-operations.md)
+The fixture pairs a bounded, versioned session query with ordered columns. The renderer receives an authorized snapshot from its caller. A cell can refer only to name, status or project. Replaying a snapshot has no effects. Pointer selection names a view, revision, frame, column and session. To save or reopen a selection, bind that projection to the panel instance and source snapshot, then verify its fingerprints. The prototype exercises the query and update design locally. The production daemon registry, Field persistence and native application renderers are separate integrations. [Example document](fixtures/session-view.json) · [View operations](web/view-document.mjs) · [Product design for view edits](https://github.com/vaportown/vapor-spec/blob/6abd560e6c353b1305aabe2d6718cb057d1e03b0/decisions/0502-view-descriptions-and-typed-operations.md)
 
 ```sh
 node --test Tests/*.test.mjs
 node scripts/check-session-panel.mjs
 ```
+
+### Save and reopen an exact selection
+
+Keep the panel instance ID when editing a fork, and allocate a fresh ID when creating a new fork. Supply the source ID, immutable snapshot identity and zero-based frame from the host's authorized history. IDs are 1–128 ASCII letters, digits, periods, underscores, colons or hyphens. The example uses named fixture instances and frame IDs that survive reopening. Applications can use persistent UUIDs.
+
+```js
+import {prepareSelectionReceipts, projectSessions} from './web/session-projection.mjs';
+
+const snapshot = projectSessions(view, authorizedRows);
+const scope = {instanceId, sourceId, snapshotId, frame};
+const context = await prepareSelectionReceipts(snapshot, scope);
+const saved = await context.capture('session/reader', 'session-name', {start:1, end:3});
+
+// Rebuild the context from the caller's current read grant and registered history.
+const reopened = await authorizedContext.resolve(JSON.parse(JSON.stringify(saved)));
+if (reopened) highlight(reopened);
+```
+
+The synchronous `selectionTarget` remains available during pointer and keyboard interaction. A version 1 receipt adds three SHA-256 digests. The SDK hashes the view and projected rows once per immutable projection and binds each saved target to those hashes, its identities, frame, row, column and optional passage. Reopening returns a freshly derived target when every field matches. A mismatch, a legacy target lacking these identities, or an unavailable historical source leaves the selection unresolved. The host still decides who may read each projected snapshot.
+
+For a native implementation, encode each ordered preimage in the [version 1 test vector](fixtures/selection-receipt-v1.json) as compact UTF-8 JSON without a BOM, spaces between tokens or a trailing newline. Preserve input order, use minimal decimal integers, preserve Unicode scalar values without normalization, and escape only the JSON quotation mark and backslash in these printable strings. Reject unpaired surrogates and compare saved quote strings by their exact scalar sequence, including combining marks. Hash the bytes with SHA-256 and use lowercase hexadecimal. The view tuple holds its schema, ID, revision, query, title and ordered column triples. The data tuple holds ordered row references and displayed cell strings. A selection tuple ends in `null` for a cell or `[start,end]` for a passage. Passage offsets count Unicode scalars, end exclusive, with up to 16 scalars of context on either side. The fixture includes all three domain-separated tuples and the complete expected receipt.
 
 ## Source releases
 
