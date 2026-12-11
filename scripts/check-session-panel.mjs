@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {createRequire} from 'node:module';
+import {checkHostHealthPanel} from './check-host-health-panel.mjs';
 import {chromium} from 'playwright-core';
 import {resolvePinnedBrowserPath, pinnedChromiumLaunchOptions} from './pinned-browser.cjs';
 
@@ -256,6 +257,7 @@ try {
   assert.equal(journeys.withdrawn,true);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');
+  await checkHostHealthPanel(browser);
 } finally {
   await browser.close();
 }

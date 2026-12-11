@@ -78,6 +78,12 @@ let body = palette.typography.reading.font(size: 17, relativeTo: .body, inheriti
 
 The three original regular OpenType files total 374,780 bytes. A browser fetches a selected face locally on first use. System fallback stacks cover missing glyphs. The package includes the upstream SIL Open Font License and its copyright notice. [Pinned IBM Plex source](https://github.com/IBM/plex/tree/ba3013d72a8419a22c758cc51c44e04ac7ea565b/packages) · [Font license](Sources/VaporUITokens/Resources/Plex/LICENSE.txt)
 
+## Inspect a local host recording
+
+Open the [host readings panel](examples/host-health/) from the same local web server as the Sessions example. The panel starts with a synthetic trace. **Open recording** accepts a version 1 NDJSON file from `vapor host health record --count 60 --every-ms 1000`. Use the metric selector and keyboard-accessible slot slider to inspect CPU, disk, memory, network, battery, charging power, temperature or input idle. A shaded interval marks missing slots. Each measured value shows its actual UTC window.
+
+The browser reads the selected file in memory. Opening a file clears example session associations. A host application can use `readHostRecording` and `sessionsDuring` from `web/host-health-view.mjs` with independently scoped host, clock and session intervals. A clock discontinuity or sampling gap starts a new segment. Host-wide values show overlapping work. Attributing usage to an individual process requires separate process evidence.
+
 ## Try an editable session panel
 
 The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example keeps verified notes in this tab across reloads. Open it with `?fork=studio` for a separately identified personal panel. It runs offline once the local files have loaded. A selection can expand from a passage to its cell, row and table. Saving a row or table records its visible cells at that frame.

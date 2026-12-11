@@ -1,0 +1,106 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readHostRecording, sessionsDuring } from '../web/host-health-view.mjs';
+import { recording } from '../examples/host-health/fixture.mjs';
+import { boundedViewJSON } from '../web/bounded-view-json.mjs';
+
+const sample = () => JSON.parse(recording.split('\n')[0]);
+const wire = lines => lines.map(line => JSON.stringify(line)).join('\n') + '\n';
+
+test('reads measured zero, missing values, signed temperatures and local power', () => {
+  const line = sample();
+  line.sample.cpu_busy_basis_points = 0;
+  line.sample.cpu_temperature_millicelsius = -1750;
+  const row = readHostRecording(wire([line])).rows[0];
+  assert.equal(row.values.cpu, 0);
+  assert.equal(row.values.temperature, -1.75);
+  assert.equal(row.values.memoryAvailable, null);
+  assert.equal(row.pluggedIn, true);
+  assert.equal(row.charging, false);
+  assert.equal(boundedViewJSON('{"value":-1}', 100, 3), null);
+});
+
+test('uses slot order and preserves gaps and reset reasons', () => {
+  const line = sample();
+  line.rate_issues.network = 'counter_reset';
+  const backwards = structuredClone(line);
+  backwards.slot = 1;
+  assert.equal(readHostRecording(wire([line,backwards])), null);
+  backwards.slot = 3;
+  const gap = {version:1, kind:'gap', slot:1, slots:2, every_ms:1000, reason:'clock_changed'};
+  const trace = readHostRecording(wire([line,gap,backwards]));
+  assert.equal(trace.slots, 4);
+  assert.equal(trace.rows[1].slots, 2);
+  assert.equal(trace.rows[2].segment, 1);
+  assert.equal(trace.rows[2].between, null);
+  assert.equal(trace.rows[0].values.receive, null);
+  assert.equal(trace.rows[0].networkIssue, 'counter_reset');
+});
+
+test('rejects repeated keys, oversized input, invalid clocks, cadence and discontinuous slot IDs', () => {
+  const first = sample();
+  const json = JSON.stringify(first);
+  assert.equal(readHostRecording(json.replace('"version":1','"version":1,"version":1')), null);
+  assert.equal(readHostRecording(json.replace('"interval_ms":250','"interval_ms":250.00000000000001')), null);
+  assert.equal(readHostRecording(' '.repeat(8193)), null);
+  assert.equal(readHostRecording('\n' + json), null);
+  for (const change of [x => x.slot = 1, x => x.every_ms = 2, x => x.version = 7,
+      x => x.started_at_unix_ms = x.sample.observed_at_unix_ms + 1]) {
+    const line = sample(); change(line); assert.equal(readHostRecording(wire([line])), null);
+  }
+  const gap = slots => ({version:1, kind:'gap', slot:0, every_ms:1000, slots, reason:'missed_schedule'});
+  assert.equal(readHostRecording(wire([gap(3600)])).slots, 3600);
+  assert.equal(readHostRecording(wire([gap(3601)])), null);
+  assert.equal(readHostRecording(wire([{...gap(61),every_ms:60000}])), null);
+  assert.equal(readHostRecording(wire([gap(1), {...gap(1),slot:1,every_ms:2000}])), null);
+});
+
+test('overlap needs the same host, clock, segment and intersecting known half-open intervals', () => {
+  const row = readHostRecording(recording).rows[0];
+  const capture = { host:'desk', clock:'boot-a', segment:0 };
+  const one = { host:'desk', clock:'boot-a', segment:0, id:'one', start:row.start, end:row.end };
+  const two = {...one, id:'two', start:row.start - 1, end:row.start + 1};
+  const invalid = [
+    {...one,id:'older',end:row.start,start:row.start - 4},
+    {...one,id:'later',start:row.end,end:row.end + 4},
+    {...one,id:'other',host:'phone'},
+    {...one,id:'other-boot',clock:'boot-b'},
+    {...one,id:'open',end:null},
+    {...one,id:'prior-clock-window',segment:1},
+  ];
+  const all = [one,two,one,...invalid];
+  assert.deepEqual(sessionsDuring(row,capture,all), ['one','two']);
+  assert.deepEqual(sessionsDuring(row,null,all), []);
+  assert.deepEqual(sessionsDuring(row,{...capture,segment:1},all), []);
+  assert.deepEqual(sessionsDuring({...row,kind:'gap'},capture,all), []);
+});
+
+
+test('an interface change between windows preserves the current valid rate', () => {
+  const first = sample(), second = sample();
+  second.slot = 1;
+  second.started_at_unix_ms += 1000;
+  second.sample.observed_at_unix_ms += 1000;
+  second.between_windows = { cpu: null, network: 'interface_changed' };
+  const rows = readHostRecording(wire([first, second])).rows;
+  assert.equal(rows[0].between, null);
+  assert.equal(rows[1].between.network, 'interface_changed');
+  assert.equal(rows[1].values.receive, 64);
+});
+
+test('long acquisitions and a UTC jump across consecutive measured slots are refused', () => {
+  const first = sample(), next = sample();
+  next.slot = 1;
+  next.started_at_unix_ms += 86400000;
+  next.sample.observed_at_unix_ms += 86400000;
+  assert.equal(readHostRecording(wire([first,next])), null);
+  const gap = {kind:'gap',slot:1,slots:1,version:1,every_ms:1000,reason:'clock_changed'};
+  next.slot = 2;
+  assert.ok(readHostRecording(wire([first,gap,next])));
+  first.every_ms = 60000;
+  first.sample.interval_ms = 15000;
+  first.sample.observed_at_unix_ms = first.started_at_unix_ms + 15000;
+  assert.equal(readHostRecording(wire([first])), null);
+});
