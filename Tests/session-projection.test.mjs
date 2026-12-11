@@ -95,3 +95,41 @@ test('each published native-author preimage produces the frozen version 1 digest
     assert.equal(createHash('sha256').update(JSON.stringify(vector[preimage]), 'utf8').digest('hex'), vector.receipt[digest]);
   }
 });
+
+test('read bounded own row slots and authorized data fields without invoking iterator or accessors', () => {
+  let reads = 0;
+  const rejected = () => { reads++; throw new Error('User accessor executed'); };
+  const input = [Object.assign(Object.create(null), row)];
+  Object.defineProperty(input, Symbol.iterator, {get:rejected});
+  Object.defineProperty(input, 'map', {get:rejected});
+  Object.defineProperty(input[0], 'privateDraft', {get:rejected});
+  Object.defineProperty(input[0], 'status', {get:rejected});
+  const visible = {...view,columns:[view.columns[0],{...view.columns[0],id:'also-name'}]};
+  assert.equal(projectSessions(visible,input).rows[0].cells[1].text, row.name);
+  for (const property of ['id','name']) {
+    const item = {...row};
+    Object.defineProperty(item, property, {enumerable:true, get:rejected});
+    assert.throws(() => projectSessions(visible,[item]), TypeError);
+    const inherited = Object.create({[property]:row[property]});
+    for (const key of ['id','name']) if (key !== property) inherited[key] = row[key];
+    assert.throws(() => projectSessions(visible,[inherited]), TypeError);
+  }
+  const sparse = Array(1);
+  Object.setPrototypeOf(sparse, {0:row});
+  assert.throws(() => projectSessions(visible,sparse), TypeError);
+  const withGetter = [row];
+  Object.defineProperty(withGetter, 0, {enumerable:true,get:rejected});
+  assert.throws(() => projectSessions(visible,withGetter), TypeError);
+  const descriptors = [];
+  const counted = new Proxy(row, {
+    getOwnPropertyDescriptor(subject, field) {
+      descriptors.push(field);
+      return Reflect.getOwnPropertyDescriptor(subject, field);
+    },
+    get:rejected,
+  });
+  const projection = projectSessions(visible,[counted]);
+  assert.deepEqual(descriptors, ['id','name']);
+  assert.throws(() => selectionTarget(projection, 1, 'session/reader','session-name',{get start() { return rejected(); },end:1}), TypeError);
+  assert.equal(reads,0);
+});

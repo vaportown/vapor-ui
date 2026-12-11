@@ -6,24 +6,38 @@ import { parseView } from './view-document.mjs';
 // Only immutable projections produced here can be bound to a saved selection.
 const fingerprints = new WeakMap();
 
+function ownData(record, key) {
+  const property = Object.getOwnPropertyDescriptor(record, key);
+  if (!property?.enumerable || !Object.hasOwn(property, 'value')) throw new TypeError('Expected an own JSON data property');
+  return property.value;
+}
+
 // The host supplies an already authorized snapshot. Only selected fields enter the render tree.
 export function projectSessions(document, rows) {
   const view = parseView(document);
-  if (!Array.isArray(rows) || rows.length > 256) throw new TypeError('Expected at most 256 session rows');
+  if (!Array.isArray(rows)) throw new TypeError('Expected at most 256 session rows');
+  const length = Object.getOwnPropertyDescriptor(rows, 'length').value;
+  if (!Number.isSafeInteger(length) || length < 0 || length > 256) throw new TypeError('Expected at most 256 session rows');
   const ids = new Set();
-  const projected = Array.from(rows, row => {
-    if (!row || typeof row.id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(row.id) || ids.has(row.id))
+  const fields = new Set(view.columns.map(c => c.field));
+  const projected = [];
+  for (let index = 0; index < length; index++) {
+    const row = ownData(rows, index);
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new TypeError('Expected a session row');
+    const id = ownData(row, 'id');
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(id) || ids.has(id))
       throw new TypeError('Expected a unique session ID');
-    ids.add(row.id);
-    const cells = view.columns.map(column => {
-      const value = row[column.field];
+    ids.add(id);
+    const text = new Map();
+    for (const field of fields) {
+      const value = ownData(row, field);
       if (typeof value !== 'string' || value.length > 512) throw new TypeError('Invalid session field');
       // Flatten controls before the same text reaches the terminal, clipboard or DOM.
-      const text = value.replace(/[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u206f]/gu, ' ');
-      return Object.freeze({id: column.id, field: column.field, label: column.label, text});
-    });
-    return Object.freeze({ref: 'session/' + row.id, cells: Object.freeze(cells)});
-  });
+      text.set(field, value.replace(/[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u206f]/gu, ' '));
+    }
+    const cells = view.columns.map(c => Object.freeze({id:c.id, field:c.field, label:c.label, text:text.get(c.field)}));
+    projected.push(Object.freeze({ref: 'session/' + id, cells: Object.freeze(cells)}));
+  }
   const projection = Object.freeze({view, rows: Object.freeze(projected)});
   fingerprints.set(projection, null);
   return projection;
@@ -43,12 +57,14 @@ export function selectionTarget(projection, frame, ref, columnId, range) {
   const target = {viewId: projection.view.id, revision: projection.view.revision, frame, ref, columnId, field: cell.field};
   if (range) {
     const points = [...cell.text];
-    if (!Number.isInteger(range.start) || !Number.isInteger(range.end) || range.start < 0 ||
-      range.start >= range.end || range.end > points.length) throw new RangeError('Invalid text range');
-    target.quote = Object.freeze({start: range.start, end: range.end,
-      exact: points.slice(range.start, range.end).join(''),
-      prefix: points.slice(Math.max(0, range.start - 16), range.start).join(''),
-      suffix: points.slice(range.end, range.end + 16).join('')});
+    const start = ownData(range, 'start');
+    const end = ownData(range, 'end');
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= end || end > points.length)
+      throw new RangeError('Invalid text range');
+    target.quote = Object.freeze({start, end,
+      exact: points.slice(start, end).join(''),
+      prefix: points.slice(Math.max(0, start - 16), start).join(''),
+      suffix: points.slice(end, end + 16).join('')});
   }
   return Object.freeze(target);
 }
@@ -91,7 +107,10 @@ function sameFields(actual, expected) {
 }
 
 /** Bind a caller-authorized projection to its persistent instance and snapshot identities. */
-export async function prepareSelectionReceipts(projection, {instanceId, sourceId, snapshotId, frame}) {
+export async function prepareSelectionReceipts(projection, scope) {
+  const ids = recordValues(scope, 4);
+  if (!ids) throw new TypeError('Expected selection scope data');
+  const {instanceId, sourceId, snapshotId, frame} = ids;
   if (!fingerprints.has(projection) || !Number.isSafeInteger(frame) || frame < 0)
     throw new TypeError('Expected an authorized session projection and frame');
   const identity = {version: 1, instanceId: scopedId(instanceId), sourceId: scopedId(sourceId), snapshotId: scopedId(snapshotId)};
@@ -122,7 +141,7 @@ export async function prepareSelectionReceipts(projection, {instanceId, sourceId
           !Object.entries(identity).every(([key, value]) => fields[key] === value)) return null;
       const hasQuote = Object.hasOwn(fields, 'quote');
       const quote = hasQuote ? recordValues(fields.quote, 5) : undefined;
-      if (hasQuote && !quote) return null;
+      if (hasQuote && (!quote || !Object.hasOwn(quote, 'start') || !Object.hasOwn(quote, 'end'))) return null;
       try {
         const fresh = await capture(fields.ref, fields.columnId, quote);
         if (hasQuote && !sameFields(quote, fresh.quote)) return null;
