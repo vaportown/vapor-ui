@@ -57,6 +57,8 @@ try {
   assert.match(await page.locator('#board').innerText(),/Needs you/);
   await page.getByRole('button',{name:'Show source'}).click();
   assert.equal(await page.locator('#frame').inputValue(),'0');
+  await page.locator('#return').click();
+  assert.equal(await page.locator('#frame').inputValue(),'1');
 
   await page.locator('#box').check();
   const a = await first.boundingBox();
@@ -77,7 +79,17 @@ try {
   assert.equal(await page.locator('#panel-title').innerText(),'Session activity');
   assert.deepEqual(await page.locator('th').allTextContents(),['Session','Activity','Workspace']);
   await page.locator('#surface').selectOption('terminal');
-  assert.match(await page.locator('#terminal').innerText(),/Activity: Working\nWorkspace: Trail/);
+  assert.match(await page.locator('#terminal').innerText(),/Activity: Needs you\nWorkspace: Trail/);
+  await page.getByRole('button',{name:'Show source'}).click();
+  assert.equal(await page.locator('#panel-title').innerText(),'Sessions');
+  assert.deepEqual(await page.locator('th').allTextContents(),['Session','Status','Project']);
+  assert.equal(await page.locator('#frame').inputValue(),'0');
+  assert.equal(await page.locator('#rename').isDisabled(),true);
+  assert.match(await page.locator('#target').innerText(),/“Chapter”/);
+  await page.locator('#return').click();
+  assert.equal(await page.locator('#panel-title').innerText(),'Session activity');
+  assert.equal(await page.locator('#frame').inputValue(),'1');
+  assert.equal(await page.locator('[data-selected]').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');
 } finally {

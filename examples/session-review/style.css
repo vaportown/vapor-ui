@@ -18,3 +18,5 @@ td { cursor: pointer; } :focus-visible, td[data-selected] { outline: 2px solid v
 #target, #time, pre { font: .9rem/1.5 ui-monospace,monospace; } pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 #notes { padding-inline-start: 1.3rem; } #notes li { padding: .2rem 0; overflow-wrap: anywhere; }
 @media (max-width: 34rem) { th, td { font-size: .9rem; } .toolbar { gap: .25rem .6rem; } }
+
+[hidden] { display: none !important; }

@@ -12,12 +12,13 @@ let batch = {viewId: base.id, baseRevision: base.revision, edits: []};
 let view = base;
 let frame = 0;
 let projected;
+let archive;
 let selected = new Map();
 const notes = [];
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];
-const cellTarget = (cell, range) => selectionTarget(projected, frame, cell.dataset.ref, cell.dataset.column, range);
+const cellTarget = (cell, range) => selectionTarget(projected, archive?.frame ?? frame, cell.dataset.ref, cell.dataset.column, range);
 
 function showSelection() {
   for (const cell of cellElements()) {
@@ -39,20 +40,25 @@ function selectCell(cell, additive, range) {
 }
 
 function render() {
-  projected = projectSessions(view, frames[frame].rows);
+  const shownFrame = archive?.frame ?? frame;
+  const shownView = archive?.view ?? view;
+  projected = projectSessions(shownView, frames[shownFrame].rows);
+  el('archive').hidden = !archive;
+  for (const id of ['rename', 'reset', 'column', 'label', 'frame']) el(id).disabled = !!archive;
+  el('frame').value = shownFrame;
   const table = document.createElement('table');
   table.setAttribute('aria-labelledby', 'panel-title');
   const headings = table.createTHead().insertRow();
   const previous = el('column').value;
   el('column').replaceChildren();
-  for (const column of view.columns) {
+  for (const column of shownView.columns) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = column.label;
     headings.append(th);
     el('column').add(new Option(column.label, column.id));
   }
-  if (view.columns.some(c => c.id === previous)) el('column').value = previous;
+  if (shownView.columns.some(c => c.id === previous)) el('column').value = previous;
   const body = table.createTBody();
   for (const row of projected.rows) {
     const tr = body.insertRow();
@@ -65,10 +71,10 @@ function render() {
     }
   }
   board.replaceChildren(table);
-  el('panel-title').textContent = view.title;
+  el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
-  el('time').textContent = frames[frame].time;
-  el('upgrade').disabled = base.revision > 1;
+  el('time').textContent = frames[shownFrame].time;
+  el('upgrade').disabled = !!archive || base.revision > 1;
   showSelection();
 }
 
@@ -150,8 +156,7 @@ function drawNotes() {
     const button = document.createElement('button');
     button.textContent = 'Show source';
     button.onclick = () => {
-      frame = note.frame;
-      el('frame').value = frame;
+      archive = note;
       el('surface').value = 'table';
       el('surface').onchange({target: el('surface')});
       selected = new Map(note.targets.map(t => [key(t), t]));
@@ -164,18 +169,25 @@ function drawNotes() {
 }
 el('save').onclick = () => {
   if (!selected.size || notes.length >= 100) return;
-  notes.unshift({frame, targets: [...selected.values()], comment: el('comment').value.trim()});
+  notes.unshift({frame: archive?.frame ?? frame, view: projected.view, targets: [...selected.values()], comment: el('comment').value.trim()});
   el('comment').value = '';
   drawNotes();
   showSelection();
 };
 el('search').oninput = drawNotes;
+el('return').onclick = () => {
+  archive = undefined;
+  selected.clear();
+  render();
+  el('frame').focus();
+};
 el('rename').onclick = () => {
   const edit = {op: 'renameColumn', id: el('column').value, label: el('label').value.trim()};
   const next = {...batch, edits: [...batch.edits.filter(e => e.id !== edit.id), edit]};
   try {
     view = applyViewEdits(base, next);
     batch = next;
+    selected.clear();
     el('update').textContent = 'Personal heading saved for this preview.';
     render();
   } catch (err) {
@@ -194,12 +206,14 @@ el('upgrade').onclick = () => {
   view = result.view;
   base = parseView(shipped);
   batch = result.batch;
+  selected.clear();
   el('update').textContent = 'Revision 2 applied. Compatible personal edits were kept.';
   render();
 };
 el('reset').onclick = () => {
   batch = {viewId: base.id, baseRevision: base.revision, edits: []};
   view = base;
+  selected.clear();
   el('update').textContent = 'Restored the current shipped headings.';
   render();
 };
