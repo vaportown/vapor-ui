@@ -23,3 +23,14 @@ impl Role {
         }
     }
 }
+
+/// A palette supplied by Vapor or a userspace library.
+pub trait PanelPalette {
+    fn color(&self, appearance: Appearance, role: Role) -> Color;
+}
+
+impl PanelPalette for PaletteFamily {
+    fn color(&self, appearance: Appearance, role: Role) -> Color {
+        (*self).color(appearance, role)
+    }
+}

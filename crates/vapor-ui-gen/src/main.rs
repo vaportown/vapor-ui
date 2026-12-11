@@ -126,7 +126,11 @@ fn read(doc: &Value) -> Result<Vec<Palette>> {
     Ok(themes)
 }
 
-fn add_pack(doc: &Value, families: &mut families::Families, pack: &mut Value) -> Result<()> {
+fn read_pack(
+    doc: &Value,
+    families: &families::Families,
+    pack: &mut Value,
+) -> Result<families::Families> {
     if pack["$type"] != "color" {
         return Err("expected a color token pack".into());
     }
@@ -143,8 +147,7 @@ fn add_pack(doc: &Value, families: &mut families::Families, pack: &mut Value) ->
     if additional.is_empty() || additional.keys().any(|id| families.contains_key(id)) {
         return Err("pack requires a distinct palette identifier".into());
     }
-    families.extend(additional);
-    Ok(())
+    Ok(additional)
 }
 
 fn run() -> Result<()> {
@@ -152,7 +155,7 @@ fn run() -> Result<()> {
     let doc: Value = serde_json::from_str(include_str!("../../../tokens/vapor.tokens.json"))
         .map_err(|e| e.to_string())?;
     let themes = read(&doc)?;
-    let mut families = families::read(&doc)?;
+    let families = families::read(&doc)?;
     let args: Vec<_> = env::args().skip(1).collect();
     let check = match args.as_slice() {
         [] => false,
@@ -176,8 +179,8 @@ fn run() -> Result<()> {
                 return Err("palette pack exceeds 256 KiB".into());
             }
             let mut pack = serde_json::from_str(&source).map_err(|e| e.to_string())?;
-            add_pack(&doc, &mut families, &mut pack)?;
-            for (file, content) in render::outputs(&themes, &families) {
+            let additional = read_pack(&doc, &families, &mut pack)?;
+            for (file, content) in render::pack_outputs(&additional) {
                 if file.ends_with(suffix) {
                     print!("{content}");
                 }
@@ -237,7 +240,8 @@ mod tests {
         let mut families = families::read(&doc).unwrap();
         let mut pack: Value =
             serde_json::from_str(include_str!("../../../fixtures/studio-palette.json")).unwrap();
-        add_pack(&doc, &mut families, &mut pack.clone()).unwrap();
+        let extra = read_pack(&doc, &families, &mut pack.clone()).unwrap();
+        families.extend(extra);
         assert_eq!(
             families["studio"][0]["surface.field"].hex,
             families["linen"][0]["surface.field"].hex
@@ -247,13 +251,13 @@ mod tests {
             families["fjord"][1]["ink.primary"].index
         );
         assert!(
-            add_pack(&doc, &mut families, &mut pack.clone())
+            read_pack(&doc, &families, &mut pack.clone())
                 .unwrap_err()
                 .contains("distinct palette")
         );
         pack["base"]["000000-black"] = Value::Null;
         assert!(
-            add_pack(&doc, &mut families, &mut pack)
+            read_pack(&doc, &families, &mut pack)
                 .unwrap_err()
                 .contains("redefines shipped color")
         );

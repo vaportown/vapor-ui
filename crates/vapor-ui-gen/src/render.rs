@@ -54,7 +54,7 @@ fn rust(themes: &[Palette]) -> String {
 
 fn swift(themes: &[Palette]) -> String {
     let mut s = String::from(HEADER);
-    s.push_str("\npublic struct VaporColorToken: Sendable, Equatable {\n    public let rgb: UInt32\n    public let index256: UInt8\n    public let ansi16: String\n}\n\npublic enum VaporAppearance: String, CaseIterable, Sendable {\n    case light, dark, lightContrast, darkContrast\n}\n\npublic enum VaporColorRole: String, CaseIterable, Sendable {\n");
+    s.push_str("\npublic struct VaporColorToken: Sendable, Equatable {\n    public let rgb: UInt32\n    public let index256: UInt8\n    public let ansi16: String\n\n    public init(rgb: UInt32, index256: UInt8, ansi16: String) {\n        self.rgb = rgb\n        self.index256 = index256\n        self.ansi16 = ansi16\n    }\n}\n\npublic enum VaporAppearance: String, CaseIterable, Sendable {\n    case light, dark, lightContrast, darkContrast\n}\n\npublic enum VaporColorRole: String, CaseIterable, Sendable {\n");
     for role in themes[0].keys() {
         let id = pascal(role);
         writeln!(
@@ -129,65 +129,137 @@ fn web(themes: &[Palette]) -> (String, String) {
     (css, ts)
 }
 
-// A theme changes four roles in normal appearances. All other lookups use the
-// original table, including every role when the person requests more contrast.
-fn family_outputs(
-    families: &Families,
-    rs: &mut String,
-    sw: &mut String,
-    ts: &mut String,
-    css: &mut String,
-) {
-    let variants = families.keys().map(|id| pascal(id)).collect::<Vec<_>>();
-    writeln!(rs, "\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum PaletteFamily {{ #[default] Vapor, {} }}", variants.join(", ")).unwrap();
-    rs.push_str("impl PaletteFamily {\n    pub const fn color(self, appearance: Appearance, role: Role) -> Color {\n        match (self, appearance, role) {\n");
-    sw.push_str("\npublic enum VaporPalette: String, CaseIterable, Sendable {\n    case vapor\n");
-    for id in families.keys() {
-        writeln!(sw, "    case `{id}`").unwrap();
+fn family_rust(id: &str, patches: &[Palette; 2]) -> String {
+    let name = format!("{}Palette", pascal(id));
+    let mut s = format!(
+        "\n#[derive(Clone, Copy, Debug, Default)]\npub struct {name};\nimpl {name} {{\n    pub const fn color(self, appearance: Appearance, role: Role) -> Color {{\n        match (appearance, role) {{\n"
+    );
+    for (mode, patch) in ["Light", "Dark"].iter().zip(patches) {
+        for (role, c) in patch {
+            writeln!(s, "            (Appearance::{mode}, Role::{}) => Color {{ rgb: 0x{}, index256: {}, ansi16: \"{}\" }},", pascal(role), &c.hex[1..], c.index, c.ansi).unwrap();
+        }
     }
-    sw.push_str("\n    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {\n        switch (self, appearance, role) {\n");
-    ts.push_str("\nconst panelPalettes = {\n");
+    s.push_str("            _ => role.color(appearance),\n        }\n    }\n}\n");
+    writeln!(s, "impl PanelPalette for {name} {{\n    fn color(&self, appearance: Appearance, role: Role) -> Color {{\n        (*self).color(appearance, role)\n    }}\n}}").unwrap();
+    s
+}
 
-    for (id, patches) in families {
-        writeln!(ts, "  {id}: {{").unwrap();
-        for (mode, patch) in ["light", "dark"].iter().zip(patches) {
-            writeln!(ts, "    {mode}: {{").unwrap();
-            let mut fields = String::new();
-            for (role, c) in patch {
-                let variant = pascal(role);
-                let swift_role = variant[..1].to_ascii_lowercase() + &variant[1..];
-                let rgb = &c.hex[1..];
-                let index = c.index;
-                let ansi = &c.ansi;
-                writeln!(rs, "            (Self::{}, Appearance::{}, Role::{variant}) => Color {{ rgb: 0x{rgb}, index256: {index}, ansi16: \"{ansi}\" }},", pascal(id), pascal(mode)).unwrap();
-                writeln!(sw, "        case (.`{id}`, .{mode}, .{swift_role}): return VaporColorToken(rgb: 0x{rgb}, index256: {index}, ansi16: \"{ansi}\")").unwrap();
-                writeln!(
-                    ts,
-                    "      \"{role}\": {{ hex: \"{}\", index256: {index}, ansi16: \"{ansi}\" }},",
-                    c.hex
-                )
-                .unwrap();
-                writeln!(fields, "  --vapor-{}: {};", kebab(role), c.hex).unwrap();
-            }
-            ts.push_str("    },\n");
-            writeln!(css, "\n@media (prefers-color-scheme: {mode}) and (prefers-contrast: no-preference), (prefers-color-scheme: {mode}) and (prefers-contrast: less) {{\n  :root:not([data-vapor-appearance=\"light\"], [data-vapor-appearance=\"dark\"], [data-vapor-appearance=\"lightContrast\"], [data-vapor-appearance=\"darkContrast\"])[data-vapor-palette=\"{id}\"] {{").unwrap();
-            for line in fields.lines() {
-                writeln!(css, "  {line}").unwrap();
-            }
-            writeln!(css, "  }}\n}}\n[data-vapor-appearance=\"{mode}\"][data-vapor-palette=\"{id}\"] {{\n{fields}}}").unwrap();
+fn family_swift(id: &str, patches: &[Palette; 2]) -> String {
+    let mut s = format!(
+        "\npublic struct {}Palette: VaporPanelPalette {{\n    public init() {{}}\n    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {{\n        switch (appearance, role) {{\n",
+        pascal(id)
+    );
+    for (mode, patch) in ["light", "dark"].iter().zip(patches) {
+        for (role, c) in patch {
+            let role = pascal(role);
+            let role = role[..1].to_ascii_lowercase() + &role[1..];
+            writeln!(s, "        case (.{mode}, .{role}): return VaporColorToken(rgb: 0x{}, index256: {}, ansi16: \"{}\")", &c.hex[1..], c.index, c.ansi).unwrap();
+        }
+    }
+    s.push_str("        default: return role.color(in: appearance)\n        }\n    }\n}\n");
+    s
+}
+
+fn web_patch(id: &str, patches: &[Palette; 2], ts: &mut String, css: &mut String) {
+    writeln!(ts, "\nexport const {id}Palette = {{").unwrap();
+    for (mode, patch) in ["light", "dark"].iter().zip(patches) {
+        writeln!(ts, "  {mode}: {{").unwrap();
+        let mut fields = String::new();
+        for (role, c) in patch {
+            writeln!(
+                ts,
+                "    \"{role}\": {{ hex: \"{}\", index256: {}, ansi16: \"{}\" }},",
+                c.hex, c.index, c.ansi
+            )
+            .unwrap();
+            writeln!(fields, "  --vapor-{}: {};", kebab(role), c.hex).unwrap();
         }
         ts.push_str("  },\n");
+        writeln!(css, "\n@media (prefers-color-scheme: {mode}) and (prefers-contrast: no-preference), (prefers-color-scheme: {mode}) and (prefers-contrast: less) {{\n  :root:not([data-vapor-appearance=\"light\"], [data-vapor-appearance=\"dark\"], [data-vapor-appearance=\"lightContrast\"], [data-vapor-appearance=\"darkContrast\"])[data-vapor-palette=\"{id}\"] {{").unwrap();
+        for line in fields.lines() {
+            writeln!(css, "  {line}").unwrap();
+        }
+        writeln!(css, "  }}\n}}\n[data-vapor-appearance=\"{mode}\"][data-vapor-palette=\"{id}\"] {{\n{fields}}}").unwrap();
     }
-    rs.push_str("            _ => role.color(appearance),\n        }\n    }\n}\n");
-    sw.push_str("        default: return role.color(in: appearance)\n        }\n    }\n}\n");
-    ts.push_str("} as const;\n\nexport type VaporPalette = 'vapor' | keyof typeof panelPalettes;\nexport function vaporColor(role: VaporColorRole, appearance: VaporAppearance, palette: VaporPalette = 'vapor') {\n  if (palette !== 'vapor' && Object.hasOwn(panelPalettes, palette) && (appearance === 'light' || appearance === 'dark')) {\n    const patch = panelPalettes[palette][appearance];\n    if (Object.hasOwn(patch, role)) return patch[role as keyof typeof patch];\n  }\n  return vaporColors[appearance][role];\n}\n");
+    ts.push_str("} as const;\n");
+}
+
+pub(super) fn pack_outputs(families: &Families) -> [(&'static str, String); 4] {
+    let notice = "// Generated from a Vapor panel palette pack.\n";
+    let mut rs = format!("{notice}use vapor_ui_spec::{{Appearance, Color, PanelPalette, Role}};\n");
+    let mut sw = format!("{notice}import VaporUITokens\n");
+    let mut ts = String::from(notice);
+    let mut css = String::from(
+        "/* Generated from a Vapor panel palette pack. Load after vapor-tokens.css. */\n",
+    );
+    for (id, patches) in families {
+        rs.push_str(&family_rust(id, patches));
+        sw.push_str(&family_swift(id, patches));
+        web_patch(id, patches, &mut ts, &mut css);
+    }
+    [
+        ("pack.rs", rs),
+        ("pack.swift", sw),
+        ("pack.css", css),
+        ("pack.ts", ts),
+    ]
 }
 
 pub(super) fn outputs(themes: &[Palette], families: &Families) -> [(&'static str, String); 4] {
     let (mut css, mut ts) = web(themes);
     let mut rs = rust(themes);
     let mut sw = swift(themes);
-    family_outputs(families, &mut rs, &mut sw, &mut ts, &mut css);
+    let variants = families.keys().map(|id| pascal(id)).collect::<Vec<_>>();
+    rs.push_str("\nuse crate::PanelPalette;\n");
+    for (id, patches) in families {
+        rs.push_str(&family_rust(id, patches));
+        sw.push_str(&family_swift(id, patches));
+        web_patch(id, patches, &mut ts, &mut css);
+    }
+    writeln!(rs, "\n#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]\npub enum PaletteFamily {{ #[default] Vapor, {} }}", variants.join(", ")).unwrap();
+    rs.push_str("impl PaletteFamily {\n    pub const fn color(self, appearance: Appearance, role: Role) -> Color {\n        match self {\n            Self::Vapor => role.color(appearance),\n");
+    sw.push_str(
+        "\npublic enum VaporPalette: String, CaseIterable, VaporPanelPalette {\n    case vapor\n",
+    );
+    for id in families.keys() {
+        writeln!(sw, "    case `{id}`").unwrap();
+    }
+    sw.push_str("\n    public func color(_ role: VaporColorRole, in appearance: VaporAppearance) -> VaporColorToken {\n        switch self {\n        case .vapor: return role.color(in: appearance)\n");
+    ts.push_str("\nconst panelPalettes = {\n");
+    for id in families.keys() {
+        let variant = pascal(id);
+        writeln!(
+            rs,
+            "            Self::{variant} => {variant}Palette.color(appearance, role),"
+        )
+        .unwrap();
+        writeln!(
+            sw,
+            "        case .`{id}`: return {variant}Palette().color(role, in: appearance)"
+        )
+        .unwrap();
+        writeln!(ts, "  {id}: {id}Palette,").unwrap();
+    }
+    rs.push_str("        }\n    }\n}\n");
+    sw.push_str("        }\n    }\n}\n");
+    ts.push_str(r#"} as const;
+
+export type VaporPalette = 'vapor' | keyof typeof panelPalettes;
+type PanelRole = 'surface.field' | 'surface.panel' | 'ink.primary' | 'ink.secondary';
+type Color = Readonly<{hex: string, index256: number, ansi16: string}>;
+export type VaporPanelPalette = Readonly<Record<'light' | 'dark', Readonly<Record<PanelRole, Color>>>>;
+
+export function vaporColor(role: VaporColorRole, appearance: VaporAppearance, palette: VaporPalette | VaporPanelPalette = 'vapor'): Color {
+  if ((appearance === 'light' || appearance === 'dark') &&
+      (role === 'ink.primary' || role === 'ink.secondary' || role === 'surface.panel' || role === 'surface.field')) {
+    const family = typeof palette === 'object' ? palette :
+      palette !== 'vapor' && Object.hasOwn(panelPalettes, palette) ? panelPalettes[palette] : undefined;
+    const patch = family?.[appearance];
+    if (patch && Object.hasOwn(patch, role)) return patch[role];
+  }
+  return vaporColors[appearance][role];
+}
+"#);
     [
         ("crates/vapor-ui-spec/src/generated.rs", rs),
         ("Sources/VaporUITokens/Generated.swift", sw),

@@ -22,6 +22,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: cargo fmt --all -- --check && cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo run --locked -p vapor-ui-gen -- --check && cargo test --locked --workspace
+      - run: python3 scripts/check-palette-consumer.py
       - run: python3 scripts/check-colors.py && node scripts/check-web.mjs
       - run: node scripts/check-browser-selection.mjs && npx --no-install playwright-core install --with-deps chromium
       - run: node --test Tests/*.test.mjs
