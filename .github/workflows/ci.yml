@@ -24,6 +24,8 @@ jobs:
       - run: cargo run --locked -p vapor-ui-gen -- --check && cargo test --locked --workspace
       - run: python3 scripts/check-colors.py && node scripts/check-web.mjs
       - run: node scripts/check-browser-selection.mjs && npx --no-install playwright-core install --with-deps chromium
+      - run: node --test Tests/*.test.mjs
+      - run: node scripts/check-session-panel.mjs
       - run: node scripts/check-browser.mjs
   swift:
     strategy:
