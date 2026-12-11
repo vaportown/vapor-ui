@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Host readings · Vapor</title>
+  <link rel="stylesheet" href="../../web/vapor-tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="panel.mjs"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Host readings</h1>
+      <label class="open">Open recording<input type="file" id="file" accept=".ndjson,.jsonl,application/x-ndjson" aria-label="Open local host recording"></label>
+    </header>
+    <p id="source" role="status"></p>
+    <section aria-labelledby="graph-title" id="panel" hidden>
+      <div class="toolbar"><h2 id="graph-title">Sampling timeline</h2><label>Metric <select id="metric"></select></label></div>
+      <div class="key"><span id="range"></span><span class="visually-hidden" id="domain"></span><span id="gap-key"></span></div>
+      <div class="plot">
+        <div class="axis" aria-hidden="true"><span id="high"></span><span id="low"></span></div>
+        <canvas id="chart" aria-describedby="range domain" aria-label="Measured values by scheduled slot. Use the slot slider for exact values." role="img"></canvas>
+      </div>
+      <label for="cursor">Sampling slot <output id="position" for="cursor"></output></label>
+      <input type="range" id="cursor" min="1" step="1" value="1">
+      <dl id="details" aria-live="polite"></dl>
+    </section>
+  </main>
+</body>
+</html>

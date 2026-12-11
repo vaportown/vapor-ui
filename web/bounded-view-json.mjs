@@ -1,9 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// Both wire formats have only unsigned integral numbers. Preserve that exact
-// grammar before JSON.parse rounds a fractional or unsafe numeric token.
-export function boundedViewJSON(text, maximum, depth) {
+// Validate exact integer tokens before JSON.parse can round them. Most view
+// formats are unsigned. Host temperatures also allow signed integers.
+export function boundedViewJSON(text, maximum, depth, { signed = false } = {}) {
   if (typeof text !== 'string' || text.length > maximum || new TextEncoder().encode(text).length > maximum) return null;
   try {
     const containers = [];
@@ -34,7 +34,7 @@ export function boundedViewJSON(text, maximum, depth) {
         while (i + 1 < text.length && '0123456789.eE+-'.includes(text[i + 1])) i++;
         const literal = text.slice(start, i + 1);
         const n = Number(literal);
-        if (!Number.isSafeInteger(n) || n < 0 || String(n) !== literal) return null;
+        if (!Number.isSafeInteger(n) || (!signed && n < 0) || String(n) !== literal) return null;
       }
     }
     return JSON.parse(text);
