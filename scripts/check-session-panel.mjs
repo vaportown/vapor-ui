@@ -158,6 +158,13 @@ try {
   assert.match(await page.locator('#target').innerText(), /“🪶読”/);
   const unicode = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)).entries[0].targets[0].quote, desk);
   assert.deepEqual(unicode, {start:1,end:3,exact:'🪶読',prefix:'A',suffix:'B'});
+  await first.evaluate(cell => {
+    const range = document.createRange();
+    range.setStart(cell.firstChild, 2); range.setEnd(cell.firstChild, 4);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(range); cell.click();
+  });
+  assert.equal(await page.locator('#save').isDisabled(),true);
+  assert.equal(await page.locator('[data-selected]').count(),0);
   assert.deepEqual(errors,[]);
   console.log('Offline session panel passed selection, replay, update and terminal journeys.');
 } finally {

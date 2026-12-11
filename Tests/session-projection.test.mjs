@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import view from '../fixtures/session-view.json' with {type: 'json'};
 import vector from '../fixtures/selection-receipt-v1.json' with {type:'json'};
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../web/session-projection.mjs';
@@ -85,4 +86,12 @@ test('interactive coordinates do no hashing and each immutable projection is fin
   assert.equal(digest.mock.callCount(), 3);
   assert.equal(await right.resolve(saved), null);
   assert.equal(await right.resolve({...saved, instanceId:'right'}), null);
+});
+
+
+test('each published native-author preimage produces the frozen version 1 digest', () => {
+  for (const [preimage, digest] of [['viewPreimage','viewDigest'], ['dataPreimage','dataDigest'],
+    ['selectionPreimage','selectionDigest']]) {
+    assert.equal(createHash('sha256').update(JSON.stringify(vector[preimage]), 'utf8').digest('hex'), vector.receipt[digest]);
+  }
 });

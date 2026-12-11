@@ -50,8 +50,8 @@ function selectCell(cell, additive, range) {
 function render() {
   generation++;
   const shownFrame = archive?.frame ?? frame;
-  const shownView = archive?.view ?? view;
-  projected = projectSessions(shownView, frames[shownFrame].rows);
+  projected = archive?.projection ?? projectSessions(view, frames[shownFrame].rows);
+  const shownView = projected.view;
   el('archive').hidden = !archive;
   for (const id of ['rename', 'reset', 'column', 'label', 'frame']) el(id).disabled = !!archive;
   el('frame').value = shownFrame;
@@ -82,7 +82,7 @@ function render() {
   board.replaceChildren(table);
   el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
-  el('time').textContent = frames[shownFrame].time;
+  el('time').textContent = archive?.time ?? frames[shownFrame].time;
   el('upgrade').disabled = !!archive || base.revision > 1;
   showSelection();
 }
@@ -102,7 +102,11 @@ board.addEventListener('click', event => {
   const cell = event.target.closest('td');
   if (cell && !el('box').checked) {
     const range = textRange(cell);
-    if (range !== null) selectCell(cell, event.shiftKey, range);
+    if (range === null) {
+      selected.clear();
+      showSelection();
+      el('target').textContent = 'Select complete characters to save a passage.';
+    } else selectCell(cell, event.shiftKey, range);
   }
 });
 board.addEventListener('keydown', event => {
@@ -201,11 +205,12 @@ async function reopen(note) {
   const layout = layouts.get(note.targets[0]?.viewDigest);
   if (!layout) return null;
   try {
-    const projection = projectSessions(layout, frames[note.frame].rows);
+    const source = frames[note.frame];
+    const projection = projectSessions(layout, source.rows);
     const context = await contextFor(projection, note.frame);
     const targets = await Promise.all(note.targets.map(receipt => context.resolve(receipt)));
-    if (targets.some(t => !t) || new Set(targets.map(key)).size !== targets.length) return null;
-    return {frame:note.frame, view:projection.view, targets, comment:note.comment};
+    if (source !== frames[note.frame] || targets.some(t => !t) || new Set(targets.map(key)).size !== targets.length) return null;
+    return {frame:note.frame, time:source.time, projection, targets, comment:note.comment};
   } catch {
     // The current source may no longer supply the columns of this historical layout.
     return null;
@@ -224,7 +229,7 @@ async function restoreNotes() {
     }
     for (const entry of entries) {
       const note = await reopen(entry);
-      if (note) notes.push(note);
+      if (note) notes.push({frame:note.frame, targets:note.targets, comment:note.comment});
     }
     const retained = new Set(notes.map(note => note.targets[0].viewDigest));
     for (const digest of layouts.keys()) if (!retained.has(digest)) layouts.delete(digest);
