@@ -2,7 +2,7 @@
 
 Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
-[Use the colors](#use-the-colors) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+[Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
 ## Use the colors
 
@@ -35,6 +35,42 @@ Read the project’s saved slot, numbered 1 through 8. Purple occupies the first
 
 The color check compares every dark surface, ink, status and provider role with a byte-exact fixture from the pinned Vapor Surface theme. Light surface and ink roles start from the site’s Paper appearance. Provider and status colors are accents. Use the ink roles for text and pair a state with a label or icon. [Core theme](https://github.com/vaportown/vapor/blob/bd3df085bc3c4ff6fffd2786f758ce25c602ba54/specs/ui/theme.toml) · [Web foundation](https://github.com/vaportown/vaportown/blob/05154d3b7ca814029d66c50bd4fe1b27eb199bb8/apps/web/public/styles/vapor-foundation.css)
 
+## Mobile haptics
+
+Mark a change the person can see and hear through a screen reader. A custom selector gives one tick as the selection moves. Call from the gesture after it changes the value. Restoring a value, tapping the selected item, or opening a list produces no tick.
+
+```swift
+import VaporUITokens
+
+let policy = VaporHapticPolicy(enabled: enabled, active: active, recording: recording, supported: supported)
+if let event = VaporHapticEvent.selection(from: before, to: after),
+   policy.pattern(for: event) == .selection {
+    selectionGenerator.selectionChanged()
+}
+```
+
+```java
+// Share one instance across the controls in the foreground window.
+VaporHaptics feedback = new VaporHaptics();
+feedback.selectionChanged(view, before, after);
+```
+
+Choose the event by its meaning. Let standard controls and system notifications provide their own feedback. Keep ordinary taps, typing, transcription updates, and progress silent.
+
+| Event | Give feedback when | iOS | Android |
+| --- | --- | --- | --- |
+| Selection changed | A custom control moves between choices | Selection | Segment tick, or context click before API 34 |
+| Actions revealed | A long press opens a custom action menu | Light impact | Long press |
+| Completed | A requested action finishes successfully | Success | Confirm from API 30 |
+| Failed | An action fails and the person can respond | Error | Reject from API 30 |
+| Needs you | A live session asks for input in the foreground | Warning | Visual cue only |
+
+Pair each result with a visible state and an accessible name or value. For Needs you, show the badge, skip history and reconnection, group bursts, and avoid a second alert for the same request. Keep a preference for touch feedback. During microphone capture, set `VaporHaptics.isRecording` in the Apple app or call `feedback.setRecording(true)` on Android. Restore it when capture ends. Drop suppressed events.
+
+The [Apple app](https://github.com/vaportown/vapor-mac) uses UIKit generators behind `VaporHaptics.selectionChanged(from:to:)` and the other VaporUI controls. The [Swift policy](Sources/VaporUITokens/MobileHaptics.swift) takes the app preference, foreground state, recording state, and device capability as inputs. Include the [Android source](android/src/main/java/town/vapor/ui/VaporHaptics.java) in a Java 17 Android module with compile SDK 36. Pass the app preference to `setEnabled`. The adapter calls `View.performHapticFeedback` on a visible, focused view and respects system and view settings without a vibration permission. Swift and Android test against the same [role fixture](fixtures/mobile-haptics-v1.tsv). [Apple’s guidance](https://developer.apple.com/design/human-interface-guidelines/playing-haptics) · [Android’s guidance](https://developer.android.com/develop/ui/views/haptics/haptic-feedback)
+
+On a device, change a selection twice and reselect it. Expect two ticks. Repeat with feedback disabled and while recording. Check that every selection remains visible and announced, with no pulse.
+
 ## Change a color
 
 Edit the base token or appearance alias, then run `cargo run --locked -p vapor-ui-gen`. The generator emits Swift, Rust, CSS and TypeScript from the same source. Update the shared conformance fixture when a role intentionally changes. Each foreground ink must achieve 4.5∶1 against both surfaces in normal appearance and 7∶1 in increased contrast. Project colors have pairwise and reserved-color separation checks in OKLab. [Token source](tokens/vapor.tokens.json) · [Conformance fixture](fixtures/colors.tsv) · [DTCG color format](https://www.designtokens.org/TR/2025.10/color/)
@@ -46,6 +82,7 @@ cargo run --locked -p vapor-ui-gen -- --check
 cargo test --locked --workspace
 swift test
 python3 scripts/check-dependencies.py
+python3 scripts/check-mobile-haptics.py
 python3 scripts/check-colors.py
 npm ci --ignore-scripts
 node scripts/check-web.mjs
@@ -54,7 +91,7 @@ npx --no-install playwright-core install chromium
 node scripts/check-browser.mjs
 ```
 
-The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
+The haptics check needs JDK 17 or later and `ANDROID_HOME` pointing to the Android SDK with platform 36. The browser fixture runs against the Chromium revision supplied by the locked Playwright package. It checks the computed CSS values in an offline page under all four system and explicit appearances. The Swift and Rust tests exercise their public lookup APIs against the same fixture.
 
 ## Choose a panel palette
 
