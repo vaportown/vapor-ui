@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+mod actions;
 mod families;
 mod render;
 mod typography;
@@ -197,7 +198,12 @@ fn run() -> Result<()> {
                 .into(),
         ),
     };
-    for (file, content) in render::outputs(&themes, &families, &typography::read(&doc)?) {
+    for (file, content) in render::outputs(
+        &themes,
+        &families,
+        &typography::read(&doc)?,
+        &actions::read(&doc)?,
+    ) {
         let path = root.join(file);
         if check {
             if fs::read_to_string(path).as_deref().ok() != Some(&content) {

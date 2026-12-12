@@ -2,7 +2,47 @@
 
 Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
-[Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+[Choose a control](#choose-a-control) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+
+## Choose a control
+
+Choose an action by what happens when you press it. A check reads a previous result. Sending a prompt again can start another session and spend fuel twice.
+
+```swift
+let style = VaporAction.checkLaunch.style
+let name = style.label                         // Check launch
+let form = style.presentation(at: .compactToolbar) // .label
+let primary = VaporAction.primary([(.checkLaunch, true), (.editDraft, true)])
+```
+
+```rust
+use vapor_ui_spec::{Action, Placement, Presentation};
+
+let style = Action::CheckLaunch.style();
+assert_eq!(style.presentation(Placement::Terminal), Presentation::Label);
+assert_eq!(Action::primary(&[(Action::CheckLaunch, true)]), Some(Action::CheckLaunch));
+```
+
+```ts
+import { vaporActions, vaporPrimaryAction } from "./web/vapor-tokens";
+
+const { label, hint, presentation } = vaporActions.checkLaunch;
+const primary = vaporPrimaryAction([{ action: "checkLaunch", enabled: true }]);
+```
+
+| Where the action appears | What to show |
+| --- | --- |
+| Form, card, or recovery message | Use a verb and object. Put cost, destination, or loss beside the choice. |
+| Compact toolbar | A familiar utility can use an icon with an accessible name, a hint, and a shortcut where available. |
+| Adjacent controls that look alike | Add a distinguishing symbol to the label. Back keeps its leading chevron. |
+| Permission, payment, or removal | Keep the words visible. Give the person a way back. |
+| Terminal | Pair a key with the label. Preserve the meaning at the narrowest width. |
+
+Order the candidates by what helps the person next. The helper returns at most one enabled action for emphasis. Omit the primary action in a reading view. The host checks permissions, destination, and duplicate risk before it offers a choice. Emphasis never grants permission or assigns a keyboard default.
+
+For an unanswered send, offer Check launch when a receipt is available. Keep the draft available. Offer Send again only after showing the original destination and the risk of starting a second session. Clearing a filter returns to the list. Show that action for an empty search and a creation action for an empty workspace.
+
+The [control fixture](fixtures/actions.tsv) tests the same decisions in Swift, Rust, and TypeScript. Set the accessible name from the label, add the purpose from the hint when needed, and map glyph roles to native symbols. Edit `town.vapor.actions` in the [token source](tokens/vapor.tokens.json), run `cargo run --locked -p vapor-ui-gen`, and test all three bindings. [Decision on action names and emphasis](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/decisions/0511-action-names-and-emphasis.md)
 
 ## Use the colors
 

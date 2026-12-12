@@ -1,0 +1,35 @@
+id	label	effect	glyph	canEmphasize	standard	compactToolbar	distinguishNeighbors	terminal
+back	Back	navigate	back	false	chevronLabel	chevronLabel	chevronLabel	label
+cancel	Cancel	navigate	-	false	label	label	label	label
+close	Close	utility	close	false	label	icon	iconLabel	label
+dismiss	Dismiss	utility	dismiss	false	label	icon	iconLabel	label
+more	More actions	utility	menu	false	label	icon	iconLabel	label
+search	Search	utility	search	false	label	icon	iconLabel	label
+clearSearch	Clear search	utility	clear	false	label	icon	iconLabel	label
+clearFilters	Clear filters	navigate	-	true	label	label	label	label
+refresh	Refresh	utility	refresh	false	label	icon	iconLabel	label
+copy	Copy	utility	copy	false	label	icon	iconLabel	label
+details	Details	navigate	details	false	label	label	iconLabel	label
+attach	Attach file	utility	attach	false	label	icon	iconLabel	label
+dictate	Dictate	utility	microphone	false	label	icon	iconLabel	label
+editDraft	Edit draft	edit	edit	true	label	label	iconLabel	label
+restoreDraft	Recover previous draft	edit	-	true	label	label	label	label
+checkLaunch	Check launch	inspect	-	true	label	label	label	label
+send	Send	start	send	true	label	label	iconLabel	label
+sendAgain	Send again	start	-	true	label	label	label	label
+review	Review	inspect	-	true	label	label	label	label
+reviewPlan	Review plan	inspect	-	true	label	label	label	label
+subscribe	Subscribe	payment	-	false	label	label	label	label
+allowOnce	Allow once	permission	-	false	label	label	label	label
+deny	Deny	permission	-	false	label	label	label	label
+reconnect	Reconnect	navigate	-	true	label	label	label	label
+openSettings	Open settings	navigate	settings	true	label	label	iconLabel	label
+newMission	New mission	navigate	add	true	label	label	iconLabel	label
+startMission	Start mission	start	-	true	label	label	label	label
+pause	Pause	edit	pause	true	label	label	iconLabel	label
+resume	Resume	start	-	true	label	label	label	label
+stop	Stop	destructive	-	false	label	label	label	label
+archive	Archive	edit	archive	true	label	label	iconLabel	label
+remove	Remove	destructive	-	false	label	label	label	label
+delete	Delete	destructive	-	false	label	label	label	label
+discard	Discard changes	destructive	-	false	label	label	label	label

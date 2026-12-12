@@ -259,6 +259,7 @@ pub(super) fn outputs(
     themes: &[Palette],
     families: &Families,
     faces: &typography::Faces,
+    actions: &[super::actions::Action<'_>],
 ) -> [(&'static str, String); 4] {
     let (mut css, mut ts) = web(themes);
     let mut rs = rust(themes);
@@ -336,6 +337,7 @@ export function vaporColor(role: VaporColorRole, appearance: VaporAppearance, pa
   return vaporColors[appearance][role];
 }
 "#);
+    super::actions::bindings(actions, &mut rs, &mut sw, &mut ts);
     [
         ("crates/vapor-ui-spec/src/generated.rs", rs),
         ("Sources/VaporUITokens/Generated.swift", sw),

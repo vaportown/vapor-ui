@@ -97,6 +97,42 @@
     }
   },
   "$extensions": {
+    "town.vapor.actions": {
+      "back": {"label":"Back","hint":"Go back to the previous view.","effect":"navigate","glyph":"back"},
+      "cancel": {"label":"Cancel","hint":"Return without applying this change.","effect":"navigate","glyph":""},
+      "close": {"label":"Close","hint":"Close this view.","effect":"utility","glyph":"close"},
+      "dismiss": {"label":"Dismiss","hint":"Hide this message.","effect":"utility","glyph":"dismiss"},
+      "more": {"label":"More actions","hint":"Show available actions.","effect":"utility","glyph":"menu"},
+      "search": {"label":"Search","hint":"Find an item in this view.","effect":"utility","glyph":"search"},
+      "clearSearch": {"label":"Clear search","hint":"Clear the search text.","effect":"utility","glyph":"clear"},
+      "clearFilters": {"label":"Clear filters","hint":"Remove the filters on this list.","effect":"navigate","glyph":""},
+      "refresh": {"label":"Refresh","hint":"Read the latest state.","effect":"utility","glyph":"refresh"},
+      "copy": {"label":"Copy","hint":"Copy the selection.","effect":"utility","glyph":"copy"},
+      "details": {"label":"Details","hint":"Show more information.","effect":"navigate","glyph":"details"},
+      "attach": {"label":"Attach file","hint":"Choose a file for this draft.","effect":"utility","glyph":"attach"},
+      "dictate": {"label":"Dictate","hint":"Use the microphone to add text to this draft.","effect":"utility","glyph":"microphone"},
+      "editDraft": {"label":"Edit draft","hint":"Return this prompt to the editor.","effect":"edit","glyph":"edit"},
+      "restoreDraft": {"label":"Recover previous draft","hint":"Bring the previous draft back into the editor.","effect":"edit","glyph":""},
+      "checkLaunch": {"label":"Check launch","hint":"Look up the previous attempt without starting another session.","effect":"inspect","glyph":""},
+      "send": {"label":"Send","hint":"Submit the prompt to the selected destination.","effect":"start","glyph":"send"},
+      "sendAgain": {"label":"Send again","hint":"Start a new attempt on the original destination. This can spend fuel again.","effect":"start","glyph":""},
+      "review": {"label":"Review","hint":"Inspect the request and its consequences.","effect":"inspect","glyph":""},
+      "reviewPlan": {"label":"Review plan","hint":"Review the price and billing interval before you subscribe.","effect":"inspect","glyph":""},
+      "subscribe": {"label":"Subscribe","hint":"Start a paid subscription at the displayed price and billing interval.","effect":"payment","glyph":""},
+      "allowOnce": {"label":"Allow once","hint":"Allow this request once.","effect":"permission","glyph":""},
+      "deny": {"label":"Deny","hint":"Decline this request.","effect":"permission","glyph":""},
+      "reconnect": {"label":"Reconnect","hint":"Connect to this host again.","effect":"navigate","glyph":""},
+      "openSettings": {"label":"Open settings","hint":"Review this device’s settings.","effect":"navigate","glyph":"settings"},
+      "newMission": {"label":"New mission","hint":"Describe the work you want Vapor to do.","effect":"navigate","glyph":"add"},
+      "startMission": {"label":"Start mission","hint":"Start work with the displayed permissions and fuel budget.","effect":"start","glyph":""},
+      "pause": {"label":"Pause","hint":"Pause work until you resume it.","effect":"edit","glyph":"pause"},
+      "resume": {"label":"Resume","hint":"Continue work with the displayed permissions and budget.","effect":"start","glyph":""},
+      "stop": {"label":"Stop","hint":"Stop the current work.","effect":"destructive","glyph":""},
+      "archive": {"label":"Archive","hint":"Move this item to the archive.","effect":"edit","glyph":"archive"},
+      "remove": {"label":"Remove","hint":"Remove the selected item.","effect":"destructive","glyph":""},
+      "delete": {"label":"Delete","hint":"Permanently delete the selected item.","effect":"destructive","glyph":""},
+      "discard": {"label":"Discard changes","hint":"Discard the edits in this view.","effect":"destructive","glyph":""}
+    },
     "town.vapor.panel-palettes": {
       "linen": {
         "light": {

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { vaporColors } from "../web/vapor-tokens.ts";
+import { vaporActions, vaporColors, vaporPrimaryAction } from "../web/vapor-tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../web/vapor-tokens.css");
@@ -26,3 +26,25 @@ assert.equal(palettes.size, 4);
 assert.equal([...palettes.values()].reduce((n, roles) => n + roles.size, 0), keys.size);
 assert.equal(Object.values(vaporColors).reduce((n, roles) => n + Object.keys(roles).length, 0), keys.size);
 console.log("CSS and TypeScript match", keys.size, "fixture rows.");
+
+// spec[verify ui.button.effect]
+// spec[verify ui.action.primary]
+// spec[verify ui.action.check-before-repeat]
+const pending = new Set(Object.keys(vaporActions));
+for (const line of read("../fixtures/actions.tsv").trim().split("\n").slice(1)) {
+  const [id, label, effect, glyph, canEmphasize, standard, compactToolbar, distinguishNeighbors, terminal] = line.split("\t");
+  assert(pending.delete(id));
+  const style = vaporActions[id];
+  assert.equal(style.label, label);
+  assert(style.hint.length > 0);
+  assert.equal(style.effect, effect);
+  assert.equal(style.glyph ?? "-", glyph);
+  assert.equal(style.canEmphasize, canEmphasize === "true");
+  assert.deepEqual(style.presentation, { standard, compactToolbar, distinguishNeighbors, terminal });
+}
+assert.equal(pending.size, 0);
+assert.equal(vaporActions.checkLaunch.effect, "inspect");
+assert.equal(vaporActions.sendAgain.effect, "start");
+assert.equal(vaporPrimaryAction([{action: "allowOnce", enabled: true}, {action: "checkLaunch", enabled: false}]), undefined);
+assert.equal(vaporPrimaryAction([{action: "checkLaunch", enabled: true}, {action: "editDraft", enabled: true}]), "checkLaunch");
+console.log("Action labels, placement, and emphasis match the shared fixture.");

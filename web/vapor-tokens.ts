@@ -155,3 +155,44 @@ export function vaporColor(role: VaporColorRole, appearance: VaporAppearance, pa
   }
   return vaporColors[appearance][role];
 }
+
+export const vaporActions = {
+  allowOnce: { label: "Allow once", hint: "Allow this request once.", glyph: null, effect: "permission", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  archive: { label: "Archive", hint: "Move this item to the archive.", glyph: "archive", effect: "edit", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  attach: { label: "Attach file", hint: "Choose a file for this draft.", glyph: "attach", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  back: { label: "Back", hint: "Go back to the previous view.", glyph: "back", effect: "navigate", canEmphasize: false, presentation: { standard: "chevronLabel", compactToolbar: "chevronLabel", distinguishNeighbors: "chevronLabel", terminal: "label" } },
+  cancel: { label: "Cancel", hint: "Return without applying this change.", glyph: null, effect: "navigate", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  checkLaunch: { label: "Check launch", hint: "Look up the previous attempt without starting another session.", glyph: null, effect: "inspect", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  clearFilters: { label: "Clear filters", hint: "Remove the filters on this list.", glyph: null, effect: "navigate", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  clearSearch: { label: "Clear search", hint: "Clear the search text.", glyph: "clear", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  close: { label: "Close", hint: "Close this view.", glyph: "close", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  copy: { label: "Copy", hint: "Copy the selection.", glyph: "copy", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  delete: { label: "Delete", hint: "Permanently delete the selected item.", glyph: null, effect: "destructive", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  deny: { label: "Deny", hint: "Decline this request.", glyph: null, effect: "permission", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  details: { label: "Details", hint: "Show more information.", glyph: "details", effect: "navigate", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  dictate: { label: "Dictate", hint: "Use the microphone to add text to this draft.", glyph: "microphone", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  discard: { label: "Discard changes", hint: "Discard the edits in this view.", glyph: null, effect: "destructive", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  dismiss: { label: "Dismiss", hint: "Hide this message.", glyph: "dismiss", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  editDraft: { label: "Edit draft", hint: "Return this prompt to the editor.", glyph: "edit", effect: "edit", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  more: { label: "More actions", hint: "Show available actions.", glyph: "menu", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  newMission: { label: "New mission", hint: "Describe the work you want Vapor to do.", glyph: "add", effect: "navigate", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  openSettings: { label: "Open settings", hint: "Review this device’s settings.", glyph: "settings", effect: "navigate", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  pause: { label: "Pause", hint: "Pause work until you resume it.", glyph: "pause", effect: "edit", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  reconnect: { label: "Reconnect", hint: "Connect to this host again.", glyph: null, effect: "navigate", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  refresh: { label: "Refresh", hint: "Read the latest state.", glyph: "refresh", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  remove: { label: "Remove", hint: "Remove the selected item.", glyph: null, effect: "destructive", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  restoreDraft: { label: "Recover previous draft", hint: "Bring the previous draft back into the editor.", glyph: null, effect: "edit", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  resume: { label: "Resume", hint: "Continue work with the displayed permissions and budget.", glyph: null, effect: "start", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  review: { label: "Review", hint: "Inspect the request and its consequences.", glyph: null, effect: "inspect", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  reviewPlan: { label: "Review plan", hint: "Review the price and billing interval before you subscribe.", glyph: null, effect: "inspect", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  search: { label: "Search", hint: "Find an item in this view.", glyph: "search", effect: "utility", canEmphasize: false, presentation: { standard: "label", compactToolbar: "icon", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  send: { label: "Send", hint: "Submit the prompt to the selected destination.", glyph: "send", effect: "start", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "iconLabel", terminal: "label" } },
+  sendAgain: { label: "Send again", hint: "Start a new attempt on the original destination. This can spend fuel again.", glyph: null, effect: "start", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  startMission: { label: "Start mission", hint: "Start work with the displayed permissions and fuel budget.", glyph: null, effect: "start", canEmphasize: true, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  stop: { label: "Stop", hint: "Stop the current work.", glyph: null, effect: "destructive", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+  subscribe: { label: "Subscribe", hint: "Start a paid subscription at the displayed price and billing interval.", glyph: null, effect: "payment", canEmphasize: false, presentation: { standard: "label", compactToolbar: "label", distinguishNeighbors: "label", terminal: "label" } },
+} as const;
+export type VaporAction = keyof typeof vaporActions;
+export function vaporPrimaryAction(candidates: readonly { action: VaporAction, enabled: boolean }[]): VaporAction | undefined {
+  return candidates.find(({ action, enabled }) => enabled && vaporActions[action].canEmphasize)?.action;
+}
