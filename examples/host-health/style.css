@@ -22,3 +22,7 @@ dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--vapor-ink-secondary); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .axis:has(#low:empty) { justify-content: center; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.change { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .75rem; margin-block: .6rem; }
+.change button { font: inherit; color: var(--vapor-ink-primary); background: var(--vapor-surface-panel); border: 1px solid var(--vapor-ink-secondary); border-radius: .4em; padding: .4em .7em; }
+.change button:disabled, #change-range { color: var(--vapor-ink-secondary); }

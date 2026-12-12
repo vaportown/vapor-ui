@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { healthMetrics, MAX_RECORDING_BYTES, readHostRecording, healthScale, healthSlotDetails } from '../../web/host-health-view.mjs';
+import { healthMetrics, MAX_RECORDING_BYTES, readHostRecording, healthScale, healthSlotDetails, largestChangeLabel } from '../../web/host-health-view.mjs';
 import * as demo from './fixture.mjs';
 
 const byId = id => document.getElementById(id);
@@ -20,7 +20,7 @@ function setTrace(next, isFixture, message) {
   byId('panel').hidden = !trace;
   if (!trace) {
     byId('details').replaceChildren();
-    for (const id of ['range','domain','high','low','gap-key']) byId(id).textContent = '';
+    for (const id of ['range','domain','high','low','gap-key','change-range']) byId(id).textContent = '';
     byId('position').textContent = '';
     cursor.max = 1;
     cursor.value = 1;
@@ -75,6 +75,8 @@ function selectMetric() {
   byId('domain').textContent = !scale.count ? '' : scale.high === scale.low
     ? 'All measured slots at ' + scale.format(scale.low)
     : 'Measured range from ' + scale.format(scale.low) + ' to ' + scale.format(scale.high);
+  byId('change-range').textContent = largestChangeLabel(scale);
+  byId('jump-change').disabled = !scale.largest;
   byId('gap-key').textContent = scale.missed ? 'Sampling gap' : '';
   render();
 }
@@ -92,6 +94,11 @@ function render() {
   draw();
 }
 
+byId('jump-change').addEventListener('click', () => {
+  if (!scale?.largest) return;
+  cursor.value = scale.largest.after.slot + 1;
+  render();
+});
 cursor.addEventListener('input', render);
 metric.addEventListener('change', selectMetric);
 canvas.addEventListener('click', event => {

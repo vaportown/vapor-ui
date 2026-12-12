@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { healthScale, healthSlotDetails, readHostRecording, sessionsDuring } from '../web/host-health-view.mjs';
+import { healthScale, healthSlotDetails, largestChangeLabel, readHostRecording, sessionsDuring } from '../web/host-health-view.mjs';
 import { recording } from '../examples/host-health/fixture.mjs';
 import { boundedViewJSON } from '../web/bounded-view-json.mjs';
 
@@ -137,4 +137,52 @@ test('terminal consumes recorder stdin, honors gap slots and rejects unavailable
     assert.notEqual(invalid.status, 0);
     assert.equal(invalid.stdout, '');
   }
+});
+
+test('largest changes use comparable adjacent observations and keep the earliest tie', () => {
+  const events = recording.split('\n').map(JSON.parse);
+  const trace = readHostRecording(recording);
+  const cpu = healthScale(trace, 'cpu');
+  assert.equal(largestChangeLabel(cpu), 'Slots 3–4 · +38 percentage points');
+  const end = cpu.largest.after;
+  const binding = { host:'demo', clock:'capture', segment:end.segment };
+  const middle = [{ ...binding, id:'Between readings', start:cpu.largest.before.end, end:end.start }];
+  assert.deepEqual(healthSlotDetails(end, cpu, binding, middle).filter(([key]) => key.includes('sessions') || key.includes('Sessions')), [
+    ['Overlapping sessions', 'No matching interval'], ['Sessions during comparison span', 'Between readings'],
+  ]);
+  assert.equal(healthSlotDetails(end, cpu).some(([key]) => /sessions/i.test(key)), false);
+
+  const first = events.slice(0, 3);
+  for (const [i,event] of first.entries()) event.sample.cpu_busy_basis_points = [0, 100, 0][i];
+  const tied = healthScale(readHostRecording(wire(first)), 'cpu');
+  assert.equal(tied.largest.before.slot, 0);
+  assert.equal(largestChangeLabel(tied), 'Slots 1–2 · +1 percentage point');
+  for (const [i,event] of first.entries()) event.sample.cpu_busy_basis_points = i + 2;
+  const fractional = healthScale(readHostRecording(wire(first)), 'cpu');
+  assert.equal(largestChangeLabel(fractional), 'Slots 1–2 · +0.01 percentage points');
+  first[1].rate_issues.cpu = 'unavailable';
+  assert.equal(healthScale(readHostRecording(wire(first)), 'cpu').largest, null);
+  first[1].rate_issues.cpu = null;
+  first[1].between_windows = first[2].between_windows = {cpu:'counter_reset', network:'interface_changed'};
+  assert.equal(healthScale(readHostRecording(wire(first)), 'cpu').pairs, 0);
+  assert.equal(healthScale(readHostRecording(wire(first)), 'receive').pairs, 0);
+  const gapped = readHostRecording(wire([events[5],events[6],events[7]].map((event,i) => ({...event,slot:[0,1,3][i]}))));
+  assert.equal(healthScale(gapped, 'disk').pairs, 0);
+  assert.equal(largestChangeLabel(healthScale(trace,'battery')), 'No change between comparable slots');
+});
+
+test('different disks or network interfaces do not supply a change', () => {
+  const pair = recording.split('\n').slice(0,2).map(JSON.parse);
+  const after = pair[1].sample;
+  after.network.interface_index++;
+  after.vapor_data_filesystem.location = 'existing_ancestor';
+  const read = id => healthScale(readHostRecording(wire(pair)), id);
+  assert.equal(read('receive').pairs, 0);
+  assert.equal(read('disk').pairs, 0);
+  after.vapor_data_filesystem.location = 'existing_directory';
+  after.vapor_data_filesystem.total_bytes++;
+  assert.equal(read('disk').pairs, 0);
+  after.vapor_data_filesystem.total_bytes = 'private field';
+  after.network.interface_index = ['private field'];
+  assert.doesNotMatch(JSON.stringify(readHostRecording(wire(pair))), /private field/);
 });

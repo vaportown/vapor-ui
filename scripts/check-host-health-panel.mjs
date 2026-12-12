@@ -38,7 +38,13 @@ export async function checkHostHealthPanel(browser) {
       return nodes.find(node => node.role.value === 'image')?.description?.value;
     };
     assert.match(await chartDescription(), /Measured range from 8 % to 83 %/);
+    const jump = page.getByRole('button', {name:'Inspect largest change'});
+    await jump.focus();
+    await page.keyboard.press('Enter');
+    assert.match(await page.locator('#details').innerText(), /Slots 3–4 · \+38 percentage points/);
+    assert.equal(await page.locator('#cursor').inputValue(),'4');
     await page.locator('#metric').selectOption('battery');
+    assert.equal(await jump.isEnabled(), false);
     assert.match(await chartDescription(), /All measured slots at 100 %/);
     await page.locator('#metric').selectOption('cpu');
     const cursor = page.getByRole('slider');
@@ -69,7 +75,7 @@ export async function checkHostHealthPanel(browser) {
     await waiting;
     assert.match(await page.locator('#source').textContent(), /Reading local file/);
     assert.equal(await page.locator('#position').textContent(),'');
-    for (const id of ['range','domain','high','low','gap-key']) assert.equal(await page.locator('#' + id).textContent(), '');
+    for (const id of ['range','domain','high','low','gap-key','change-range']) assert.equal(await page.locator('#' + id).textContent(), '');
     assert.equal(await page.locator('#details').textContent(),'');
     await page.locator('#file').setInputFiles({name:'bad.ndjson',mimeType:'application/x-ndjson',buffer:Buffer.from('{"version":4}')});
     await page.getByText('Unable to read this recording.',{exact:false}).waitFor();
