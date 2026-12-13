@@ -70,6 +70,7 @@
       ],
       "$extensions": {
         "town.vapor.font-resource": "IBMPlexSans-Regular",
+        "town.vapor.postscript-name": "IBMPlexSans",
         "town.vapor.source-sha256": "ddbbb4cf24c2d4297cb9ba36dd00c27cea3e9065bfb1777809c49ae18809da93"
       }
     },
@@ -81,6 +82,7 @@
       ],
       "$extensions": {
         "town.vapor.font-resource": "IBMPlexSerif-Regular",
+        "town.vapor.postscript-name": "IBMPlexSerif-Regular",
         "town.vapor.source-sha256": "7c4b1adfb874ac4190cc8cb68c2dd282e7a73f8ac6c7822d98bd89b9a534633e"
       }
     },
@@ -92,6 +94,7 @@
       ],
       "$extensions": {
         "town.vapor.font-resource": "IBMPlexMono-Regular",
+        "town.vapor.postscript-name": "IBMPlexMono",
         "town.vapor.source-sha256": "372fe8f8a459baef84ee346b0a478084e80c46bd299a0c27bcb0f3412f5a9d28"
       }
     }

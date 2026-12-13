@@ -54,9 +54,9 @@ fn main() {
     assert_eq!(read(&studio::StudioPalette, Role::SurfaceField).rgb, 0x101f2a);
     assert_eq!(read(&panel::PanelPalette, Role::SurfaceField).rgb, 0x101f2a);
     let style = studio::StudioPalette.typography();
-    assert_eq!(style.ui.postscript_name(), Some("IBMPlexSans-Regular"));
+    assert_eq!(style.ui.postscript_name(), Some("IBMPlexSans"));
     assert_eq!(style.reading.postscript_name(), Some("IBMPlexSerif-Regular"));
-    assert_eq!(style.code.postscript_name(), Some("IBMPlexMono-Regular"));
+    assert_eq!(style.code.postscript_name(), Some("IBMPlexMono"));
 }
 """)
     run("rustc", "--edition=2024", "--extern", f"vapor_ui_spec={work}/libvapor_ui_spec.rlib",
@@ -80,11 +80,14 @@ precondition(read(StudioPalette(), .surfaceField).rgb == 0xeee2cf)
 
     (work / "main.mjs").write_text(f'''
 import assert from 'node:assert/strict';
-import {{vaporColor, vaporColors, vaporTypeface}} from {str((ROOT / "web/vapor-tokens.ts").as_uri())!r};
+import {{vaporColor, vaporColors, vaporTypeface, vaporTypefaces}} from {str((ROOT / "web/vapor-tokens.ts").as_uri())!r};
 import {{studioPalette}} from './studio.mts';
 assert.equal(vaporColor('surface.field', 'dark', studioPalette).hex, '#101f2a');
 assert.equal(vaporTypeface('reading', studioPalette), 'plexSerif');
 assert.equal(vaporTypeface('reading', 'vapor'), 'host');
+assert.equal(vaporTypefaces.plexMono.postScriptName, 'IBMPlexMono');
+assert.equal(vaporTypefaces.plexSans.postScriptName, 'IBMPlexSans');
+assert.equal(vaporTypefaces.plexSerif.postScriptName, 'IBMPlexSerif-Regular');
 const extra = {{...studioPalette, light: {{...studioPalette.light, 'status.neutral': studioPalette.light['ink.primary']}}}};
 assert.equal(vaporColor('status.neutral', 'light', extra), vaporColors.light['status.neutral']);
 assert.equal(vaporColor('ink.primary', 'darkContrast', studioPalette), vaporColors.darkContrast['ink.primary']);

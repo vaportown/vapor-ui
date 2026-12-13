@@ -93,8 +93,8 @@ export type VaporAppearance = keyof typeof vaporColors;
 export type VaporColorRole = keyof typeof vaporColors.light;
 
 export const vaporTypefaces = {
-  plexMono: { family: 'IBM Plex Mono', generic: 'monospace', postScriptName: 'IBMPlexMono-Regular' },
-  plexSans: { family: 'IBM Plex Sans', generic: 'sans-serif', postScriptName: 'IBMPlexSans-Regular' },
+  plexMono: { family: 'IBM Plex Mono', generic: 'monospace', postScriptName: 'IBMPlexMono' },
+  plexSans: { family: 'IBM Plex Sans', generic: 'sans-serif', postScriptName: 'IBMPlexSans' },
   plexSerif: { family: 'IBM Plex Serif', generic: 'serif', postScriptName: 'IBMPlexSerif-Regular' },
 } as const;
 export type VaporTypeface = 'host' | keyof typeof vaporTypefaces;

@@ -138,12 +138,13 @@ public enum VaporTypeface: String, CaseIterable, Sendable {
     case `plexMono`
     case `plexSans`
     case `plexSerif`
-    public var postScriptName: String? {
+    public var postScriptName: String? { bundledFont?.postScriptName }
+    var bundledFont: (resource: String, postScriptName: String)? {
         switch self {
         case .host: return nil
-        case .`plexMono`: return "IBMPlexMono-Regular"
-        case .`plexSans`: return "IBMPlexSans-Regular"
-        case .`plexSerif`: return "IBMPlexSerif-Regular"
+        case .`plexMono`: return ("IBMPlexMono-Regular", "IBMPlexMono")
+        case .`plexSans`: return ("IBMPlexSans-Regular", "IBMPlexSans")
+        case .`plexSerif`: return ("IBMPlexSerif-Regular", "IBMPlexSerif-Regular")
         }
     }
 }

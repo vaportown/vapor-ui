@@ -290,6 +290,15 @@ mod tests {
     }
 
     #[test]
+    fn rejects_missing_or_unsafe_font_names_before_emission() {
+        for name in [Value::Null, "".into(), "../Mono".into(), "Mono\"".into()] {
+            let mut doc = source();
+            doc["typefaces"]["plexMono"]["$extensions"]["town.vapor.postscript-name"] = name;
+            assert!(typography::read(&doc).is_err());
+        }
+    }
+
+    #[test]
     fn a_personal_pack_may_only_name_curated_faces_for_semantic_roles() {
         let doc = source();
         let families = families::read(&doc).unwrap();
