@@ -68,8 +68,8 @@
   "review.passages": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "UI 006ce2f, Cumulus 0.7.0. Adding only on phones after API 34 reopened only haptics.selection in affected --since origin/main --selectors. With --changes-only the list was empty. candidates --uncovered was empty, test passed, and check --require-reviews --summary exited 1. Adding the same words to Actions revealed instead left both lists empty and the check passed.",
-    "fingerprint": "5aac9f3006609152f199c7725809c4550f044b7896dbe8fbee5fa7c866db9a1c"
+    "evidence": "UI 699cbd5 with Cumulus 0.7.0 and 0.9.1. Adding --bad-option to each guide command separately reopened only review.passages and failed the required check. A heading edit passed. Adding only on phones after API 34 reopened haptics.selection in the full report. The filtered report and uncovered candidates stayed empty, test passed, and the required check failed. Editing the next event passed. Removing --require-reviews from CI reopened review.passages.",
+    "fingerprint": "25b38bb68fd03cd26fced76cd340e3532d503a1d90ce3b1e8d2cdb3d2d507c8d"
   },
   "selection.ids": {
     "assessment": "supported",

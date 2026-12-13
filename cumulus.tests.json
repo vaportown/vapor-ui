@@ -841,6 +841,34 @@
       "after": "cumulus affected --since origin/main --changes-only --selectors",
       "expect": ["review.passages"]
     },
+    "docs.review-candidates": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus candidates --uncovered",
+      "after": "cumulus candidates",
+      "expect": ["review.passages"]
+    },
+    "docs.review-test": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "\ncumulus test\n",
+      "after": "\ncumulus scan\n",
+      "expect": ["review.passages"]
+    },
+    "docs.review-heading": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "## Review affected instructions",
+      "after": "## Review affected instructions for this checkout",
+      "expect": []
+    },
+    "review.test": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus test",
+      "after": "run: cumulus scan",
+      "expect": ["review.passages"],
+      "expectBroken": ["review.passages"]
+    },
     "review.require-evidence": {
       "path": ".github/workflows/ci.yml",
       "before": "run: cumulus check --require-reviews --summary",
