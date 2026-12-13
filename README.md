@@ -6,6 +6,7 @@ Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, an
 
 ## Choose a control
 
+<!-- claim[actions.launch] -->
 Choose an action by what happens when you press it. A check reads a previous result. Sending a prompt again can start another session and spend fuel twice.
 
 ```swift
@@ -40,7 +41,10 @@ const primary = vaporPrimaryAction([{ action: "checkLaunch", enabled: true }]);
 
 Order the candidates by what helps the person next. The helper returns at most one enabled action for emphasis. Omit the primary action in a reading view. The host checks permissions, destination, and duplicate risk before it offers a choice. Emphasis never grants permission or assigns a keyboard default.
 
-For an unanswered send, offer Check launch when a receipt is available. Keep the draft available. Offer Send again only after showing the original destination and the risk of starting a second session. Clearing a filter returns to the list. Show that action for an empty search and a creation action for an empty workspace.
+<!-- watch[actions.launch] -->
+For an unanswered send, offer Check launch when a receipt is available. Keep the draft available. Offer Send again only after showing the original destination and the risk of starting a second session.
+
+Clearing a filter returns to the list. Show that action for an empty search and a creation action for an empty workspace.
 
 The [control fixture](fixtures/actions.tsv) tests the same decisions in Swift, Rust, and TypeScript. Set the accessible name from the label, add the purpose from the hint when needed, and map glyph roles to native symbols. Edit `town.vapor.actions` in the [token source](tokens/vapor.tokens.json), run `cargo run --locked -p vapor-ui-gen`, and test all three bindings. [Decision on action names and emphasis](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/decisions/0511-action-names-and-emphasis.md)
 
@@ -67,17 +71,20 @@ let swatch = Role::project(1).map(|role| role.color(Appearance::Dark));
 }
 ```
 
-The stylesheet follows system appearance and contrast preferences. Set `data-vapor-appearance` to `light`, `dark`, `lightContrast` or `darkContrast` to select an explicit appearance.
+<!-- claim[colors.appearance] -->
+The stylesheet follows system appearance and contrast preferences. Set `data-vapor-appearance` to `light`, `dark`, `lightContrast`, or `darkContrast` to select an explicit appearance.
 
 ## Project slots
 
+<!-- claim[projects.slots] -->
 Read the project’s saved slot, numbered 1 through 8. Purple occupies the first slot. A new project receives its slot from the application’s existing assignment store. Keep the project name beside the swatch so a reused color or a limited terminal palette still identifies the project. The fixture records the existing native dark and light swatches in storage order. [Saved slot fixture](fixtures/legacy-project-slots.json) · [Native project assignment](https://github.com/vaportown/vapor-mac/blob/f1056223f51921ea6bf59f0fad703d3449213989/Sources/VaporMacCore/SessionGrid.swift)
 
 The color check compares every dark surface, ink, status and provider role with a byte-exact fixture from the pinned Vapor Surface theme. Light surface and ink roles start from the site’s Paper appearance. Provider and status colors are accents. Use the ink roles for text and pair a state with a label or icon. [Core theme](https://github.com/vaportown/vapor/blob/bd3df085bc3c4ff6fffd2786f758ce25c602ba54/specs/ui/theme.toml) · [Web foundation](https://github.com/vaportown/vaportown/blob/05154d3b7ca814029d66c50bd4fe1b27eb199bb8/apps/web/public/styles/vapor-foundation.css)
 
 ## Mobile haptics
 
-Mark a change the person can see and hear through a screen reader. A custom selector gives one tick as the selection moves. Call from the gesture after it changes the value. Restoring a value, tapping the selected item, or opening a list produces no tick.
+<!-- claim[haptics.selection] -->
+Mark a change the person can see and hear through a screen reader. When touch feedback is available, give one tick as the selection moves. Call from the gesture after it changes the value. Restoring a value, tapping the selected item, or opening a list produces no tick.
 
 ```swift
 import VaporUITokens
@@ -99,7 +106,7 @@ Choose the event by its meaning. Let standard controls and system notifications 
 
 | Event | Give feedback when | iOS | Android |
 | --- | --- | --- | --- |
-| Selection changed | A custom control moves between choices | Selection | Segment tick, or context click before API 34 |
+| Selection changed | A custom control moves between choices | Selection | Segment tick from API 34, context click on API 23 through 33, and no tick below API 23 |
 | Actions revealed | A long press opens a custom action menu | Light impact | Long press |
 | Completed | A requested action finishes successfully | Success | Confirm from API 30 |
 | Failed | An action fails and the person can respond | Error | Reject from API 30 |
@@ -113,7 +120,13 @@ On a device, change a selection twice and reselect it. Expect two ticks. Repeat 
 
 ## Change a color
 
-Edit the base token or appearance alias, then run `cargo run --locked -p vapor-ui-gen`. The generator emits Swift, Rust, CSS and TypeScript from the same source. Update the shared conformance fixture when a role intentionally changes. Each foreground ink must achieve 4.5∶1 against both surfaces in normal appearance and 7∶1 in increased contrast. Project colors have pairwise and reserved-color separation checks in OKLab. [Token source](tokens/vapor.tokens.json) · [Conformance fixture](fixtures/colors.tsv) · [DTCG color format](https://www.designtokens.org/TR/2025.10/color/)
+<!-- claim[tokens.outputs] -->
+Edit the base token or appearance alias, then run `cargo run --locked -p vapor-ui-gen`. The generator emits Swift, Rust, CSS, and TypeScript from the same source. Update the shared conformance fixture when a role intentionally changes.
+
+<!-- claim[colors.contrast] -->
+Each foreground ink must achieve 4.5∶1 against both surfaces in normal appearance and 7∶1 in increased contrast.
+
+Project colors have pairwise and reserved-color separation checks in OKLab. [Token source](tokens/vapor.tokens.json) · [Conformance fixture](fixtures/colors.tsv) · [DTCG color format](https://www.designtokens.org/TR/2025.10/color/)
 
 ```sh
 cargo fmt --all -- --check
@@ -135,13 +148,23 @@ The haptics check needs JDK 17 or later and `ANDROID_HOME` pointing to the Andro
 
 ## Choose a panel palette
 
-Vapor is the default palette. Linen has warm paper and umber surfaces. Fjord has cool mist and slate surfaces. Each has a light and a dark appearance. Both increased-contrast appearances use Vapor’s shared 7∶1 inks. Project slot identities, status indicators and provider marks keep their shared values across all palettes.
+Vapor is the default palette. Linen has warm paper and umber surfaces. Fjord has cool mist and slate surfaces. Each has a light and a dark appearance. Project slots, status indicators, and provider marks keep their shared values across palettes.
 
-Set `data-vapor-palette="linen"` or `"fjord"` on the document root. The appearance follows the system preference. On a nested panel set both the palette and `data-vapor-appearance` on that element. Swift clients can call `VaporPalette.linen.color(.surfacePanel, in: .light)`. Rust clients can call `PaletteFamily::Fjord.color(Appearance::Dark, Role::SurfacePanel)`. TypeScript clients can call `vaporColor("surface.panel", "dark", "fjord")`. The returned token includes the 256-color index and named ANSI fallback.
+Both increased-contrast appearances use Vapor’s shared 7∶1 inks.
 
-A userspace project can keep its own palette file across framework updates. The example Studio pack uses Linen for light reading and Fjord after dark. Compile it against the current framework with `cargo run --quiet --locked -p vapor-ui-gen -- --palette-file fixtures/studio-palette.json --emit css > studio.css`. The same command emits `swift`, `rust` or `typescript`. Load the emitted CSS after the shared stylesheet. A Swift or Rust pack supplies `StudioPalette` using the installed framework’s token, role and appearance types. It conforms to `VaporPanelPalette` on Swift and `PanelPalette` on Rust. In TypeScript, pass the exported `studioPalette` object as the third argument to the framework’s `vaporColor`. [Studio pack](fixtures/studio-palette.json)
+Set `data-vapor-palette="linen"` or `"fjord"` on the document root. The appearance follows the system preference. On a nested panel set both the palette and `data-vapor-appearance` on that element.
 
-To author a family, add a lowercase ID to `town.vapor.panel-palettes` in the pack. A pack may supply its own DTCG base colors or reference published base aliases. Choose distinct IDs for new colors and families. Point the two surfaces and two inks in each normal appearance at base colors. Keep both inks darker than both light surfaces and lighter than both dark surfaces. The generator checks all four pairings at 4.5∶1 in sRGB and the standard xterm-256 palette. Use named dark and light ANSI fallbacks for terminals with user-defined 16-color palettes. Regenerate the bindings with the command above. New semantic roles inherit their shipped values.
+Swift clients can call `VaporPalette.linen.color(.surfacePanel, in: .light)`. Rust clients can call `PaletteFamily::Fjord.color(Appearance::Dark, Role::SurfacePanel)`. TypeScript clients can call `vaporColor("surface.panel", "dark", "fjord")`. The returned token includes the 256-color index and named ANSI fallback.
+
+A userspace project can keep its own palette file across framework updates. The example Studio pack uses Linen for light reading and Fjord after dark. Compile it against the current framework with `cargo run --quiet --locked -p vapor-ui-gen -- --palette-file fixtures/studio-palette.json --emit css > studio.css`. The same command emits `swift`, `rust`, or `typescript`.
+
+Load the emitted CSS after the shared stylesheet. A Swift or Rust pack supplies `StudioPalette` using the installed framework’s token, role and appearance types. It conforms to `VaporPanelPalette` on Swift and `PanelPalette` on Rust. In TypeScript, pass the exported `studioPalette` object as the third argument to the framework’s `vaporColor`. [Studio pack](fixtures/studio-palette.json)
+
+To author a family, add a lowercase ID to `town.vapor.panel-palettes` in the pack. A pack may supply its own DTCG base colors or reference published base aliases. Choose distinct IDs for new colors and families.
+
+Point the two surfaces and two inks in each normal appearance at base colors. Keep both inks darker than both light surfaces and lighter than both dark surfaces. The generator checks all four pairings at 4.5∶1 in sRGB and the standard xterm-256 palette.
+
+Use named dark and light ANSI fallbacks for terminals with user-defined 16-color palettes. Regenerate the bindings with the command above. New semantic roles inherit their shipped values.
 
 ## Personal panel typography
 

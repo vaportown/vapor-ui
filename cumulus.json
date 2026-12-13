@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "documents": ["README.md", "AGENTS.md"],
+  "claims": {
+    "actions.launch": {
+      "statement": "Check launch inspects a previous attempt. Send again starts a new attempt.",
+      "sources": [
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/checkLaunch/effect", "equals": "inspect"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/checkLaunch/label", "equals": "Check launch"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/effect", "equals": "start"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/label", "equals": "Send again"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "// Check launch", "context": "line"}
+      ],
+      "terms": ["Check launch", "Send again"],
+      "review": "Compare both labels and effects in the token document and fixtures/actions.tsv. Run the Rust and Swift action tests and node scripts/check-web.mjs. Check what each action tells the reader to expect.",
+      "maxAgeDays": 365
+    },
+    "colors.appearance": {
+      "statement": "The stylesheet follows system light, dark, and increased contrast settings. The data-vapor-appearance attribute selects any of the four appearances.",
+      "sources": [
+        {"path": "crates/vapor-ui-gen/src/main.rs", "line": "const MODES: [&str; 4] = [\"light\", \"dark\", \"lightContrast\", \"darkContrast\"];"},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
+          "start": "let media = match *mode {",
+          "end": "if let Some(m) = media {"
+        }},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "line": "\"\\n[data-vapor-appearance=\\\"{mode}\\\"] {{\\n{fields}}}\""}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "The four appearances"},
+        {"path": "README.md", "quote": "On a nested panel set both the palette"}
+      ],
+      "terms": ["data-vapor-appearance", "lightContrast", "darkContrast"],
+      "review": "Compare the generated CSS selectors with each example. Run node scripts/check-web.mjs and node scripts/check-browser.mjs with the pinned Chromium build. Check all four system settings and each explicit override.",
+      "maxAgeDays": 365
+    },
+    "projects.slots": {
+      "statement": "Rust and Swift resolve the eight saved project slots in order. Slot 1 is purple in light and dark appearances.",
+      "sources": [
+        {"path": "crates/vapor-ui-spec/src/lib.rs", "range": {
+          "start": "pub const fn project(slot: u8) -> Option<Self> {",
+          "end": "_ => None,"
+        }},
+        {"path": "Sources/VaporUITokens/ProjectColor.swift", "line": "Self(rawValue: \"project.slot\\(slot)\")"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/light/project"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/dark/project"},
+        {"path": "fixtures/legacy-project-slots.json", "pointer": "/0", "equals": {"slot": 1, "dark": "#715ce6", "light": "#5c42ca"}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "VaporColorRole.project(slot:", "context": "line"},
+        {"path": "README.md", "quote": "Role::project(", "context": "line"}
+      ],
+      "terms": ["saved slot", "project(slot:", "Role::project("],
+      "review": "Run python3 scripts/check-colors.py and the Rust and Swift color tests. Compare all eight slots in both appearances with the saved fixture. Check that slots 0 and 9 have no swatch.",
+      "maxAgeDays": 365
+    },
+    "haptics.selection": {
+      "statement": "A changed selection maps to the iOS selection pattern. Android uses a segment tick from API 34, a context click on API 23 through 33, and no tick below API 23.",
+      "sources": [
+        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "line": "guard let before, let after, before != after else { return nil }"},
+        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "line": "case .selectionChanged: .selection"},
+        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "line": "return before != null && after != null && !before.equals(after) ? Event.SELECTION_CHANGED : null;"},
+        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "range": {
+          "start": "case SELECTION_CHANGED -> sdk >= 34 ? HapticFeedbackConstants.SEGMENT_TICK",
+          "end": ": sdk >= 23 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.NO_HAPTICS;"
+        }}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| Selection changed |", "context": "line"}
+      ],
+      "terms": ["Segment tick", "context click"],
+      "review": "Run swift test and python3 scripts/check-mobile-haptics.py. Inspect the Android selection branch on both sides of API 23 and 34. Compare a changed value with an equal value in each adapter. Check only the selection row against those decisions.",
+      "maxAgeDays": 365
+    },
+    "tokens.outputs": {
+      "statement": "The generator writes Rust, Swift, CSS, and TypeScript from the token document. It checks those files with --check and can emit each format for a palette pack.",
+      "sources": [
+        {"path": "crates/vapor-ui-gen/src/main.rs", "line": "let doc: Value = serde_json::from_str(include_str!(\"../../../tokens/vapor.tokens.json\"))"},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "line": "[flag] if flag == \"--check\" => true,"},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
+          "start": "[input, path, emit, target] if input == \"--palette-file\" && emit == \"--emit\" => {",
+          "end": "\"typescript\" => \".ts\","
+        }},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
+          "start": "if check {",
+          "end": "fs::write(path, content).map_err(|e| format!(\"{file}: {e}\"))?;"
+        }},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "line": ") -> [(&'static str, String); 4] {"},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
+          "start": "(\"pack.rs\", rs),",
+          "end": "(\"pack.ts\", ts),"
+        }},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
+          "start": "(\"crates/vapor-ui-spec/src/generated.rs\", rs),",
+          "end": "(\"web/vapor-tokens.ts\", ts),"
+        }}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "cargo run --locked -p vapor-ui-gen -- --check", "context": "line"},
+        {"path": "README.md", "quote": "Edit `town.vapor.actions`"},
+        {"path": "README.md", "quote": "--palette-file fixtures/studio-palette.json"}
+      ],
+      "terms": ["vapor-ui-gen", "four language outputs"],
+      "review": "Run cargo run --locked -p vapor-ui-gen -- --check. In a disposable copy, change each generated file in turn. Confirm the check fails without rewriting it and regeneration restores it. Run the Studio example for all four formats.",
+      "maxAgeDays": 365
+    },
+    "colors.contrast": {
+      "statement": "Both inks must reach 4.5 to 1 on both surfaces and 7 to 1 with increased contrast. Palette packs must meet 4.5 to 1 in sRGB and xterm-256.",
+      "sources": [
+        {"path": "scripts/check-colors.py", "range": {
+          "start": "minimum_ink = 7 if mode.endswith(\"Contrast\") else 4.5",
+          "end": "assert contrast(table[surface], table[ink]) >= minimum_ink, (mode, surface, ink)"
+        }},
+        {"path": "crates/vapor-ui-gen/src/families.rs", "line": "Ok([luminance([r, g, b]), luminance(terminal)])"},
+        {"path": "crates/vapor-ui-gen/src/families.rs", "range": {
+          "start": "for ink in [\"ink.primary\", \"ink.secondary\"] {",
+          "end": "if (lighter + 0.05) / (darker + 0.05) < 4.5 {"
+        }}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "Both increased-contrast appearances use"},
+        {"path": "README.md", "quote": "The generator checks all four pairings"}
+      ],
+      "terms": ["4.5∶1", "7∶1"],
+      "review": "Run python3 scripts/check-colors.py and cargo test --locked --workspace. Compare the two inks with both surfaces in each appearance. Verify both palette pack luminance checks against the README.",
+      "maxAgeDays": 365
+    }
+  }
+}

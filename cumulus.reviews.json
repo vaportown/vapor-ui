@@ -1,0 +1,38 @@
+{
+  "actions.launch": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, cargo test, swift test, and node scripts/check-web.mjs matched fixtures/actions.tsv. Check launch has effect inspect. Send again has effect start.",
+    "fingerprint": "de8dc2e5eeecbff04ab0aa3bc3f3be82a6bf75a46fdef7a7615e783d26574216"
+  },
+  "colors.appearance": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, node scripts/check-web.mjs matched 76 color rows. The offline check-browser.mjs fixture in Chromium 159.0.8154.6 confirmed the four system combinations and explicit data-vapor-appearance overrides.",
+    "fingerprint": "48fd8b93728f8e5d026ddba8c69a5ee573d1cab44eee573133b8cf4d0b0238ef"
+  },
+  "colors.contrast": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, python3 scripts/check-colors.py passed all 16 ink and surface pairs at their 4.5 or 7 thresholds. The Rust palette tests rejected low contrast. The Studio pack met 4.5 for all eight pairs in both sRGB and xterm-256.",
+    "fingerprint": "cae14460dedbac5f1180ce42d297a5cfc2387f985c2b3fbc7e4748e27f7c1a5f"
+  },
+  "haptics.selection": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, swift test confirmed that equal values produce no feedback. The Java fixture exercised the API 28 through 36 branches. VaporHaptics.effect returned no tick at 22, context click at 23 and 33, and segment tick at 34.",
+    "fingerprint": "38c318c05af118c87dc6973ffb5dfacf6f31ce5e4457453d00ae6562e51fc093"
+  },
+  "projects.slots": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, cargo test and swift test resolved slots 1 through 8 and rejected 0 and 9. The check-colors.py fixture matched the saved order, with #5c42ca in light and #715ce6 in dark for slot 1.",
+    "fingerprint": "574ff69375bee0d13303d3c6dc2d3dc60ba8526dbd1053d1fe9e65e268a39195"
+  },
+  "tokens.outputs": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9a70efc, vapor-ui-gen --check rejected an edit to each of the four generated files without rewriting it. Regeneration restored the original bytes. The Studio example emitted Swift, Rust, CSS, and TypeScript.",
+    "fingerprint": "35baa1fa20b917d3869f14c54b9f1ddb43b93144e8655c6e5ff757d5c76d236b"
+  }
+}
