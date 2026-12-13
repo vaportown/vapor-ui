@@ -39,7 +39,8 @@ const primary = vaporPrimaryAction([{ action: "checkLaunch", enabled: true }]);
 | Permission, payment, or removal | Keep the words visible. Give the person a way back. |
 | Terminal | Pair a key with the label. Preserve the meaning at the narrowest width. |
 
-Order the candidates by what helps the person next. The helper returns at most one enabled action for emphasis. Omit the primary action in a reading view. The host checks permissions, destination, and duplicate risk before it offers a choice. Emphasis never grants permission or assigns a keyboard default.
+<!-- claim[actions.primary] -->
+Order the candidates by what helps the person next. The helper returns the first enabled action eligible for emphasis. It skips utility, permission, payment, and destructive actions, along with Back, Cancel, and Details. Omit the primary action in a reading view. The host checks permissions, destination, and duplicate risk before it offers a choice. Emphasis never grants permission or assigns a keyboard default.
 
 <!-- watch[actions.launch] -->
 For an unanswered send, offer Check launch when a receipt is available. Keep the draft available. Offer Send again only after showing the original destination and the risk of starting a second session.
@@ -84,7 +85,7 @@ The color check compares every dark surface, ink, status and provider role with 
 ## Mobile haptics
 
 <!-- claim[haptics.selection] -->
-Mark a change the person can see and hear through a screen reader. When touch feedback is available, give one tick as the selection moves. Call from the gesture after it changes the value. Restoring a value, tapping the selected item, or opening a list produces no tick.
+Show the selection and give it a name or value a screen reader can announce. Call the feedback helper when a gesture moves between choices. It ignores equal or missing values. Skip the call when restoring a different value or opening a list.
 
 ```swift
 import VaporUITokens
@@ -112,11 +113,14 @@ Choose the event by its meaning. Let standard controls and system notifications 
 | Failed | An action fails and the person can respond | Error | Reject from API 30 |
 | Needs you | A live session asks for input in the foreground | Warning | Visual cue only |
 
-Pair each result with a visible state and an accessible name or value. For Needs you, show the badge, skip history and reconnection, group bursts, and avoid a second alert for the same request. Keep a preference for touch feedback. During microphone capture, set `VaporHaptics.isRecording` in the Apple app or call `feedback.setRecording(true)` on Android. Restore it when capture ends. Drop suppressed events.
+Pair each result with a visible state and an accessible name or value. For Needs you, show the badge, skip history and reconnection, group bursts, and avoid a second alert for the same request.
+
+<!-- watch[haptics.selection] -->
+Keep a preference for touch feedback. During microphone capture, set `VaporHaptics.isRecording` in the Apple app or call `feedback.setRecording(true)` on Android. Restore it when capture ends. Drop suppressed events.
 
 The [Apple app](https://github.com/vaportown/vapor-mac) uses UIKit generators behind `VaporHaptics.selectionChanged(from:to:)` and the other VaporUI controls. The [Swift policy](Sources/VaporUITokens/MobileHaptics.swift) takes the app preference, foreground state, recording state, and device capability as inputs. Include the [Android source](android/src/main/java/town/vapor/ui/VaporHaptics.java) in a Java 17 Android module with compile SDK 36. Pass the app preference to `setEnabled`. The adapter calls `View.performHapticFeedback` on a visible, focused view and respects system and view settings without a vibration permission. Swift and Android test against the same [role fixture](fixtures/mobile-haptics-v1.tsv). [Apple’s guidance](https://developer.apple.com/design/human-interface-guidelines/playing-haptics) · [Android’s guidance](https://developer.android.com/develop/ui/views/haptics/haptic-feedback)
 
-On a device, change a selection twice and reselect it. Expect two ticks. Repeat with feedback disabled and while recording. Check that every selection remains visible and announced, with no pulse.
+On a device that supports the selection pattern with feedback enabled, change a selection twice and reselect it. Expect two ticks. Repeat with feedback disabled and while recording. Check that every selection remains visible and announced, with no pulse.
 
 ## Change a color
 
@@ -160,7 +164,8 @@ A userspace project can keep its own palette file across framework updates. The 
 
 Load the emitted CSS after the shared stylesheet. A Swift or Rust pack supplies `StudioPalette` using the installed framework’s token, role and appearance types. It conforms to `VaporPanelPalette` on Swift and `PanelPalette` on Rust. In TypeScript, pass the exported `studioPalette` object as the third argument to the framework’s `vaporColor`. [Studio pack](fixtures/studio-palette.json)
 
-To author a family, add a lowercase ID to `town.vapor.panel-palettes` in the pack. A pack may supply its own DTCG base colors or reference published base aliases. Choose distinct IDs for new colors and families.
+<!-- claim[palette.input] -->
+Keep the pack at or below 256 KiB. Under `town.vapor.panel-palettes`, name each family with 1 to 32 lowercase ASCII letters. Choose a name other than `vapor`, `self`, or a bundled family name. A pack can reference published base colors or add DTCG colors with distinct IDs.
 
 Point the two surfaces and two inks in each normal appearance at base colors. Keep both inks darker than both light surfaces and lighter than both dark surfaces. The generator checks all four pairings at 4.5∶1 in sRGB and the standard xterm-256 palette.
 
@@ -233,7 +238,10 @@ node --test Tests/panel-store.test.mjs
 
 ### Save and reopen an exact selection
 
-Keep the panel instance ID when editing a fork, and allocate a fresh ID when creating a new fork. Supply the source ID, immutable snapshot identity and zero-based frame from the host's authorized history. IDs are 1–128 ASCII letters, digits, periods, underscores, colons or hyphens. The example uses named fixture instances and frame IDs that survive reopening. Applications can use persistent UUIDs.
+<!-- claim[selection.ids] -->
+Keep the panel instance ID when editing a fork and allocate a fresh ID for a new fork. Supply the source ID, immutable snapshot ID, and zero-based frame from the host’s authorized history. Instance, source, and snapshot IDs accept 1 to 128 ASCII letters, digits, periods, underscores, colons, or hyphens. A UUID works here.
+
+For a view, column, or session row ID, start with a lowercase ASCII letter. Use lowercase ASCII letters, digits, or hyphens for the rest, up to 64 characters in total. A row ID of `reader` produces the reference `session/reader`.
 
 ```js
 import {prepareSelectionReceipts, projectSessions} from './web/session-projection.mjs';
@@ -248,9 +256,30 @@ const reopened = await authorizedContext.resolve(JSON.parse(JSON.stringify(saved
 if (reopened) highlight(reopened);
 ```
 
-The synchronous `selectionTarget` remains available during pointer and keyboard interaction. A version 1 receipt adds three SHA-256 digests. The SDK hashes the view and projected rows once per immutable projection and binds each saved target to those hashes, its identities, frame, row, column and optional passage. Reopening returns a freshly derived target when every field matches. A mismatch, a legacy target lacking these identities, or an unavailable historical source leaves the selection unresolved. The host still decides who may read each projected snapshot.
+<!-- claim[selection.passage] -->
+The synchronous `selectionTarget` remains available during pointer and keyboard interaction. A version 1 receipt adds three SHA-256 digests. The SDK hashes the view and projected rows once per immutable projection and binds each saved target to those hashes, its identities, frame, row, column, and optional passage. Reopening returns a freshly derived target when every field matches. A mismatch, a legacy target lacking these identities, or an unavailable historical source leaves the selection unresolved. The host decides who may read each projected snapshot.
 
 For a native implementation, encode each ordered preimage in the [version 1 test vector](fixtures/selection-receipt-v1.json) as compact UTF-8 JSON without a BOM, spaces between tokens or a trailing newline. Preserve input order, use minimal decimal integers, preserve Unicode scalar values without normalization, and escape only the JSON quotation mark and backslash in these printable strings. Reject unpaired surrogates and compare saved quote strings by their exact scalar sequence, including combining marks. Hash the bytes with SHA-256 and use lowercase hexadecimal. The view tuple holds its schema, ID, revision, query, title and ordered column triples. The data tuple holds ordered row references and displayed cell strings. A selection tuple ends in `null` for a cell or `[start,end]` for a passage. Passage offsets count Unicode scalars, end exclusive, with up to 16 scalars of context on either side. The fixture includes all three domain-separated tuples and the complete expected receipt.
+
+The SwiftPM product `VaporUISelections` captures and reopens the same version 1 session receipts on Apple and Linux. Construct a `VaporSessionProjection` with the host-authorized rows in display order, only the visible cells, and explicit instance, source, snapshot, and frame identities. Call `capture(ref:columnID:scalarRange:)` to obtain a selection and its JSON receipt. On reopen, obtain the currently authorized projection and pass the original JSON bytes to `resolve`. The Swift reader accepts up to 8 KiB of JSON, rejects duplicate keys, and preserves exact Unicode scalar spelling. The returned selection contains freshly derived text. Linux builds of this product use the system OpenSSL development headers and libcrypto. Apple builds use CommonCrypto.
+
+### Review a Fuel chart
+
+In the session-review example, open **Review a chat edit**, review the proposed switch to `fuel.window`, and choose **Apply Fuel chart**. Select a bin to inspect its mark and source revision. **Restore personal table** returns to the fork’s headings. The terminal example renders the same synthetic series with `node examples/session-review/terminal.mjs --fuel`. [Browser example](examples/session-review/index.html) · [Terminal example](examples/session-review/terminal.mjs)
+
+<!-- claim[fuel.admission] -->
+A host mounts `mountFuelPanel(element, reader)` in an inline chat message, a Forum view, or a panel and calls `update()` when the source or authorization changes. Call `close()` on unmount. Create the reader with `fuelReader({hostId,grantId}, readAdmission)`. The host callback `readAdmission(purpose, audience)` returns null or a current decision containing `hostId`, `grantId`, the exact requested `purpose`, and that purpose’s serialized FuelSeries in `wire`. It may authorize different aggregates for `display`, `model`, and `retain`. For model use, the host verifies the opaque audience object against its intended recipient and includes that same object in its decision. An owner handling a disconnect, revocation, or source change supplies no admission and updates the mounted views. The host initiates reads and owns delivery. Replaying a permitted recorded aggregate uses `mode: "saved"`. [Reader](web/fuel-view.mjs) · [DOM renderer](web/fuel-panel.mjs) · [Themed bars](web/fuel-panel.css)
+
+<!-- claim[fuel.labels] -->
+Each bin’s button gives its UTC interval, exact measured Fuel, and counts of measured and unpriced passes. The interval includes the start and excludes the end. A measured zero reads `0 Fuel measured`. A bin with only unpriced passes reads `Fuel unknown`. The button’s accessible name includes the interval and values. The decorative bar stays out of the accessibility tree.
+
+<!-- watch[fuel.admission] -->
+`modelText(audience)` provides only the semantic form authorized for that host-selected recipient. `retainedPages()` prepares `vapor-view-v1` cards for an explicitly permitted saved Chat or Forum post. Each card identifies the saved data and includes mark/revision references. The host owns delivery and retention.
+
+<!-- claim[fuel.window] -->
+Mount up to eight panels per document. The chart shows up to eight bins per page. **Show text** lists every bin. Each series accepts up to 64 bins and 256 passes, counting measured and unpriced passes together. Keep the incoming JSON at or below 32 KiB.
+
+The SQLite example records the presentation choice beside the existing table edition. Older readers can open the preserved personal table. A different fork, changed generation or stale layout makes the proposal inapplicable. A compatible shipped table update preserves the chart choice and the personal headings. Restoring an edition restores presentation only. Only the presentation choice is recorded in the edition. [SQLite example](examples/session-review/personal-panel.mjs)
 
 ## Source releases
 
@@ -268,16 +297,3 @@ Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commi
 ## License
 
 [Functional Source License 1.1, MIT future license](LICENSE)
-
-The SwiftPM product `VaporUISelections` captures and reopens the same version 1 session receipts on Apple and Linux. Construct a `VaporSessionProjection` with the host-authorized rows in display order, only the visible cells, and explicit instance, source, snapshot and frame identities. Call `capture(ref:columnID:scalarRange:)` to obtain a selection and its JSON receipt. On reopen, obtain the currently authorized projection and pass the original JSON bytes to `resolve`. The reader bounds the receipt, rejects duplicate keys and preserves exact Unicode scalar spelling. The returned selection contains freshly derived text. Linux builds of this product use the system OpenSSL development headers and libcrypto. Apple builds use CommonCrypto.
-
-
-### Review a Fuel chart
-
-In the session-review example, open **Review a chat edit**, review the proposed switch to `fuel.window`, and choose **Apply Fuel chart**. Select a bin to inspect its mark and source revision. **Restore personal table** returns to the fork’s headings. The terminal example renders the same synthetic series with `node examples/session-review/terminal.mjs --fuel`. [Browser example](examples/session-review/index.html) · [Terminal example](examples/session-review/terminal.mjs)
-
-A host mounts `mountFuelPanel(element, reader)` in an inline chat message, a Forum view or a panel and calls `update()` when the source or authorization changes. Call `close()` on unmount. Create the reader with `fuelReader({hostId,grantId}, readAdmission)`. The host callback `readAdmission(purpose, audience)` returns null or a current decision containing `hostId`, `grantId`, the exact requested `purpose`, and that purpose’s serialized FuelSeries in `wire`. It may authorize different aggregates for `display`, `model` and `retain`. For model use, the host verifies the opaque audience object against an existing recipient and includes that same object in its decision. An owner handling a disconnect, revocation or source change supplies no admission and updates the mounted views. The host initiates reads and owns delivery. Replaying a permitted recorded aggregate uses `mode: "saved"`. [Reader](web/fuel-view.mjs) · [DOM renderer](web/fuel-panel.mjs) · [Themed bars](web/fuel-panel.css)
-
-The chart displays UTC half-open intervals, exact decimal measured Fuel, the number of measured passes, and unpriced passes. A measured zero and an entirely unpriced interval have distinct labels. `modelText(audience)` provides only the semantic form authorized for that host-selected recipient. `retainedPages()` prepares existing `vapor-view-v1` cards for an explicitly permitted saved Chat or Forum post. Each card identifies the saved data and includes mark/revision references. The host owns delivery and retention. Eight mounts share a document, each with eight visible bins, at most 64 bins and 256 reviewed passes. The incoming series is limited to 32 KiB.
-
-The SQLite example records the presentation choice beside the existing table edition. Older readers can open the preserved personal table. A different fork, changed generation or stale layout makes the proposal inapplicable. A compatible shipped table update preserves the chart choice and the personal headings. Restoring an edition restores presentation only. Only the presentation choice is recorded in the edition. [SQLite example](examples/session-review/personal-panel.mjs)
