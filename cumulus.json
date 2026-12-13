@@ -438,6 +438,18 @@
       "terms": ["eight panels per document", "Show text", "32 KiB"],
       "review": "Run node --test Tests/fuel-view.test.mjs. Try a ninth mount, release one, and mount again. Compare the first chart page with Show text on a 64-bin series. Exceed each of the three input limits separately.",
       "maxAgeDays": 365
+    },
+    "review.passages": {
+      "statement": "A README edit can reopen a passage review while every simulated edit passes. The default affected list includes that review and CI requires fresh evidence.",
+      "sources": [
+        {"path": ".github/workflows/ci.yml", "line": "run: cumulus test"},
+        {"path": ".github/workflows/ci.yml", "line": "run: cumulus check --require-reviews --summary"}
+      ],
+      "targets": [
+        {"path": "AGENTS.md", "quote": "cumulus affected --since origin/main", "context": "line"}
+      ],
+      "review": "Start with a passing review check in a disposable checkout. Try the Selection changed edit in AGENTS.md. Compare affected with and without --changes-only. Check that only the full list includes haptics.selection, test passes, and the CI review check fails. Restore the row and edit the next event instead. Both lists and the check should match the baseline.",
+      "maxAgeDays": 365
     }
   }
 }
