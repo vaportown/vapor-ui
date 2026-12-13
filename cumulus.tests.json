@@ -858,7 +858,7 @@
     "docs.review-minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.7 or later",
+      "before": "0.10 or later",
       "after": "0.6 or later",
       "expect": ["review.passages"]
     },
@@ -889,6 +889,13 @@
       "after": "uses: vaportown/cumulus@0",
       "expect": ["review.passages"],
       "expectBroken": ["review.passages"]
+    },
+    "docs.review-probe": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--after 'tick from API 34 only on phones' --json",
+      "after": "--after 'tick from API 34 only on phones' --summary",
+      "expect": ["review.passages"]
     },
     "docs.review-test-inline": {
       "kind": "document",
