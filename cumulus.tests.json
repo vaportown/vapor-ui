@@ -833,6 +833,27 @@
       "after": "rows.slice(i, i + 30)",
       "expect": ["fuel.admission"],
       "expectBroken": []
+    },
+    "docs.review-filter": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus affected --since origin/main --selectors",
+      "after": "cumulus affected --since origin/main --changes-only --selectors",
+      "expect": ["review.passages"]
+    },
+    "review.require-evidence": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus check --require-reviews --summary",
+      "after": "run: cumulus check --summary",
+      "expect": ["review.passages"],
+      "expectBroken": ["review.passages"]
+    },
+    "review.step-label": {
+      "path": ".github/workflows/ci.yml",
+      "before": "Check documentation against the UI sources",
+      "after": "Check documentation",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

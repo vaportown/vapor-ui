@@ -65,6 +65,12 @@
     "evidence": "UI source 368055d. Rust colors and Swift ColorsTests resolved slots 1 through 8 and rejected 0 and 9. python3 scripts/check-colors.py verified fixture order and OKLab separation. Slot 1 matched #5c42ca in light and #715ce6 in dark. Cumulus flagged a ninth slot and a swap of slots 7 and 8, and ignored whitespace, key order, and equivalent escapes.",
     "fingerprint": "6e14f6ee2e82cea9642c35b81ac8eedbe38455e4772f8da9f02f8472ddde8f0b"
   },
+  "review.passages": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI 006ce2f, Cumulus 0.7.0. Adding only on phones after API 34 reopened only haptics.selection in affected --since origin/main --selectors. With --changes-only the list was empty. candidates --uncovered was empty, test passed, and check --require-reviews --summary exited 1. Adding the same words to Actions revealed instead left both lists empty and the check passed.",
+    "fingerprint": "5aac9f3006609152f199c7725809c4550f044b7896dbe8fbee5fa7c866db9a1c"
+  },
   "selection.ids": {
     "assessment": "supported",
     "date": "2026-12-13",
