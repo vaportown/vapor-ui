@@ -92,6 +92,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
+name = "vapor-ui-cli"
+version = "0.1.11"
+dependencies = [
+ "vapor-ui-spec",
+]
+
+[[package]]
 name = "vapor-ui-gen"
 version = "0.1.11"
 dependencies = [
