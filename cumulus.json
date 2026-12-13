@@ -442,10 +442,17 @@
     "review.passages": {
       "statement": "A README edit can reopen a passage review while every simulated edit passes. The default affected list includes that review and CI requires fresh evidence.",
       "sources": [
+        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus test"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus check --require-reviews --summary"}
       ],
-      "review": "Start with a passing review check in a disposable checkout. Add --bad-option to each command in the AGENTS.md example separately. Expect only review.passages to reopen. Restore the example. Try the Selection changed edit in AGENTS.md. Compare affected with and without --changes-only. Check that only the full list includes haptics.selection, test passes, and the CI review check fails. Restore the row and edit the next event instead. Both lists and the check should match the baseline.",
+      "targets": [
+        {"path": "AGENTS.md", "quote": "Use [Cumulus]", "context": "line"},
+        {"path": "AGENTS.md", "quote": "Run `cumulus explain", "context": "line"},
+        {"path": "AGENTS.md", "quote": "Pair each risky edit", "context": "line"},
+        {"path": "AGENTS.md", "quote": "Record the source, command, and result", "context": "line"}
+      ],
+      "review": "Use the minimum Cumulus release and compare it with the CI pin. In a disposable checkout, edit each command and the minimum version separately. Expect only review.passages to reopen. Write the proposed review map to a temporary file and confirm the input stays intact. Try the Selection changed edit in AGENTS.md. Only the full affected list should flag haptics.selection. Confirm that the simulated edits pass and the review check fails. Restore the row and edit the next event as a control.",
       "maxAgeDays": 365
     }
   }
