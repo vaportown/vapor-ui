@@ -361,7 +361,7 @@
       "maxAgeDays": 365
     },
     "fuel.admission": {
-      "statement": "Display, model, and retention reads require separate host decisions for the requested purpose. Model reads also require the same audience object.",
+      "statement": "Display, model, and retention reads require separate host decisions for the requested purpose. Model reads also require the same audience object. Withdrawing display access and updating the panel removes the aggregate. Retained cards identify the marks and revisions.",
       "sources": [
         {"path": "web/fuel-view.mjs", "range": {
           "start": "function read(purpose, audience) {",
@@ -369,14 +369,14 @@
         }},
         {"path": "web/fuel-view.mjs", "range": {
           "start": "display: () => read('display'),",
-          "end": "const series = read('retain');"
+          "end": "return Object.freeze(pages);"
         }},
         {"path": "web/fuel-view.mjs", "line": "return read('display')?.marks.find(mark => mark.id === id && mark.revision === revision) ?? null;"},
-        {"path": "web/fuel-panel.mjs", "line": "const series = reader.display();"},
-        {"path": "web/fuel-panel.mjs", "line": "if (!series) {"}
+        {"path": "web/fuel-panel.mjs", "range": {"start": "const series = reader.display();", "end": "if (!series) {"}},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "function close() {", "end": "const handle = Object.freeze({update, close});"}}
       ],
       "terms": ["modelText(audience)", "retainedPages()", "readAdmission(purpose"],
-      "review": "Run node --test Tests/fuel-view.test.mjs. Compare display, model, and retention with distinct aggregate grants. Try a different audience object, revoke the grant, and update the view.",
+      "review": "Run node --test Tests/fuel-view.test.mjs. Compare display, model, and retention with distinct aggregate grants. Try a different audience object, revoke the grant, and update the view. Check that the previous aggregate disappears and the saved Forum cards carry the original mark IDs and revisions.",
       "maxAgeDays": 365
     },
     "fuel.labels": {
@@ -425,13 +425,15 @@
         }},
         {"path": "web/fuel-panel.mjs", "range": {
           "start": "let roots = mounted.get(doc);",
-          "end": "if (roots.size >= 8) {"
+          "end": "let offset = 0, selected = null, asText = false, closed = false;"
         }},
         {"path": "web/fuel-panel.mjs", "range": {
           "start": "if (asText) {",
           "end": "for (const mark of series.marks.slice(offset, offset + pageSize)) {"
         }},
-        {"path": "web/fuel-panel.mjs", "line": "roots.delete(root);"}
+        {"path": "web/fuel-panel.mjs", "line": "roots.delete(root);"},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "const handle = Object.freeze({update, close});", "end": "return handle;"}},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "range.title = series.interval + ' UTC, end exclusive';", "end": "root.append(header, range, element('strong', series.detail));"}}
       ],
       "terms": ["eight panels per document", "Show text", "32 KiB"],
       "review": "Run node --test Tests/fuel-view.test.mjs. Try a ninth mount, release one, and mount again. Compare the first chart page with Show text on a 64-bin series. Exceed each of the three input limits separately.",

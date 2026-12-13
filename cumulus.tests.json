@@ -770,6 +770,69 @@
       "before": "before opening a pull request",
       "after": "before pushing a branch",
       "expect": []
+    },
+    "fuel.revoke": {
+      "path": "web/fuel-panel.mjs",
+      "before": "root.replaceChildren();\n    if (!series)",
+      "after": "if (series) root.replaceChildren();\n    if (!series)",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.saved-fence": {
+      "path": "web/fuel-view.mjs",
+      "before": "pages.push('```vapor-view-v1",
+      "after": "pages.push('```vapor-view-v2",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.saved-revision": {
+      "path": "web/fuel-view.mjs",
+      "before": "mark.id + ' / ' + mark.revision])];",
+      "after": "mark.id])];",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.mount-registration": {
+      "path": "web/fuel-panel.mjs",
+      "before": "roots.set(root, handle);",
+      "after": "",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.mount-reject": {
+      "path": "web/fuel-panel.mjs",
+      "before": "throw new RangeError('Fuel panel budget reached');",
+      "after": "return;",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.text-toggle": {
+      "path": "web/fuel-panel.mjs",
+      "before": "asText = !asText;",
+      "after": "asText = false;",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.text-label": {
+      "path": "web/fuel-panel.mjs",
+      "before": "'Show chart' : 'Show text'",
+      "after": "'Show chart' : 'Export text'",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.close-display": {
+      "path": "web/fuel-panel.mjs",
+      "before": "roots.delete(root);\n    root.replaceChildren();",
+      "after": "roots.delete(root);",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.retained-page-size": {
+      "path": "web/fuel-view.mjs",
+      "before": "rows.slice(i, i + 24)",
+      "after": "rows.slice(i, i + 30)",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
     }
   }
 }

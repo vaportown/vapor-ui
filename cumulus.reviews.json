@@ -32,8 +32,8 @@
   "fuel.admission": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "UI source 368055d. node --test Tests/fuel-view.test.mjs verified distinct host decisions and object identity. A different audience failed. The offline session panel removed the aggregate from chat, Forum, and panel views when the host withdrew access.",
-    "fingerprint": "2fa5a06674f830c28cad6429ab2b41fea311f4fd7f4deaf1fbcef687989b8495"
+    "evidence": "UI source 368055d. node --test Tests/fuel-view.test.mjs verified distinct host decisions and object identity. A different audience failed. The offline session panel removed the aggregate from chat, Forum, and panel views when the host withdrew access. In an isolated panel, withdrawal cleared the rendered value and retained cards used vapor-view-v1 with the fixture revision. The five Fuel tests passed.",
+    "fingerprint": "4578d50ea3ae1e4c758e863a29575a7309f00d0a88abe89ae80a8a209ca0c13c"
   },
   "fuel.labels": {
     "assessment": "supported",
@@ -44,8 +44,8 @@
   "fuel.window": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "UI source 368055d. Direct fuelReader and mountFuelPanel cases accepted 64 bins, 256 combined passes, and 32768 bytes and rejected each next value. A ninth mount failed until a panel closed. The chart paged by eight and Show text listed all 64.",
-    "fingerprint": "9143224c7accc8cc6c8aa417a47cb417252d615056231fa635f974b9dfa7ab99"
+    "evidence": "UI source 368055d. Direct fuelReader and mountFuelPanel cases accepted 64 bins, 256 combined passes, and 32768 bytes and rejected each next value. A ninth mount failed until a panel closed. The chart paged by eight and Show text listed all 64. An independent eight-panel mount rejected the ninth, with the Show text control present. Mutating registration, rejection, or the toggle reopened this claim.",
+    "fingerprint": "72181d7d8b5397850d629e64de7583141a92ffa44f6d266df53f42f6daca7032"
   },
   "haptics.selection": {
     "assessment": "supported",
