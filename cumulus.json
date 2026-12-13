@@ -445,10 +445,7 @@
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus test"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus check --require-reviews --summary"}
       ],
-      "targets": [
-        {"path": "AGENTS.md", "quote": "cumulus affected --since origin/main", "context": "line"}
-      ],
-      "review": "Start with a passing review check in a disposable checkout. Try the Selection changed edit in AGENTS.md. Compare affected with and without --changes-only. Check that only the full list includes haptics.selection, test passes, and the CI review check fails. Restore the row and edit the next event instead. Both lists and the check should match the baseline.",
+      "review": "Start with a passing review check in a disposable checkout. Add --bad-option to each command in the AGENTS.md example separately. Expect only review.passages to reopen. Restore the example. Try the Selection changed edit in AGENTS.md. Compare affected with and without --changes-only. Check that only the full list includes haptics.selection, test passes, and the CI review check fails. Restore the row and edit the next event instead. Both lists and the check should match the baseline.",
       "maxAgeDays": 365
     }
   }

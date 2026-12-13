@@ -26,6 +26,7 @@ Use the locked Playwright browser for offline browser fixtures. Preserve its exe
 
 Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to find the passages a change can affect.
 
+<!-- watch[review.passages] -->
 ```sh
 cumulus affected --since origin/main --selectors
 cumulus candidates --uncovered
