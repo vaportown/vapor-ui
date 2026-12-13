@@ -68,8 +68,8 @@
   "review.passages": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "UI 699cbd5 with Cumulus 0.7.0 and 0.9.1. Adding --bad-option to each guide command separately reopened only review.passages and failed the required check. A heading edit passed. Adding only on phones after API 34 reopened haptics.selection in the full report. The filtered report and uncovered candidates stayed empty, test passed, and the required check failed. Editing the next event passed. Removing --require-reviews from CI reopened review.passages.",
-    "fingerprint": "25b38bb68fd03cd26fced76cd340e3532d503a1d90ce3b1e8d2cdb3d2d507c8d"
+    "evidence": "At Vapor UI d50cb57, Cumulus 0.7.0 reopened only review.passages for edits to all 10 command occurrences, the minimum version, and the output path. The heading stayed quiet. `cumulus record` preserved the input. Adding “only on phones” after API 34 reopened haptics.selection in the full report alone. Candidates stayed empty. The simulated edits passed and the review check failed. Editing the next event passed.",
+    "fingerprint": "fd8772dd0efd607a6e280c1e08dbf429c050d30d59f90b1f695602d7ba0d4bb4"
   },
   "selection.ids": {
     "assessment": "supported",

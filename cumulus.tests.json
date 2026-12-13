@@ -855,6 +855,76 @@
       "after": "\ncumulus scan\n",
       "expect": ["review.passages"]
     },
+    "docs.review-minimum": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "0.7 or later",
+      "after": "0.6 or later",
+      "expect": ["review.passages"]
+    },
+    "docs.review-explain": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus explain ID",
+      "after": "cumulus explain ID --bad-option",
+      "expect": ["review.passages"]
+    },
+    "docs.review-chunks": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus chunks ID --jsonl",
+      "after": "cumulus chunks ID --jsonl --bad-option",
+      "expect": ["review.passages"]
+    },
+    "docs.review-record": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus record",
+      "after": "cumulus record --bad-option",
+      "expect": ["review.passages"]
+    },
+    "review.pin": {
+      "path": ".github/workflows/ci.yml",
+      "before": "uses: vaportown/cumulus@",
+      "after": "uses: vaportown/cumulus@0",
+      "expect": ["review.passages"],
+      "expectBroken": ["review.passages"]
+    },
+    "docs.review-test-inline": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "`cumulus test`",
+      "after": "`cumulus test --bad-option`",
+      "expect": ["review.passages"]
+    },
+    "docs.review-test-json": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus test --json",
+      "after": "cumulus test --json --bad-option",
+      "expect": ["review.passages"]
+    },
+    "docs.review-check-example": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "`cumulus check --require-reviews --summary` to see",
+      "after": "`cumulus check --summary` to see",
+      "expect": ["review.passages"]
+    },
+    "docs.review-check-push": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "`cumulus check --require-reviews --summary` before pushing",
+      "after": "`cumulus check --summary` before pushing",
+      "expect": ["review.passages"]
+    },
+    "docs.review-redirect": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "`cumulus record`",
+      "after": "`cumulus record > cumulus.reviews.json`",
+      "expect": ["review.passages"]
+    },
     "docs.review-heading": {
       "kind": "document",
       "path": "AGENTS.md",
