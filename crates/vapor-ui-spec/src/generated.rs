@@ -232,3 +232,145 @@ impl PaletteFamily {
         }
     }
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActionEffect { Utility, Navigate, Inspect, Edit, Start, Permission, Payment, Destructive }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Placement { Standard, CompactToolbar, DistinguishNeighbors, Terminal }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Presentation { Label, Icon, IconLabel, ChevronLabel }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ActionStyle {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub hint: &'static str,
+    pub glyph: Option<&'static str>,
+    pub effect: ActionEffect,
+    pub can_emphasize: bool,
+    placements: [Presentation; 4],
+}
+impl ActionStyle {
+    pub const fn presentation(self, at: Placement) -> Presentation {
+        self.placements[at as usize]
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    AllowOnce,
+    Archive,
+    Attach,
+    Back,
+    Cancel,
+    CheckLaunch,
+    ClearFilters,
+    ClearSearch,
+    Close,
+    Copy,
+    Delete,
+    Deny,
+    Details,
+    Dictate,
+    Discard,
+    Dismiss,
+    EditDraft,
+    More,
+    NewMission,
+    OpenSettings,
+    Pause,
+    Reconnect,
+    Refresh,
+    Remove,
+    RestoreDraft,
+    Resume,
+    Review,
+    ReviewPlan,
+    Search,
+    Send,
+    SendAgain,
+    StartMission,
+    Stop,
+    Subscribe,
+}
+impl Action {
+    pub const ALL: &'static [Self] = &[
+        Self::AllowOnce,
+        Self::Archive,
+        Self::Attach,
+        Self::Back,
+        Self::Cancel,
+        Self::CheckLaunch,
+        Self::ClearFilters,
+        Self::ClearSearch,
+        Self::Close,
+        Self::Copy,
+        Self::Delete,
+        Self::Deny,
+        Self::Details,
+        Self::Dictate,
+        Self::Discard,
+        Self::Dismiss,
+        Self::EditDraft,
+        Self::More,
+        Self::NewMission,
+        Self::OpenSettings,
+        Self::Pause,
+        Self::Reconnect,
+        Self::Refresh,
+        Self::Remove,
+        Self::RestoreDraft,
+        Self::Resume,
+        Self::Review,
+        Self::ReviewPlan,
+        Self::Search,
+        Self::Send,
+        Self::SendAgain,
+        Self::StartMission,
+        Self::Stop,
+        Self::Subscribe,
+    ];
+    pub const fn style(self) -> ActionStyle {
+        use Presentation::*;
+        match self {
+            Self::AllowOnce => ActionStyle { id: "allowOnce", label: "Allow once", hint: "Allow this request once.", glyph: None, effect: ActionEffect::Permission, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::Archive => ActionStyle { id: "archive", label: "Archive", hint: "Move this item to the archive.", glyph: Some("archive"), effect: ActionEffect::Edit, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::Attach => ActionStyle { id: "attach", label: "Attach file", hint: "Choose a file for this draft.", glyph: Some("attach"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Back => ActionStyle { id: "back", label: "Back", hint: "Go back to the previous view.", glyph: Some("back"), effect: ActionEffect::Navigate, can_emphasize: false, placements: [ChevronLabel, ChevronLabel, ChevronLabel, Label] },
+            Self::Cancel => ActionStyle { id: "cancel", label: "Cancel", hint: "Return without applying this change.", glyph: None, effect: ActionEffect::Navigate, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::CheckLaunch => ActionStyle { id: "checkLaunch", label: "Check launch", hint: "Look up the previous attempt without starting another session.", glyph: None, effect: ActionEffect::Inspect, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::ClearFilters => ActionStyle { id: "clearFilters", label: "Clear filters", hint: "Remove the filters on this list.", glyph: None, effect: ActionEffect::Navigate, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::ClearSearch => ActionStyle { id: "clearSearch", label: "Clear search", hint: "Clear the search text.", glyph: Some("clear"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Close => ActionStyle { id: "close", label: "Close", hint: "Close this view.", glyph: Some("close"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Copy => ActionStyle { id: "copy", label: "Copy", hint: "Copy the selection.", glyph: Some("copy"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Delete => ActionStyle { id: "delete", label: "Delete", hint: "Permanently delete the selected item.", glyph: None, effect: ActionEffect::Destructive, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::Deny => ActionStyle { id: "deny", label: "Deny", hint: "Decline this request.", glyph: None, effect: ActionEffect::Permission, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::Details => ActionStyle { id: "details", label: "Details", hint: "Show more information.", glyph: Some("details"), effect: ActionEffect::Navigate, can_emphasize: false, placements: [Label, Label, IconLabel, Label] },
+            Self::Dictate => ActionStyle { id: "dictate", label: "Dictate", hint: "Use the microphone to add text to this draft.", glyph: Some("microphone"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Discard => ActionStyle { id: "discard", label: "Discard changes", hint: "Discard the edits in this view.", glyph: None, effect: ActionEffect::Destructive, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::Dismiss => ActionStyle { id: "dismiss", label: "Dismiss", hint: "Hide this message.", glyph: Some("dismiss"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::EditDraft => ActionStyle { id: "editDraft", label: "Edit draft", hint: "Return this prompt to the editor.", glyph: Some("edit"), effect: ActionEffect::Edit, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::More => ActionStyle { id: "more", label: "More actions", hint: "Show available actions.", glyph: Some("menu"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::NewMission => ActionStyle { id: "newMission", label: "New mission", hint: "Describe the work you want Vapor to do.", glyph: Some("add"), effect: ActionEffect::Navigate, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::OpenSettings => ActionStyle { id: "openSettings", label: "Open settings", hint: "Review this device’s settings.", glyph: Some("settings"), effect: ActionEffect::Navigate, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::Pause => ActionStyle { id: "pause", label: "Pause", hint: "Pause work until you resume it.", glyph: Some("pause"), effect: ActionEffect::Edit, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::Reconnect => ActionStyle { id: "reconnect", label: "Reconnect", hint: "Connect to this host again.", glyph: None, effect: ActionEffect::Navigate, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::Refresh => ActionStyle { id: "refresh", label: "Refresh", hint: "Read the latest state.", glyph: Some("refresh"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Remove => ActionStyle { id: "remove", label: "Remove", hint: "Remove the selected item.", glyph: None, effect: ActionEffect::Destructive, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::RestoreDraft => ActionStyle { id: "restoreDraft", label: "Recover previous draft", hint: "Bring the previous draft back into the editor.", glyph: None, effect: ActionEffect::Edit, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::Resume => ActionStyle { id: "resume", label: "Resume", hint: "Continue work with the displayed permissions and budget.", glyph: None, effect: ActionEffect::Start, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::Review => ActionStyle { id: "review", label: "Review", hint: "Inspect the request and its consequences.", glyph: None, effect: ActionEffect::Inspect, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::ReviewPlan => ActionStyle { id: "reviewPlan", label: "Review plan", hint: "Review the price and billing interval before you subscribe.", glyph: None, effect: ActionEffect::Inspect, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::Search => ActionStyle { id: "search", label: "Search", hint: "Find an item in this view.", glyph: Some("search"), effect: ActionEffect::Utility, can_emphasize: false, placements: [Label, Icon, IconLabel, Label] },
+            Self::Send => ActionStyle { id: "send", label: "Send", hint: "Submit the prompt to the selected destination.", glyph: Some("send"), effect: ActionEffect::Start, can_emphasize: true, placements: [Label, Label, IconLabel, Label] },
+            Self::SendAgain => ActionStyle { id: "sendAgain", label: "Send again", hint: "Start a new attempt on the original destination. This can spend fuel again.", glyph: None, effect: ActionEffect::Start, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::StartMission => ActionStyle { id: "startMission", label: "Start mission", hint: "Start work with the displayed permissions and fuel budget.", glyph: None, effect: ActionEffect::Start, can_emphasize: true, placements: [Label, Label, Label, Label] },
+            Self::Stop => ActionStyle { id: "stop", label: "Stop", hint: "Stop the current work.", glyph: None, effect: ActionEffect::Destructive, can_emphasize: false, placements: [Label, Label, Label, Label] },
+            Self::Subscribe => ActionStyle { id: "subscribe", label: "Subscribe", hint: "Start a paid subscription at the displayed price and billing interval.", glyph: None, effect: ActionEffect::Payment, can_emphasize: false, placements: [Label, Label, Label, Label] },
+        }
+    }
+
+    /// Pass only the actions suitable for emphasis in decision order.
+    pub fn primary(candidates: &[(Self, bool)]) -> Option<Self> {
+        candidates.iter().find(|(a, enabled)| *enabled && a.style().can_emphasize).map(|(a, _)| *a)
+    }
+}

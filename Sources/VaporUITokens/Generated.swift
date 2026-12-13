@@ -202,3 +202,100 @@ public enum VaporPalette: String, CaseIterable, VaporPanelPalette {
         }
     }
 }
+
+public enum VaporActionEffect: String, Sendable { case utility, navigate, inspect, edit, start, permission, payment, destructive }
+public enum VaporActionPlacement: Int, CaseIterable, Sendable { case standard, compactToolbar, distinguishNeighbors, terminal }
+public enum VaporActionPresentation: String, Sendable { case label, icon, iconLabel, chevronLabel }
+
+public struct VaporActionStyle: Sendable {
+    public let label: String
+    public let hint: String
+    public let glyph: String?
+    public let effect: VaporActionEffect
+    public let canEmphasize: Bool
+    fileprivate let placements: [VaporActionPresentation]
+
+    public func presentation(at placement: VaporActionPlacement) -> VaporActionPresentation {
+        placements[placement.rawValue]
+    }
+}
+
+public enum VaporAction: String, CaseIterable, Sendable {
+    case `allowOnce`
+    case `archive`
+    case `attach`
+    case `back`
+    case `cancel`
+    case `checkLaunch`
+    case `clearFilters`
+    case `clearSearch`
+    case `close`
+    case `copy`
+    case `delete`
+    case `deny`
+    case `details`
+    case `dictate`
+    case `discard`
+    case `dismiss`
+    case `editDraft`
+    case `more`
+    case `newMission`
+    case `openSettings`
+    case `pause`
+    case `reconnect`
+    case `refresh`
+    case `remove`
+    case `restoreDraft`
+    case `resume`
+    case `review`
+    case `reviewPlan`
+    case `search`
+    case `send`
+    case `sendAgain`
+    case `startMission`
+    case `stop`
+    case `subscribe`
+    public var style: VaporActionStyle {
+        switch self {
+        case .allowOnce: return VaporActionStyle(label: "Allow once", hint: "Allow this request once.", glyph: nil, effect: .permission, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .archive: return VaporActionStyle(label: "Archive", hint: "Move this item to the archive.", glyph: "archive", effect: .edit, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .attach: return VaporActionStyle(label: "Attach file", hint: "Choose a file for this draft.", glyph: "attach", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .back: return VaporActionStyle(label: "Back", hint: "Go back to the previous view.", glyph: "back", effect: .navigate, canEmphasize: false, placements: [.chevronLabel, .chevronLabel, .chevronLabel, .label])
+        case .cancel: return VaporActionStyle(label: "Cancel", hint: "Return without applying this change.", glyph: nil, effect: .navigate, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .checkLaunch: return VaporActionStyle(label: "Check launch", hint: "Look up the previous attempt without starting another session.", glyph: nil, effect: .inspect, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .clearFilters: return VaporActionStyle(label: "Clear filters", hint: "Remove the filters on this list.", glyph: nil, effect: .navigate, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .clearSearch: return VaporActionStyle(label: "Clear search", hint: "Clear the search text.", glyph: "clear", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .close: return VaporActionStyle(label: "Close", hint: "Close this view.", glyph: "close", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .copy: return VaporActionStyle(label: "Copy", hint: "Copy the selection.", glyph: "copy", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .delete: return VaporActionStyle(label: "Delete", hint: "Permanently delete the selected item.", glyph: nil, effect: .destructive, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .deny: return VaporActionStyle(label: "Deny", hint: "Decline this request.", glyph: nil, effect: .permission, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .details: return VaporActionStyle(label: "Details", hint: "Show more information.", glyph: "details", effect: .navigate, canEmphasize: false, placements: [.label, .label, .iconLabel, .label])
+        case .dictate: return VaporActionStyle(label: "Dictate", hint: "Use the microphone to add text to this draft.", glyph: "microphone", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .discard: return VaporActionStyle(label: "Discard changes", hint: "Discard the edits in this view.", glyph: nil, effect: .destructive, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .dismiss: return VaporActionStyle(label: "Dismiss", hint: "Hide this message.", glyph: "dismiss", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .editDraft: return VaporActionStyle(label: "Edit draft", hint: "Return this prompt to the editor.", glyph: "edit", effect: .edit, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .more: return VaporActionStyle(label: "More actions", hint: "Show available actions.", glyph: "menu", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .newMission: return VaporActionStyle(label: "New mission", hint: "Describe the work you want Vapor to do.", glyph: "add", effect: .navigate, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .openSettings: return VaporActionStyle(label: "Open settings", hint: "Review this device’s settings.", glyph: "settings", effect: .navigate, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .pause: return VaporActionStyle(label: "Pause", hint: "Pause work until you resume it.", glyph: "pause", effect: .edit, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .reconnect: return VaporActionStyle(label: "Reconnect", hint: "Connect to this host again.", glyph: nil, effect: .navigate, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .refresh: return VaporActionStyle(label: "Refresh", hint: "Read the latest state.", glyph: "refresh", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .remove: return VaporActionStyle(label: "Remove", hint: "Remove the selected item.", glyph: nil, effect: .destructive, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .restoreDraft: return VaporActionStyle(label: "Recover previous draft", hint: "Bring the previous draft back into the editor.", glyph: nil, effect: .edit, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .resume: return VaporActionStyle(label: "Resume", hint: "Continue work with the displayed permissions and budget.", glyph: nil, effect: .start, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .review: return VaporActionStyle(label: "Review", hint: "Inspect the request and its consequences.", glyph: nil, effect: .inspect, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .reviewPlan: return VaporActionStyle(label: "Review plan", hint: "Review the price and billing interval before you subscribe.", glyph: nil, effect: .inspect, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .search: return VaporActionStyle(label: "Search", hint: "Find an item in this view.", glyph: "search", effect: .utility, canEmphasize: false, placements: [.label, .icon, .iconLabel, .label])
+        case .send: return VaporActionStyle(label: "Send", hint: "Submit the prompt to the selected destination.", glyph: "send", effect: .start, canEmphasize: true, placements: [.label, .label, .iconLabel, .label])
+        case .sendAgain: return VaporActionStyle(label: "Send again", hint: "Start a new attempt on the original destination. This can spend fuel again.", glyph: nil, effect: .start, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .startMission: return VaporActionStyle(label: "Start mission", hint: "Start work with the displayed permissions and fuel budget.", glyph: nil, effect: .start, canEmphasize: true, placements: [.label, .label, .label, .label])
+        case .stop: return VaporActionStyle(label: "Stop", hint: "Stop the current work.", glyph: nil, effect: .destructive, canEmphasize: false, placements: [.label, .label, .label, .label])
+        case .subscribe: return VaporActionStyle(label: "Subscribe", hint: "Start a paid subscription at the displayed price and billing interval.", glyph: nil, effect: .payment, canEmphasize: false, placements: [.label, .label, .label, .label])
+        }
+    }
+
+    /// Pass only the actions suitable for emphasis in decision order.
+    public static func primary(_ candidates: [(action: Self, enabled: Bool)]) -> Self? {
+        candidates.first { $0.enabled && $0.action.style.canEmphasize }?.action
+    }
+}
