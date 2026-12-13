@@ -442,7 +442,7 @@
     "review.passages": {
       "statement": "A README edit can reopen a passage review while every simulated edit passes. The default affected list includes that review and CI requires fresh evidence.",
       "sources": [
-        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0"},
+        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/cumulus@40122fe3e96c9fa50ef808e1566023b2bf5873df # v0.10.1"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus test"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus check --require-reviews --summary"}
       ],

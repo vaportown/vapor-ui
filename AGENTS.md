@@ -24,7 +24,7 @@ Use the locked Playwright browser for offline browser fixtures. Preserve its exe
 
 ## Review affected instructions
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to find the passages a change can affect.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.10 or later to find the passages a change can affect.
 
 <!-- watch[review.passages] -->
 ```sh
@@ -36,8 +36,16 @@ cumulus test
 <!-- claim[review.passages] -->
 `affected` includes pending reviews for edited passages and reviews that have come due. Add `--changes-only` to limit the list to changed sources and their dependents. That filter can hide a README edit when the source stays the same.
 
+Try restricting the Selection changed row to phones.
+
 <!-- watch[review.passages] -->
-In a disposable checkout, change `tick from API 34` to `tick from API 34 only on phones` in the README's Selection changed row. Run the three commands again. Expect `affected` to flag `haptics.selection`. The edit adds no uncovered candidate, and `cumulus test` passes because it replays simulated edits. Run `cumulus check --require-reviews --summary` to see why CI rejects the unreviewed passage.
+```sh
+cumulus probe README.md --before 'tick from API 34' \
+  --after 'tick from API 34 only on phones' --json
+```
+
+<!-- watch[review.passages] -->
+`probe` leaves the README untouched and exits 0. Expect only `haptics.selection` in `document` and `affected`. If you save this edit, `cumulus test` passes and the candidate list stays empty. Run `cumulus check --require-reviews --summary` to see why CI rejects the unreviewed row.
 
 Run `cumulus explain ID` and compare each passage with the source and fixtures in [cumulus.json](cumulus.json). Use `claim` for the main assertion and `watch` for related instructions. For a standalone table row, use a unique quote with `"context": "line"`. Copy paths from `git ls-files`, including case.
 

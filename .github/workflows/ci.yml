@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
       - uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0
-      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0
+      - uses: vaportown/cumulus@40122fe3e96c9fa50ef808e1566023b2bf5873df # v0.10.1
       - name: Test which claims a source edit reaches
         run: cumulus test
       - name: Check documentation against the UI sources
