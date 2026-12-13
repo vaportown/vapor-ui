@@ -159,8 +159,8 @@ pub enum Typeface { #[default] Host,
 impl Typeface {
     pub const fn postscript_name(self) -> Option<&'static str> {
         match self { Self::Host => None,
-            Self::PlexMono => Some("IBMPlexMono-Regular"),
-            Self::PlexSans => Some("IBMPlexSans-Regular"),
+            Self::PlexMono => Some("IBMPlexMono"),
+            Self::PlexSans => Some("IBMPlexSans"),
             Self::PlexSerif => Some("IBMPlexSerif-Regular"),
         }
     }

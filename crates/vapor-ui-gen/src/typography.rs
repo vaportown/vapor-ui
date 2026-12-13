@@ -9,6 +9,7 @@ pub(super) struct Face {
     family: String,
     fallback: String,
     resource: String,
+    postscript_name: String,
 }
 pub(super) type Faces = BTreeMap<String, Face>;
 pub(super) const ROLES: [&str; 3] = ["ui", "reading", "code"];
@@ -24,6 +25,9 @@ pub(super) fn read(doc: &Value) -> Result<Faces> {
         let resource = token["$extensions"]["town.vapor.font-resource"]
             .as_str()
             .unwrap_or_default();
+        let postscript_name = token["$extensions"]["town.vapor.postscript-name"]
+            .as_str()
+            .unwrap_or_default();
         if !id.starts_with(|c: char| c.is_ascii_lowercase())
             || id.len() > 32
             || !id.bytes().all(|c| c.is_ascii_alphanumeric())
@@ -36,11 +40,11 @@ pub(super) fn read(doc: &Value) -> Result<Faces> {
                 .bytes()
                 .all(|c| c.is_ascii_alphanumeric() || c == b' ')
             || !matches!(fallback, "sans-serif" | "serif" | "monospace")
-            || resource.is_empty()
-            || resource.len() > 64
-            || !resource
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            || [resource, postscript_name].iter().any(|name| {
+                name.is_empty()
+                    || name.len() > 64
+                    || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            })
         {
             return Err(format!("invalid bundled typeface {id}"));
         }
@@ -50,6 +54,7 @@ pub(super) fn read(doc: &Value) -> Result<Faces> {
                 family: family.into(),
                 fallback: fallback.into(),
                 resource: resource.into(),
+                postscript_name: postscript_name.into(),
             },
         );
     }
@@ -79,7 +84,7 @@ pub(super) fn bindings(
         writeln!(
             ts,
             "  {id}: {{ family: '{}', generic: '{}', postScriptName: '{}' }},",
-            face.family, face.fallback, face.resource
+            face.family, face.fallback, face.postscript_name
         )
         .unwrap();
         writeln!(css, "@font-face {{ font-family: '{}'; src: url('../Sources/VaporUITokens/Resources/Plex/{}.otf') format('opentype'); font-style: normal; font-weight: 400; font-display: swap; }}",face.family,face.resource).unwrap();
@@ -91,16 +96,21 @@ pub(super) fn bindings(
         .unwrap();
     }
     rs.push_str("}\nimpl Typeface {\n    pub const fn postscript_name(self) -> Option<&'static str> {\n        match self { Self::Host => None,\n");
-    sw.push_str("    public var postScriptName: String? {\n        switch self {\n        case .host: return nil\n");
+    sw.push_str("    public var postScriptName: String? { bundledFont?.postScriptName }\n    var bundledFont: (resource: String, postScriptName: String)? {\n        switch self {\n        case .host: return nil\n");
     for (id, face) in faces {
         writeln!(
             rs,
             "            Self::{} => Some(\"{}\"),",
             super::render::pascal(id),
-            face.resource
+            face.postscript_name
         )
         .unwrap();
-        writeln!(sw, "        case .`{id}`: return \"{}\"", face.resource).unwrap();
+        writeln!(
+            sw,
+            "        case .`{id}`: return (\"{}\", \"{}\")",
+            face.resource, face.postscript_name
+        )
+        .unwrap();
     }
     rs.push_str("        }\n    }\n}\n");
     sw.push_str("        }\n    }\n}\n");

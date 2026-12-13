@@ -1,20 +1,27 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+#if canImport(CoreText)
+import CoreText
+#endif
 import Foundation
 import XCTest
 import VaporUITokens
 
 final class ColorsTests: XCTestCase {
-    func testTypefaceDefaultsAndNativeResources() {
+    func testTypefaceDefaultsAndNativeResources() throws {
         for palette in VaporPalette.allCases {
             XCTAssertEqual(palette.typography, VaporTypography())
         }
         #if canImport(CoreText) && canImport(SwiftUI)
         XCTAssertNil(VaporTypeface.host.registeredPostScriptName)
         for face in [VaporTypeface.plexSans, .plexSerif, .plexMono] {
-            XCTAssertEqual(face.registeredPostScriptName, face.postScriptName)
-            XCTAssertEqual(face.registeredPostScriptName, face.postScriptName)
+            let name = try XCTUnwrap(face.registeredPostScriptName)
+            XCTAssertEqual(name, face.postScriptName)
+            XCTAssertEqual(face.registeredPostScriptName, name)
+            // Core Text returns a fallback font for an unknown PostScript name.
+            let font = CTFontCreateWithName(name as CFString, 13, nil)
+            XCTAssertEqual(CTFontCopyPostScriptName(font) as String, name)
         }
         #endif
     }

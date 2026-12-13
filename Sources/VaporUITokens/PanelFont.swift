@@ -18,22 +18,20 @@ public extension VaporTypeface {
 
     /// Registration is process-local. No font is installed for other applications.
     var registeredPostScriptName: String? {
-        guard let name = postScriptName else { return nil }
+        guard let face = bundledFont else { return nil }
         let available = installedTypefaces.withLock { installed in
-            if let cached = installed[name] { return cached }
-            guard let url = Bundle.module.url(forResource: name, withExtension: "otf", subdirectory: "Plex") else { return false }
-            // A host can already have registered this bundle's face for another window.
-            if !CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil) {
-                let current = CTFontCreateWithName(name as CFString, 13, nil)
-                let source = CTFontCopyAttribute(current, kCTFontURLAttribute) as? URL
-                let matches = CTFontCopyPostScriptName(current) as String == name && source?.standardizedFileURL == url.standardizedFileURL
-                installed[name] = matches
-                return matches
-            }
-            installed[name] = true
-            return true
+            if let cached = installed[face.resource] { return cached }
+            guard let url = Bundle.module.url(forResource: face.resource, withExtension: "otf", subdirectory: "Plex") else { return false }
+            // Another window may have registered this file. Check the resolved face in either case.
+            _ = CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+            let current = CTFontCreateWithName(face.postScriptName as CFString, 13, nil)
+            let source = CTFontCopyAttribute(current, kCTFontURLAttribute) as? URL
+            let matches = CTFontCopyPostScriptName(current) as String == face.postScriptName
+                && source?.standardizedFileURL == url.standardizedFileURL
+            installed[face.resource] = matches
+            return matches
         }
-        return available ? name : nil
+        return available ? face.postScriptName : nil
     }
 }
 #endif
