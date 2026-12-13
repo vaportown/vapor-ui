@@ -3,7 +3,7 @@
 Read the public product rules for appearance, status, type, and project chips before changing a token. The spec lock names the revision used by CI. [Canonical UI behavior](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/behaviour/vapor-ui.md) · [Project slot behavior](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/behaviour/vapor-app.md#project-chips)
 
 <!-- watch[projects.slots] -->
-Preserve the meaning of a saved project slot and keep names or icons beside colors.
+Preserve the meaning of a saved project slot and keep names or icons beside colors. Keep both selectors on the [slot fixture](fixtures/legacy-project-slots.json). The root pointer `""` catches additions and reordering while ignoring formatting. The `/0` check pins the first slot and both swatches.
 
 <!-- watch[tokens.outputs] -->
 Edit `tokens/vapor.tokens.json`, regenerate all four language outputs, and update fixtures for an intentional appearance change.
@@ -14,15 +14,18 @@ Use the locked Playwright browser for offline browser fixtures. Preserve its exe
 
 ## Review affected instructions
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.3 or later to find passages that depend on the code you changed.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later to find the passages a change can affect.
 
 ```sh
-cumulus affected --since origin/main --summary
-cumulus candidates
+cumulus affected --since origin/main --changes-only --selectors
+cumulus candidates --uncovered
+cumulus test
 ```
 
-Read each passage and follow its review procedure in [cumulus.json](cumulus.json). Use `claim` for the main assertion and `watch` for related instructions. For a standalone table row, use a unique quote with `"context": "line"`.
+Run `cumulus explain ID` and compare each passage with the source and fixtures in [cumulus.json](cumulus.json). Use `claim` for the main assertion and `watch` for related instructions. For a standalone table row, use a unique quote with `"context": "line"`. Copy paths from `git ls-files`, including case.
 
-In a disposable copy, edit the Android API cutoff in the selection row. Expect a review for `haptics.selection`. Restore that row and edit the next one. The selection review should stay current.
+Pair each risky edit with a nearby control in [cumulus.tests.json](cumulus.tests.json). Test the Android API cutoff in code. Add a `"kind": "document"` case for the same edit in the README table. Keep the quote intact. Changing the cutoff should flag `haptics.selection`. Changing the next event should flag nothing. Run `cumulus test --json` and inspect the passages with `cumulus chunks ID --jsonl`.
 
-Record the source, command, and result with `cumulus record`. Inspect the output in a separate file before replacing `cumulus.reviews.json`. Run `cumulus check --require-reviews --summary` before pushing.
+Check both edit outcomes. Moving the first slot must break `projects.slots`, so list it in both `expect` and `expectBroken`. Appending a ninth slot should prompt review with `"expectBroken": []`. Removing the `/0` identity check should make the first case fail.
+
+Record the source, command, and result with `cumulus record`. Inspect the output in a separate file before replacing `cumulus.reviews.json`. The change filter omits unrelated reviews that have come due. Run `cumulus check --require-reviews --summary` before pushing.

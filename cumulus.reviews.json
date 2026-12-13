@@ -2,37 +2,85 @@
   "actions.launch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, cargo test, swift test, and node scripts/check-web.mjs matched fixtures/actions.tsv. Check launch has effect inspect. Send again has effect start.",
-    "fingerprint": "de8dc2e5eeecbff04ab0aa3bc3f3be82a6bf75a46fdef7a7615e783d26574216"
+    "evidence": "UI source 368055d. The Rust, Swift, and web action tests matched fixtures/actions.tsv. Check launch uses inspect. Send again uses start and warns about spending fuel again.",
+    "fingerprint": "d5bd0363a4896ce1111b610ee01699c658f7129a4eaf01b89654bbbe1c9b2a97"
+  },
+  "actions.placement": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. The Rust and Swift action tests and node scripts/check-web.mjs agreed on 34 actions. Copy uses an icon in the compact toolbar. Back keeps its chevron outside the terminal. All terminal actions have labels.",
+    "fingerprint": "56a8e547b3b954f0ca3f7448b487e764326f7914e20fee634789498b83425a50"
+  },
+  "actions.primary": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. The Rust and Swift action tests passed. Checking all 4,624 ordered pairs of the 34 web actions with both enabled states returned the first eligible candidate or no action.",
+    "fingerprint": "9753ad340203a0337b7bc8823c7585472880f331995b98ba359a68181b518d5f"
   },
   "colors.appearance": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, node scripts/check-web.mjs matched 76 color rows. The offline check-browser.mjs fixture in Chromium 159.0.8154.6 confirmed the four system combinations and explicit data-vapor-appearance overrides.",
-    "fingerprint": "48fd8b93728f8e5d026ddba8c69a5ee573d1cab44eee573133b8cf4d0b0238ef"
+    "evidence": "UI source 368055d. node scripts/check-web.mjs matched 76 rows. The offline scripts/check-browser.mjs fixture in Chromium 159.0.8154.6 verified the four system combinations, explicit overrides, and Linen and Fjord.",
+    "fingerprint": "07e201219853b1eb4d21dc94ec38ed20e644fdbc53dd9bff331dcbfc7937dd7e"
   },
   "colors.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, python3 scripts/check-colors.py passed all 16 ink and surface pairs at their 4.5 or 7 thresholds. The Rust palette tests rejected low contrast. The Studio pack met 4.5 for all eight pairs in both sRGB and xterm-256.",
-    "fingerprint": "cae14460dedbac5f1180ce42d297a5cfc2387f985c2b3fbc7e4748e27f7c1a5f"
+    "evidence": "UI source 368055d. python3 scripts/check-colors.py passed 16 ink and surface pairs. All eight Studio pairs passed in both spaces. Against white, vapor-ui-gen accepted #767676 and xterm 243 together. It rejected #777777 or xterm 244 separately.",
+    "fingerprint": "9c82911af9bda4f0afb9b39d2c9d6d0e8b0d9f07be048fc8d3da84fc6e1e8b90"
+  },
+  "fuel.admission": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. node --test Tests/fuel-view.test.mjs verified distinct host decisions and object identity. A different audience failed. The offline session panel removed the aggregate from chat, Forum, and panel views when the host withdrew access. In an isolated panel, withdrawal cleared the rendered value and retained cards used vapor-view-v1 with the fixture revision. The five Fuel tests passed.",
+    "fingerprint": "4578d50ea3ae1e4c758e863a29575a7309f00d0a88abe89ae80a8a209ca0c13c"
+  },
+  "fuel.labels": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. The Fuel tests and an in-memory render of the example fixture distinguished 0 Fuel measured from Fuel unknown. Each visible button named its UTC interval and counts. Each bar set aria-hidden to true.",
+    "fingerprint": "f7ecae5711e05977d9cbec6f4302788a754144c3c76f9d425a71237d5ed01553"
+  },
+  "fuel.window": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. Direct fuelReader and mountFuelPanel cases accepted 64 bins, 256 combined passes, and 32768 bytes and rejected each next value. A ninth mount failed until a panel closed. The chart paged by eight and Show text listed all 64. An independent eight-panel mount rejected the ninth, with the Show text control present. Mutating registration, rejection, or the toggle reopened this claim.",
+    "fingerprint": "72181d7d8b5397850d629e64de7583141a92ffa44f6d266df53f42f6daca7032"
   },
   "haptics.selection": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, swift test confirmed that equal values produce no feedback. The Java fixture exercised the API 28 through 36 branches. VaporHaptics.effect returned no tick at 22, context click at 23 and 33, and segment tick at 34.",
-    "fingerprint": "38c318c05af118c87dc6973ffb5dfacf6f31ce5e4457453d00ae6562e51fc093"
+    "evidence": "UI source 368055d. swift test and python3 scripts/check-mobile-haptics.py passed. Across 48 Swift and 864 Android policy cases, equal choices and recording suppressed feedback. Android used no tick at 22, context click at 23 and 33, and segment tick at 34.",
+    "fingerprint": "7a8cf03dc8d1a6fe8dd47e0433eae37c3c0aef2ba7b22b3c352b8b9b0adeeb74"
+  },
+  "palette.input": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. vapor-ui-gen --palette-file accepted Studio at 262144 bytes and rejected 262145. IDs of 1 and 32 letters passed. Empty, uppercase, 33-letter, reserved, and shipped names failed, as did a duplicate base color.",
+    "fingerprint": "3bbc13bee2f6ab9177f299b9f4e3b3989f30daee7a4eb6d7050fe674a7de9643"
   },
   "projects.slots": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, cargo test and swift test resolved slots 1 through 8 and rejected 0 and 9. The check-colors.py fixture matched the saved order, with #5c42ca in light and #715ce6 in dark for slot 1.",
-    "fingerprint": "574ff69375bee0d13303d3c6dc2d3dc60ba8526dbd1053d1fe9e65e268a39195"
+    "evidence": "UI source 368055d. Rust colors and Swift ColorsTests resolved slots 1 through 8 and rejected 0 and 9. python3 scripts/check-colors.py verified fixture order and OKLab separation. Slot 1 matched #5c42ca in light and #715ce6 in dark. Cumulus flagged a ninth slot and a swap of slots 7 and 8, and ignored whitespace, key order, and equivalent escapes.",
+    "fingerprint": "6e14f6ee2e82cea9642c35b81ac8eedbe38455e4772f8da9f02f8472ddde8f0b"
+  },
+  "selection.ids": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. Direct Swift and Node projections accepted 64 characters for view, column, and row IDs and rejected 65. Instance, source, and snapshot IDs accepted 128 and rejected 129. The wider grammar admitted uppercase letters, periods, colons, and underscores.",
+    "fingerprint": "206add1135f466f8e4cb733d7db5ce29a93e659d4479c494e70550cce5500f6e"
+  },
+  "selection.passage": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "UI source 368055d. SessionProjectionTests and node --test Tests/session-projection.test.mjs matched the three digests. A combining mark survived with 16 scalars on each side. Swift accepted 8192 bytes, rejected 8193 and duplicate keys, and rejected normalized text.",
+    "fingerprint": "20ce32f29424bc013b0129961c55a5c6ddf9626182116023f905a8b95a9434de"
   },
   "tokens.outputs": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 9a70efc, vapor-ui-gen --check rejected an edit to each of the four generated files without rewriting it. Regeneration restored the original bytes. The Studio example emitted Swift, Rust, CSS, and TypeScript.",
-    "fingerprint": "35baa1fa20b917d3869f14c54b9f1ddb43b93144e8655c6e5ff757d5c76d236b"
+    "evidence": "UI source 368055d. In a disposable copy, vapor-ui-gen --check rejected a separate edit to each generated file and preserved the edited bytes. Regeneration restored all four originals. The Studio example emitted Rust, Swift, CSS, and TypeScript.",
+    "fingerprint": "a38309410fc5f2684e7d2a8b16d25f3721c7baf19ce11908462c828c391467fd"
   }
 }

@@ -8,13 +8,26 @@
         {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/checkLaunch/effect", "equals": "inspect"},
         {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/checkLaunch/label", "equals": "Check launch"},
         {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/effect", "equals": "start"},
-        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/label", "equals": "Send again"}
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/label", "equals": "Send again"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/checkLaunch/hint"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/$extensions/town.vapor.actions/sendAgain/hint"},
+        {"path": "fixtures/actions.tsv", "line": "checkLaunch\tCheck launch\tinspect\t-\ttrue\tlabel\tlabel\tlabel\tlabel"},
+        {"path": "fixtures/actions.tsv", "line": "sendAgain\tSend again\tstart\t-\ttrue\tlabel\tlabel\tlabel\tlabel"},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "range": {
+          "start": "(\"checkLaunch\", \"inspect\"),",
+          "end": "(\"sendAgain\", \"start\"),"
+        }},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "if table[\"checkLaunch\"][\"label\"] == table[\"sendAgain\"][\"label\"]"},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "if table.get(id).is_none_or(|token| token[\"effect\"] != effect) {"}
       ],
       "targets": [
-        {"path": "README.md", "quote": "// Check launch", "context": "line"}
+        {"path": "README.md", "quote": "// Check launch", "context": "line"},
+        {"path": "README.md", "quote": "VaporAction.checkLaunch.style", "context": "line"},
+        {"path": "README.md", "quote": "Action::CheckLaunch.style()", "context": "line"},
+        {"path": "README.md", "quote": "vaporActions.checkLaunch;", "context": "line"}
       ],
       "terms": ["Check launch", "Send again"],
-      "review": "Compare both labels and effects in the token document and fixtures/actions.tsv. Run the Rust and Swift action tests and node scripts/check-web.mjs. Check what each action tells the reader to expect.",
+      "review": "Compare labels, hints, and effects with the two rows of fixtures/actions.tsv. Run the Rust and Swift action tests and node scripts/check-web.mjs. Check which operation can spend fuel again.",
       "maxAgeDays": 365
     },
     "colors.appearance": {
@@ -22,21 +35,26 @@
       "sources": [
         {"path": "crates/vapor-ui-gen/src/main.rs", "line": "const MODES: [&str; 4] = [\"light\", \"dark\", \"lightContrast\", \"darkContrast\"];"},
         {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
-          "start": "let media = match *mode {",
-          "end": "if let Some(m) = media {"
+          "start": "let mut explicit = String::new();",
+          "end": "\"\\n[data-vapor-appearance=\\\"{mode}\\\"] {{\\n{fields}}}\""
         }},
-        {"path": "crates/vapor-ui-gen/src/render.rs", "line": "\"\\n[data-vapor-appearance=\\\"{mode}\\\"] {{\\n{fields}}}\""}
+        {"path": "crates/vapor-ui-gen/src/render.rs", "line": "css.push_str(&explicit);"},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
+          "start": "writeln!(fields, \"  --vapor-{}: {};\", kebab(role), c.hex).unwrap();",
+          "end": "writeln!(css, \"  }}\\n}}\\n[data-vapor-appearance=\\\"{mode}\\\"][data-vapor-palette=\\\"{id}\\\"] {{\\n{fields}}}\").unwrap();"
+        }}
       ],
       "targets": [
         {"path": "README.md", "quote": "The four appearances"},
-        {"path": "README.md", "quote": "On a nested panel set both the palette"}
+        {"path": "README.md", "quote": "On a nested panel set both the palette"},
+        {"path": "README.md", "quote": "The browser fixture runs against"}
       ],
       "terms": ["data-vapor-appearance", "lightContrast", "darkContrast"],
       "review": "Compare the generated CSS selectors with each example. Run node scripts/check-web.mjs and node scripts/check-browser.mjs with the pinned Chromium build. Check all four system settings and each explicit override.",
       "maxAgeDays": 365
     },
     "projects.slots": {
-      "statement": "Rust and Swift resolve the eight saved project slots in order. Slot 1 is purple in light and dark appearances.",
+      "statement": "Rust and Swift resolve eight saved project slots in order. Slot 1 is purple in light and dark appearances. The color check measures separation from other slots and reserved colors in OKLab.",
       "sources": [
         {"path": "crates/vapor-ui-spec/src/lib.rs", "range": {
           "start": "pub const fn project(slot: u8) -> Option<Self> {",
@@ -45,32 +63,81 @@
         {"path": "Sources/VaporUITokens/ProjectColor.swift", "line": "Self(rawValue: \"project.slot\\(slot)\")"},
         {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/light/project"},
         {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/dark/project"},
-        {"path": "fixtures/legacy-project-slots.json", "pointer": "/0", "equals": {"slot": 1, "dark": "#715ce6", "light": "#5c42ca"}}
-      ],
-      "targets": [
-        {"path": "README.md", "quote": "VaporColorRole.project(slot:", "context": "line"},
-        {"path": "README.md", "quote": "Role::project(", "context": "line"}
-      ],
-      "terms": ["saved slot", "project(slot:", "Role::project("],
-      "review": "Run python3 scripts/check-colors.py and the Rust and Swift color tests. Compare all eight slots in both appearances with the saved fixture. Check that slots 0 and 9 have no swatch.",
-      "maxAgeDays": 365
-    },
-    "haptics.selection": {
-      "statement": "A changed selection maps to the iOS selection pattern. Android uses a segment tick from API 34, a context click on API 23 through 33, and no tick below API 23.",
-      "sources": [
-        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "line": "guard let before, let after, before != after else { return nil }"},
-        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "line": "case .selectionChanged: .selection"},
-        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "line": "return before != null && after != null && !before.equals(after) ? Event.SELECTION_CHANGED : null;"},
-        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "range": {
-          "start": "case SELECTION_CHANGED -> sdk >= 34 ? HapticFeedbackConstants.SEGMENT_TICK",
-          "end": ": sdk >= 23 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.NO_HAPTICS;"
+        {"path": "fixtures/legacy-project-slots.json", "pointer": "/0", "equals": {"slot": 1, "dark": "#715ce6", "light": "#5c42ca"}},
+        {"path": "fixtures/legacy-project-slots.json", "pointer": ""},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/lightContrast/project"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/appearance/darkContrast/project"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/12a3fc-brightBlue/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/249e85-cyan/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/2bba40-green/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/2c90d7-brightBlue/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/33a340-green/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/3eb197-cyan/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/5c42ca-magenta/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/715ce6-magenta/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/824585-magenta/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/985f9b-magenta/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/9c5d21-yellow/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/b12b4f-red/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/bb6802-yellow/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/c748b2-brightMagenta/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/d12c5c-red/$value"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/base/e262cb-brightMagenta/$value"},
+        {"path": "scripts/check-colors.py", "range": {
+          "start": "def linear(hex_value):",
+          "end": "for x in (c / 255 for c in rgb))"
+        }},
+        {"path": "scripts/check-colors.py", "range": {
+          "start": "def oklab(hex_value):",
+          "end": "0.0259040371*light + 0.7827717662*medium - 0.8086757660*short)"
+        }},
+        {"path": "scripts/check-colors.py", "line": "assert [s[\"slot\"] for s in slots] == list(range(1, 9))"},
+        {"path": "scripts/check-colors.py", "range": {
+          "start": "swatches = [table[f\"project.slot{i}\"] for i in range(1, 9)]",
+          "end": "assert distance >= floor, (mode, swatch, other, distance)"
         }}
       ],
       "targets": [
-        {"path": "README.md", "quote": "| Selection changed |", "context": "line"}
+        {"path": "README.md", "quote": "VaporColorRole.project(slot:", "context": "line"},
+        {"path": "README.md", "quote": "Role::project(", "context": "line"},
+        {"path": "README.md", "quote": "Project colors have pairwise"}
       ],
-      "terms": ["Segment tick", "context click"],
-      "review": "Run swift test and python3 scripts/check-mobile-haptics.py. Inspect the Android selection branch on both sides of API 23 and 34. Compare a changed value with an equal value in each adapter. Check only the selection row against those decisions.",
+      "terms": ["saved slot", "project(slot:", "Role::project("],
+      "review": "Run python3 scripts/check-colors.py and the Rust and Swift color tests. Compare all eight slots with the saved fixture, check the OKLab distance floors, and confirm that slots 0 and 9 have no swatch.",
+      "maxAgeDays": 365
+    },
+    "haptics.selection": {
+      "statement": "Selection feedback requires two distinct choices and active feedback outside recording. iOS uses the selection pattern. Android uses a segment tick from API 34, a context click on API 23 through 33, and no tick below API 23.",
+      "sources": [
+        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "range": {
+          "start": "public static func selection<Value: Equatable>(from before: Value?, to after: Value?) -> Self? {",
+          "end": "return .selectionChanged"
+        }},
+        {"path": "Sources/VaporUITokens/MobileHaptics.swift", "range": {
+          "start": "canPlay = enabled && active && !recording && supported",
+          "end": "case .selectionChanged: .selection"
+        }},
+        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "range": {
+          "start": "public void setEnabled(boolean enabled) { this.enabled = enabled; }",
+          "end": "public void setRecording(boolean recording) { this.recording = recording; }"
+        }},
+        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "line": "return play(view, selection(before, after));"},
+        {"path": "android/src/main/java/town/vapor/ui/VaporHaptics.java", "range": {
+          "start": "static Event selection(Object before, Object after) {",
+          "end": ": sdk >= 23 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.NO_HAPTICS;"
+        }},
+        {"path": "fixtures/mobile-haptics-v1.tsv", "line": "SELECTION_CHANGED\tselection\tCONTEXT_CLICK\tCONTEXT_CLICK\tSEGMENT_TICK"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| Selection changed |", "context": "line"},
+        {"path": "README.md", "quote": "VaporHapticPolicy(enabled:", "context": "line"},
+        {"path": "README.md", "quote": "VaporHapticEvent.selection(", "context": "line"},
+        {"path": "README.md", "quote": "policy.pattern(for:", "context": "line"},
+        {"path": "README.md", "quote": "feedback.selectionChanged(", "context": "line"},
+        {"path": "README.md", "quote": "On a device that supports the selection pattern"}
+      ],
+      "terms": ["Segment tick", "context click", "selectionChanged(view", "VaporHapticEvent.selection"],
+      "review": "Run swift test and python3 scripts/check-mobile-haptics.py. Compare changed, equal, and missing values and recording suppression. Inspect Android APIs 22, 23, 33, and 34. Check the selection row independently from adjacent events.",
       "maxAgeDays": 365
     },
     "tokens.outputs": {
@@ -83,9 +150,14 @@
           "end": "\"typescript\" => \".ts\","
         }},
         {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
-          "start": "if check {",
+          "start": "for (file, content) in render::pack_outputs(&additional) {",
+          "end": "print!(\"{content}\");"
+        }},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
+          "start": "for (file, content) in render::outputs(",
           "end": "fs::write(path, content).map_err(|e| format!(\"{file}: {e}\"))?;"
         }},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "line": "return std::process::ExitCode::FAILURE;"},
         {"path": "crates/vapor-ui-gen/src/render.rs", "line": ") -> [(&'static str, String); 4] {"},
         {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
           "start": "(\"pack.rs\", rs),",
@@ -99,7 +171,8 @@
       "targets": [
         {"path": "README.md", "quote": "cargo run --locked -p vapor-ui-gen -- --check", "context": "line"},
         {"path": "README.md", "quote": "Edit `town.vapor.actions`"},
-        {"path": "README.md", "quote": "--palette-file fixtures/studio-palette.json"}
+        {"path": "README.md", "quote": "--palette-file fixtures/studio-palette.json"},
+        {"path": "README.md", "quote": "Load the emitted CSS"}
       ],
       "terms": ["vapor-ui-gen", "four language outputs"],
       "review": "Run cargo run --locked -p vapor-ui-gen -- --check. In a disposable copy, change each generated file in turn. Confirm the check fails without rewriting it and regeneration restores it. Run the Studio example for all four formats.",
@@ -109,13 +182,20 @@
       "statement": "Both inks must reach 4.5 to 1 on both surfaces and 7 to 1 with increased contrast. Palette packs must meet 4.5 to 1 in sRGB and xterm-256.",
       "sources": [
         {"path": "scripts/check-colors.py", "range": {
+          "start": "def linear(hex_value):",
+          "end": "return (high + 0.05) / (low + 0.05)"
+        }},
+        {"path": "scripts/check-colors.py", "range": {
           "start": "minimum_ink = 7 if mode.endswith(\"Contrast\") else 4.5",
           "end": "assert contrast(table[surface], table[ink]) >= minimum_ink, (mode, surface, ink)"
         }},
-        {"path": "crates/vapor-ui-gen/src/families.rs", "line": "Ok([luminance([r, g, b]), luminance(terminal)])"},
+        {"path": "crates/vapor-ui-gen/src/families.rs", "range": {
+          "start": "fn luminance(rgb: [u8; 3]) -> f64 {",
+          "end": "Ok([luminance([r, g, b]), luminance(terminal)])"
+        }},
         {"path": "crates/vapor-ui-gen/src/families.rs", "range": {
           "start": "for ink in [\"ink.primary\", \"ink.secondary\"] {",
-          "end": "if (lighter + 0.05) / (darker + 0.05) < 4.5 {"
+          "end": "Ok(patch)"
         }}
       ],
       "targets": [
@@ -123,7 +203,240 @@
         {"path": "README.md", "quote": "The generator checks all four pairings"}
       ],
       "terms": ["4.5∶1", "7∶1"],
-      "review": "Run python3 scripts/check-colors.py and cargo test --locked --workspace. Compare the two inks with both surfaces in each appearance. Verify both palette pack luminance checks against the README.",
+      "review": "Run python3 scripts/check-colors.py and cargo test --locked -p vapor-ui-gen. Compare both inks with both surfaces in each appearance. Try a pack that fails only in sRGB and another that fails only in xterm-256.",
+      "maxAgeDays": 365
+    },
+    "actions.primary": {
+      "statement": "The primary action is the first enabled candidate eligible for emphasis. The helper excludes Back, Cancel, Details, and actions with utility, permission, payment, or destructive effects.",
+      "sources": [
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "range": {
+          "start": "fn can_emphasize(&self) -> bool {",
+          "end": ") && !matches!(self.id, \"back\" | \"cancel\" | \"details\")"
+        }},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "let primary = a.can_emphasize();"},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "candidates.iter().find(|(a, enabled)| *enabled && a.style().can_emphasize).map(|(a, _)| *a)"},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "candidates.first { $0.enabled && $0.action.style.canEmphasize }?.action"},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "line": "return candidates.find(({ action, enabled }) => enabled && vaporActions[action].canEmphasize)?.action;"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "VaporAction.primary(", "context": "line"},
+        {"path": "README.md", "quote": "Action::primary(", "context": "line"},
+        {"path": "README.md", "quote": "vaporPrimaryAction(", "context": "line"}
+      ],
+      "terms": ["VaporAction.primary", "Action::primary", "vaporPrimaryAction(", "eligible for emphasis"],
+      "review": "Run the Rust and Swift action tests and node scripts/check-web.mjs. Try disabled and ineligible actions before two eligible choices. Check the empty result when every choice is ineligible.",
+      "maxAgeDays": 365
+    },
+    "actions.placement": {
+      "statement": "Compact toolbars can use icons for utilities. Neighboring actions can pair a glyph with a label. Back retains a chevron outside the terminal. The terminal uses labels.",
+      "sources": [
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "range": {
+          "start": "|| effect == \"utility\" && glyph.is_empty()",
+          "end": "|| matches!(effect, \"permission\" | \"payment\" | \"destructive\") && !glyph.is_empty()"
+        }},
+        {"path": "crates/vapor-ui-gen/src/actions.rs", "range": {
+          "start": "fn placements(&self) -> [&'static str; 4] {",
+          "end": "[standard, toolbar, distinguish, \"label\"]"
+        }},
+        {"path": "fixtures/actions.tsv", "line": "back\tBack\tnavigate\tback\tfalse\tchevronLabel\tchevronLabel\tchevronLabel\tlabel"},
+        {"path": "fixtures/actions.tsv", "line": "copy\tCopy\tutility\tcopy\tfalse\tlabel\ticon\ticonLabel\tlabel"},
+        {"path": "fixtures/actions.tsv", "line": "delete\tDelete\tdestructive\t-\tfalse\tlabel\tlabel\tlabel\tlabel"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| Compact toolbar |", "context": "line"},
+        {"path": "README.md", "quote": "| Adjacent controls that look alike |", "context": "line"},
+        {"path": "README.md", "quote": "| Permission, payment, or removal |", "context": "line"},
+        {"path": "README.md", "quote": "| Terminal |", "context": "line"},
+        {"path": "README.md", "quote": "style.presentation(at:", "context": "line"},
+        {"path": "README.md", "quote": "style.presentation(Placement::Terminal)", "context": "line"},
+        {"path": "README.md", "quote": "Set the accessible name from the label"}
+      ],
+      "terms": ["compact toolbar", "leading chevron", "Presentation::Label", "style.presentation("],
+      "review": "Run the Rust, Swift, and web action tests. Compare the four presentations in fixtures/actions.tsv for Back, Copy, Delete, and Check launch. Check that icons have labels available to assistive technology.",
+      "maxAgeDays": 365
+    },
+    "palette.input": {
+      "statement": "A palette pack accepts up to 256 KiB. Family IDs use 1 to 32 lowercase ASCII letters. A pack cannot use vapor, self, or a bundled family name as a family ID or redefine a shipped base color.",
+      "sources": [
+        {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
+          "start": "const MAX_PACK_BYTES: u64 = 256 * 1024;",
+          "end": "let additional = read_pack(&doc, &families, &mut pack)?;"
+        }},
+        {"path": "crates/vapor-ui-gen/src/main.rs", "range": {
+          "start": "if let Some(extra) = pack.get(\"base\") {",
+          "end": "return Err(\"pack requires a distinct palette identifier\".into());"
+        }},
+        {"path": "crates/vapor-ui-gen/src/families.rs", "range": {
+          "start": "if id.is_empty()",
+          "end": "return Err(format!(\"invalid palette identifier {id}\"));"
+        }}
+      ],
+      "terms": ["32 lowercase ASCII letters", "256 KiB", "town.vapor.panel-palettes"],
+      "review": "Run the Studio example at 256 KiB and one byte over. Try IDs of 32 and 33 letters, a reserved word, a bundled family, and a duplicate base color.",
+      "maxAgeDays": 365
+    },
+    "selection.ids": {
+      "statement": "Instance, source, and snapshot IDs allow up to 128 ASCII characters. View, column, and session IDs start with a lowercase ASCII letter and allow up to 64 characters.",
+      "sources": [
+        {"path": "web/view-document.mjs", "line": "requireValue(typeof value === 'string' && value.length <= 64 && /^[a-z][a-z0-9-]*$/.test(value),"},
+        {"path": "web/view-document.mjs", "line": "const id = identifier(column.id);"},
+        {"path": "web/view-document.mjs", "line": "schema: 1, id: identifier(value.id), revision: value.revision, query,"},
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,63}$/.test(id) || ids.has(id))",
+          "end": "throw new TypeError('Expected a unique session ID');"
+        }},
+        {"path": "web/session-projection.mjs", "line": "projected.push(Object.freeze({ref: 'session/' + id, cells: Object.freeze(cells)}));"},
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "function scopedId(value) {",
+          "end": "throw new TypeError('Invalid selection scope ID');"
+        }},
+        {"path": "web/session-projection.mjs", "line": "const identity = {version: 1, instanceId: scopedId(instanceId), sourceId: scopedId(sourceId), snapshotId: scopedId(snapshotId)};"},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "guard Self.identifier(viewID), (1...Self.safeInteger).contains(revision), Self.label(title),",
+          "end": "[scope.instanceID, scope.sourceID, scope.snapshotID].allSatisfy(Self.scopeID) else { throw Invalid.scope }"
+        }},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "line": "guard Self.identifier(row.id), row.cells.count == columns.count else { throw Invalid.rows }"},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "private static func identifier(_ id: String) -> Bool {",
+          "end": "(65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || [45, 46, 58, 95].contains($0)"
+        }}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "For a view, column, or session row ID"},
+        {"path": "README.md", "quote": "context.capture('session/reader'", "context": "line"},
+        {"path": "README.md", "quote": "const scope = {instanceId", "context": "line"}
+      ],
+      "terms": ["Instance, source, and snapshot IDs", "session/reader", "panel instance ID"],
+      "review": "Exercise projectSessions and prepareSelectionReceipts at lengths 64, 65, 128, and 129. Try a UUID for each category. Compare Swift identifier and scopeID with the web validators.",
+      "maxAgeDays": 365
+    },
+    "selection.passage": {
+      "statement": "A version 1 selection binds the view, rows, and target with SHA-256. Passage offsets count Unicode scalars with an exclusive end and up to 16 context scalars per side. The Swift reader limits JSON receipts to 8 KiB and rejects duplicate keys.",
+      "sources": [
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "const points = [...cell.text];",
+          "end": "suffix: points.slice(end, end + 16).join('')});"
+        }},
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "async function fingerprint(tuple) {",
+          "end": "return Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');"
+        }},
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "function sameFields(actual, expected) {",
+          "end": "Object.keys(expected).every(key => Object.hasOwn(actual, key) && actual[key] === expected[key]);"
+        }},
+        {"path": "web/session-projection.mjs", "range": {
+          "start": "let hashes = fingerprints.get(projection);",
+          "end": "return sameFields(fields, fresh) ? fresh : null;"
+        }},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "viewDigest = try Self.digest([\"vapor.session-view.v1\", 1, viewID, revision, \"sessions.list\", title,",
+          "end": "dataDigest = try Self.digest([\"vapor.session-rows.v1\", ordered])"
+        }},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "if let range = scalarRange {",
+          "end": "record[\"selectionDigest\"] = proof"
+        }},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "guard record.count == (hasQuote ? 14 : 13), !hasQuote || quote?.count == 5,",
+          "end": "wire == fresh.receipt else { return nil }"
+        }},
+        {"path": "Sources/VaporUISelections/SessionProjection.swift", "range": {
+          "start": "private static func digest(_ tuple: [Any]) throws -> String {",
+          "end": "return digest.map { String(format: \"%02x\", $0) }.joined()"
+        }},
+        {"path": "Sources/VaporUISelections/SelectionReceiptJSON.swift", "line": "guard !data.isEmpty, data.count <= 8192 else { return nil }"},
+        {"path": "Sources/VaporUISelections/SelectionReceiptJSON.swift", "line": "guard let key = string(), fields[key] == nil, take(58) else { return nil }"},
+        {"path": "fixtures/selection-receipt-v1.json"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "For a native implementation, encode"},
+        {"path": "README.md", "quote": "The SwiftPM product `VaporUISelections`"},
+        {"path": "README.md", "quote": "await prepareSelectionReceipts(", "context": "line"},
+        {"path": "README.md", "quote": "context.capture('session/reader'", "context": "line"},
+        {"path": "README.md", "quote": "await authorizedContext.resolve(", "context": "line"}
+      ],
+      "terms": ["selectionTarget", "capture(ref:", "prepareSelectionReceipts(", "16 scalars"],
+      "review": "Run node --test Tests/session-projection.test.mjs and swift test --filter SessionProjectionTests against the shared vector. Try a non-BMP scalar, a combining mark, altered digests, a duplicate key, and receipts on both sides of 8 KiB.",
+      "maxAgeDays": 365
+    },
+    "fuel.admission": {
+      "statement": "Display, model, and retention reads require separate host decisions for the requested purpose. Model reads also require the same audience object. Withdrawing display access and updating the panel removes the aggregate. Retained cards identify the marks and revisions.",
+      "sources": [
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "function read(purpose, audience) {",
+          "end": "return project(field('wire'), mode === undefined ? 'live' : mode);"
+        }},
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "display: () => read('display'),",
+          "end": "return Object.freeze(pages);"
+        }},
+        {"path": "web/fuel-view.mjs", "line": "return read('display')?.marks.find(mark => mark.id === id && mark.revision === revision) ?? null;"},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "const series = reader.display();", "end": "if (!series) {"}},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "function close() {", "end": "const handle = Object.freeze({update, close});"}}
+      ],
+      "terms": ["modelText(audience)", "retainedPages()", "readAdmission(purpose"],
+      "review": "Run node --test Tests/fuel-view.test.mjs. Compare display, model, and retention with distinct aggregate grants. Try a different audience object, revoke the grant, and update the view. Check that the previous aggregate disappears and the saved Forum cards carry the original mark IDs and revisions.",
+      "maxAgeDays": 365
+    },
+    "fuel.labels": {
+      "statement": "Fuel buttons name the half-open UTC interval and measured and unpriced counts. A measured zero and an unpriced interval have different labels. Bars are decorative.",
+      "sources": [
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "function utc(seconds) {",
+          "end": "return '[' + utc(start) + ', ' + utc(end) + ')';"
+        }},
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "function fuel(micro) {",
+          "end": "' · ' + measured + ' measured ' + (measured === 1 ? 'pass' : 'passes') + ' · ' + unpriced + ' unpriced';"
+        }},
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "marks.push({id: item.id, revision: item.revision, interval: interval(item.start_secs, item.start_secs + width),",
+          "end": "amount, detail: quantity(amount, item.measured_passes, item.unpriced_passes)});"
+        }},
+        {"path": "web/fuel-panel.mjs", "line": "select.setAttribute('aria-label', mark.interval + ' UTC · ' + mark.detail);"},
+        {"path": "web/fuel-panel.mjs", "line": "bar.setAttribute('aria-hidden', 'true');"}
+      ],
+      "terms": ["Fuel unknown", "0 Fuel measured", "decorative bar"],
+      "review": "Run node --test Tests/fuel-view.test.mjs. Inspect a measured zero and an unpriced bin in the session example. Compare the button name with the UTC interval and quantities, and check that the bar is hidden from assistive technology.",
+      "maxAgeDays": 365
+    },
+    "fuel.window": {
+      "statement": "A document holds up to eight Fuel panels. A chart page shows up to eight bins. Text includes every bin. A series admits up to 32 KiB, 64 bins, and 256 measured and unpriced passes combined.",
+      "sources": [
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "const maxBins = 64;",
+          "end": "const maxPasses = 256;"
+        }},
+        {"path": "web/fuel-view.mjs", "line": "const series = boundedViewJSON(wire, 32768, 3);"},
+        {"path": "web/bounded-view-json.mjs", "line": "if (typeof text !== 'string' || text.length > maximum || new TextEncoder().encode(text).length > maximum) return null;"},
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "!uint(count, maxBins) || !count || !Number.isSafeInteger(start + count * width) ||",
+          "end": "!Array.isArray(series.marks) || series.marks.length !== count) return null;"
+        }},
+        {"path": "web/fuel-view.mjs", "range": {
+          "start": "measured += item.measured_passes;",
+          "end": "if (measured + unpriced > maxPasses || amount > BigInt(item.measured_passes) * maxMeter) return null;"
+        }},
+        {"path": "web/fuel-view.mjs", "line": "...series.marks.map(mark => mark.interval + ' · ' + mark.detail + ' · ' + mark.id + ' / ' + mark.revision)].join('\\n');"},
+        {"path": "web/fuel-panel.mjs", "range": {
+          "start": "const mounted = new WeakMap();",
+          "end": "const pageSize = 8;"
+        }},
+        {"path": "web/fuel-panel.mjs", "range": {
+          "start": "let roots = mounted.get(doc);",
+          "end": "let offset = 0, selected = null, asText = false, closed = false;"
+        }},
+        {"path": "web/fuel-panel.mjs", "range": {
+          "start": "if (asText) {",
+          "end": "for (const mark of series.marks.slice(offset, offset + pageSize)) {"
+        }},
+        {"path": "web/fuel-panel.mjs", "line": "roots.delete(root);"},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "const handle = Object.freeze({update, close});", "end": "return handle;"}},
+        {"path": "web/fuel-panel.mjs", "range": {"start": "range.title = series.interval + ' UTC, end exclusive';", "end": "root.append(header, range, element('strong', series.detail));"}}
+      ],
+      "terms": ["eight panels per document", "Show text", "32 KiB"],
+      "review": "Run node --test Tests/fuel-view.test.mjs. Try a ninth mount, release one, and mount again. Compare the first chart page with Show text on a 64-bin series. Exceed each of the three input limits separately.",
       "maxAgeDays": 365
     }
   }

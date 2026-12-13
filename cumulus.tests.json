@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "cases": {
+    "launch.effect": {
+      "expectBroken": ["actions.launch"],
+      "path": "tokens/vapor.tokens.json",
+      "before": "without starting another session.\",\"effect\":\"inspect\"",
+      "after": "without starting another session.\",\"effect\":\"start\"",
+      "expect": ["actions.launch"]
+    },
+    "launch.repeat-cost": {
+      "expectBroken": [],
+      "path": "tokens/vapor.tokens.json",
+      "before": "This can spend fuel again.",
+      "after": "This cannot spend fuel again.",
+      "expect": ["actions.launch"]
+    },
+    "launch.fixture": {
+      "path": "fixtures/actions.tsv",
+      "before": "sendAgain\tSend again\tstart",
+      "after": "sendAgain\tSend again\tinspect",
+      "expect": ["actions.launch"]
+    },
+    "launch.generator": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "(\"checkLaunch\", \"inspect\"),",
+      "after": "(\"checkLaunch\", \"start\"),",
+      "expect": ["actions.launch"]
+    },
+    "launch.other-hint": {
+      "path": "tokens/vapor.tokens.json",
+      "before": "Go back to the previous view.",
+      "after": "Return to the previous view.",
+      "expect": []
+    },
+    "launch.other-action": {
+      "path": "fixtures/actions.tsv",
+      "before": "send\tSend\tstart",
+      "after": "send\tSend\tedit",
+      "expect": []
+    },
+    "appearance.dark": {
+      "path": "crates/vapor-ui-gen/src/render.rs",
+      "before": "_ => Some(\"(prefers-color-scheme: dark) and (prefers-contrast: more)\")",
+      "after": "_ => Some(\"(prefers-color-scheme: dark)\")",
+      "expect": ["colors.appearance"]
+    },
+    "appearance.override": {
+      "path": "crates/vapor-ui-gen/src/render.rs",
+      "before": "css.push_str(&explicit);",
+      "after": "css.insert_str(0, &explicit);",
+      "expect": ["colors.appearance"]
+    },
+    "appearance.nested-panel": {
+      "path": "crates/vapor-ui-gen/src/render.rs",
+      "before": "[data-vapor-appearance=\\\"{mode}\\\"][data-vapor-palette=",
+      "after": "[data-vapor-appearance=\\\"{mode}\\\"] [data-vapor-palette=",
+      "expect": ["colors.appearance"]
+    },
+    "appearance.other-export": {
+      "path": "crates/vapor-ui-gen/src/render.rs",
+      "before": "export const vaporColors =",
+      "after": "export const colors =",
+      "expect": []
+    },
+    "slots.rust": {
+      "path": "crates/vapor-ui-spec/src/lib.rs",
+      "before": "8 => Some(Self::ProjectSlot8),",
+      "after": "8 => Some(Self::ProjectSlot7),",
+      "expect": ["projects.slots"]
+    },
+    "slots.swift": {
+      "path": "Sources/VaporUITokens/ProjectColor.swift",
+      "before": "Self(rawValue: \"project.slot\\(slot)\")",
+      "after": "Self(rawValue: \"project.slot\\(slot + 1)\")",
+      "expect": ["projects.slots"]
+    },
+    "slots.last-swatch": {
+      "expectBroken": [],
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "#249e85",
+      "after": "#249e84",
+      "expect": ["projects.slots"]
+    },
+    "slots.purple": {
+      "path": "tokens/vapor.tokens.json",
+      "before": "\"#5c42ca\"",
+      "after": "\"#cc3333\"",
+      "expect": ["projects.slots"]
+    },
+    "slots.separation": {
+      "path": "scripts/check-colors.py",
+      "before": "0.08 if i == 0 and other in reserved",
+      "after": "0.06 if i == 0 and other in reserved",
+      "expect": ["projects.slots"]
+    },
+    "slots.typeface": {
+      "path": "tokens/vapor.tokens.json",
+      "before": "IBM Plex Sans",
+      "after": "IBM Plex Sans Condensed",
+      "expect": []
+    },
+    "haptics.api34": {
+      "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
+      "before": "sdk >= 34 ? HapticFeedbackConstants.SEGMENT_TICK",
+      "after": "sdk >= 35 ? HapticFeedbackConstants.SEGMENT_TICK",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.api23": {
+      "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
+      "before": "sdk >= 23 ? HapticFeedbackConstants.CONTEXT_CLICK",
+      "after": "sdk >= 24 ? HapticFeedbackConstants.CONTEXT_CLICK",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.ios-choice": {
+      "path": "Sources/VaporUITokens/MobileHaptics.swift",
+      "before": "return .selectionChanged",
+      "after": "return .actionsRevealed",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.ios-recording": {
+      "path": "Sources/VaporUITokens/MobileHaptics.swift",
+      "before": "active && !recording && supported",
+      "after": "active && supported",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.android-recording": {
+      "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
+      "before": "!enabled || recording || !foreground",
+      "after": "!enabled || !foreground",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.android-call": {
+      "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
+      "before": "play(view, selection(before, after))",
+      "after": "play(view, selection(after, after))",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.fixture": {
+      "path": "fixtures/mobile-haptics-v1.tsv",
+      "before": "SELECTION_CHANGED\tselection",
+      "after": "SELECTION_CHANGED\tlightImpact",
+      "expect": ["haptics.selection"]
+    },
+    "haptics.android-action": {
+      "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
+      "before": "case ACTIONS_REVEALED -> HapticFeedbackConstants.LONG_PRESS;",
+      "after": "case ACTIONS_REVEALED -> HapticFeedbackConstants.NO_HAPTICS;",
+      "expect": []
+    },
+    "haptics.ios-action": {
+      "path": "Sources/VaporUITokens/MobileHaptics.swift",
+      "before": "case .actionsRevealed: .lightImpact",
+      "after": "case .actionsRevealed: .selection",
+      "expect": []
+    },
+    "haptics.other-row": {
+      "path": "fixtures/mobile-haptics-v1.tsv",
+      "before": "ACTIONS_REVEALED\tlightImpact",
+      "after": "ACTIONS_REVEALED\tselection",
+      "expect": []
+    },
+    "outputs.check": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "if check {",
+      "after": "if !check {",
+      "expect": ["tokens.outputs"]
+    },
+    "outputs.exit": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "return std::process::ExitCode::FAILURE;",
+      "after": "return std::process::ExitCode::SUCCESS;",
+      "expect": ["tokens.outputs"]
+    },
+    "outputs.pack-file": {
+      "path": "crates/vapor-ui-gen/src/render.rs",
+      "before": "(\"pack.css\", css)",
+      "after": "(\"pack.scss\", css)",
+      "expect": ["tokens.outputs"]
+    },
+    "outputs.emit": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "if file.ends_with(suffix) {",
+      "after": "if !file.ends_with(suffix) {",
+      "expect": ["tokens.outputs"]
+    },
+    "outputs.other-validation": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "expected six hex digits",
+      "after": "expected six hexadecimal digits",
+      "expect": []
+    },
+    "contrast.standard": {
+      "path": "scripts/check-colors.py",
+      "before": "endswith(\"Contrast\") else 4.5",
+      "after": "endswith(\"Contrast\") else 3",
+      "expect": ["colors.contrast"]
+    },
+    "contrast.ink-weight": {
+      "path": "scripts/check-colors.py",
+      "before": "(0.2126, 0.7152, 0.0722)",
+      "after": "(0.3333, 0.3334, 0.3333)",
+      "expect": ["colors.contrast"]
+    },
+    "contrast.terminal": {
+      "path": "crates/vapor-ui-gen/src/families.rs",
+      "before": "8 + (index - 232) * 10",
+      "after": "8 + (index - 232) * 8",
+      "expect": ["colors.contrast"]
+    },
+    "contrast.polarity": {
+      "path": "crates/vapor-ui-gen/src/families.rs",
+      "before": "if mode == \"light\" { (s, i) }",
+      "after": "if mode == \"light\" { (i, s) }",
+      "expect": ["colors.contrast"]
+    },
+    "contrast.unrelated-fixture": {
+      "path": "scripts/check-colors.py",
+      "before": "Core theme fixture differs",
+      "after": "Theme fixture differs",
+      "expect": []
+    },
+    "contrast.transfer": {
+      "path": "scripts/check-colors.py",
+      "before": "x / 12.92 if x",
+      "after": "x / 10 if x",
+      "expect": ["colors.contrast", "projects.slots"]
+    },
+    "slots.first-move": {
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "  {\n    \"slot\": 1,\n    \"dark\": \"#715ce6\",\n    \"light\": \"#5c42ca\"\n  },\n  {\n    \"slot\": 2,\n    \"dark\": \"#2bba40\",\n    \"light\": \"#33a340\"\n  }",
+      "after": "  {\n    \"slot\": 2,\n    \"dark\": \"#2bba40\",\n    \"light\": \"#33a340\"\n  },\n  {\n    \"slot\": 1,\n    \"dark\": \"#715ce6\",\n    \"light\": \"#5c42ca\"\n  }",
+      "expect": ["projects.slots"],
+      "expectBroken": ["projects.slots"]
+    },
+    "slots.first-swatch": {
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "#715ce6",
+      "after": "#715ce5",
+      "expect": ["projects.slots"],
+      "expectBroken": ["projects.slots"]
+    },
+    "slots.ninth": {
+      "expectBroken": [],
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "\"#249e85\"\n  }",
+      "after": "\"#249e85\"\n  },\n  {\"slot\": 9, \"dark\": \"#101010\", \"light\": \"#d0d0d0\"}",
+      "expect": ["projects.slots"]
+    },
+    "slots.order": {
+      "expectBroken": [],
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "\"slot\": 7,\n    \"dark\": \"#985f9b\",\n    \"light\": \"#824585\"\n  },\n  {\n    \"slot\": 8,\n    \"dark\": \"#3eb197\",\n    \"light\": \"#249e85\"",
+      "after": "\"slot\": 8,\n    \"dark\": \"#3eb197\",\n    \"light\": \"#249e85\"\n  },\n  {\n    \"slot\": 7,\n    \"dark\": \"#985f9b\",\n    \"light\": \"#824585\"",
+      "expect": ["projects.slots"]
+    },
+    "slots.indent": {
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "    \"slot\": 8",
+      "after": "      \"slot\": 8",
+      "expect": []
+    },
+    "slots.keys": {
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "\"slot\": 8,\n    \"dark\": \"#3eb197\"",
+      "after": "\"dark\": \"#3eb197\",\n    \"slot\": 8",
+      "expect": []
+    },
+    "slots.escape": {
+      "path": "fixtures/legacy-project-slots.json",
+      "before": "\"#249e85\"",
+      "after": "\"\\u0023249e85\"",
+      "expect": []
+    },
+    "launch.validator": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "token[\"effect\"] != effect",
+      "after": "token[\"effect\"] == effect",
+      "expect": ["actions.launch"]
+    },
+    "primary.swift": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "candidates.first {",
+      "after": "candidates.last {",
+      "expect": ["actions.primary"]
+    },
+    "primary.rust": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "*enabled && a.style().can_emphasize",
+      "after": "a.style().can_emphasize",
+      "expect": ["actions.primary"]
+    },
+    "primary.web": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "enabled && vaporActions[action].canEmphasize",
+      "after": "enabled",
+      "expect": ["actions.primary"]
+    },
+    "primary.exclude-payment": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "\"utility\" | \"permission\" | \"payment\" | \"destructive\"\n        )",
+      "after": "\"utility\" | \"permission\" | \"destructive\"\n        )",
+      "expect": ["actions.primary"]
+    },
+    "placement.toolbar": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "let toolbar = if self.effect == \"utility\"",
+      "after": "let toolbar = if self.id == \"copy\"",
+      "expect": ["actions.placement"]
+    },
+    "placement.terminal": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "[standard, toolbar, distinguish, \"label\"]",
+      "after": "[standard, toolbar, distinguish, \"icon\"]",
+      "expect": ["actions.placement"]
+    },
+    "placement.chevron": {
+      "path": "fixtures/actions.tsv",
+      "before": "back\tBack\tnavigate\tback\tfalse\tchevronLabel",
+      "after": "back\tBack\tnavigate\tback\tfalse\tlabel",
+      "expect": ["actions.placement"]
+    },
+    "placement.hint-length": {
+      "path": "crates/vapor-ui-gen/src/actions.rs",
+      "before": "copy(&token[\"hint\"], 120)?",
+      "after": "copy(&token[\"hint\"], 100)?",
+      "expect": []
+    },
+    "palette.length": {
+      "path": "crates/vapor-ui-gen/src/families.rs",
+      "before": "id.len() > 32",
+      "after": "id.len() > 24",
+      "expect": ["palette.input"]
+    },
+    "palette.bytes": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "256 * 1024;",
+      "after": "128 * 1024;",
+      "expect": ["palette.input"]
+    },
+    "palette.alias": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "bases.insert(id.clone(), color.clone()).is_some()",
+      "after": "bases.insert(id.clone(), color.clone()).is_none()",
+      "expect": ["palette.input"]
+    },
+    "palette.terminal-name": {
+      "path": "crates/vapor-ui-gen/src/main.rs",
+      "before": "invalid ANSI role",
+      "after": "unknown ANSI role",
+      "expect": []
+    },
+    "selection.scope": {
+      "path": "web/session-projection.mjs",
+      "before": "value.length > 128",
+      "after": "value.length > 64",
+      "expect": ["selection.ids"]
+    },
+    "selection.session-id": {
+      "path": "web/session-projection.mjs",
+      "before": "[a-z0-9-]{0,63}",
+      "after": "[a-z0-9-]{0,31}",
+      "expect": ["selection.ids"]
+    },
+    "selection.view-id": {
+      "path": "web/view-document.mjs",
+      "before": "value.length <= 64",
+      "after": "value.length <= 32",
+      "expect": ["selection.ids"]
+    },
+    "selection.swift-id": {
+      "path": "Sources/VaporUISelections/SessionProjection.swift",
+      "before": "id.utf8.prefix(129).count <= 128",
+      "after": "id.utf8.prefix(129).count <= 96",
+      "expect": ["selection.ids"]
+    },
+    "selection.title": {
+      "path": "Sources/VaporUISelections/SessionProjection.swift",
+      "before": "text.utf16.prefix(97).count <= 96",
+      "after": "text.utf16.prefix(97).count <= 64",
+      "expect": []
+    },
+    "passage.web-prefix": {
+      "path": "web/session-projection.mjs",
+      "before": "start - 16",
+      "after": "start - 8",
+      "expect": ["selection.passage"]
+    },
+    "passage.swift-suffix": {
+      "path": "Sources/VaporUISelections/SessionProjection.swift",
+      "before": "range.upperBound + 16",
+      "after": "range.upperBound + 8",
+      "expect": ["selection.passage"]
+    },
+    "passage.exact": {
+      "path": "web/session-projection.mjs",
+      "before": "if (hasQuote && !sameFields(quote, fresh.quote))",
+      "after": "if (hasQuote && quote.exact !== fresh.quote.exact)",
+      "expect": ["selection.passage"]
+    },
+    "passage.receipt-size": {
+      "path": "Sources/VaporUISelections/SelectionReceiptJSON.swift",
+      "before": "data.count <= 8192",
+      "after": "data.count <= 4096",
+      "expect": ["selection.passage"]
+    },
+    "passage.other-limit": {
+      "path": "web/session-projection.mjs",
+      "before": "length > 256) throw",
+      "after": "length > 128) throw",
+      "expect": []
+    },
+    "fuel.bins": {
+      "path": "web/fuel-view.mjs",
+      "before": "const maxBins = 64;",
+      "after": "const maxBins = 128;",
+      "expect": ["fuel.window"]
+    },
+    "fuel.unpriced": {
+      "path": "web/fuel-view.mjs",
+      "before": "measured + unpriced > maxPasses",
+      "after": "measured > maxPasses",
+      "expect": ["fuel.window"]
+    },
+    "fuel.bytes": {
+      "path": "web/fuel-view.mjs",
+      "before": "boundedViewJSON(wire, 32768, 3)",
+      "after": "boundedViewJSON(wire, 16384, 3)",
+      "expect": ["fuel.window"]
+    },
+    "fuel.mounts": {
+      "path": "web/fuel-panel.mjs",
+      "before": "roots.size >= 8",
+      "after": "roots.size >= 16",
+      "expect": ["fuel.window"]
+    },
+    "fuel.page": {
+      "path": "web/fuel-panel.mjs",
+      "before": "const pageSize = 8;",
+      "after": "const pageSize = 4;",
+      "expect": ["fuel.window"]
+    },
+    "fuel.show-text": {
+      "path": "web/fuel-panel.mjs",
+      "before": "element('pre', fuelText(series))",
+      "after": "element('pre', series.detail)",
+      "expect": ["fuel.window"]
+    },
+    "fuel.accessible-name": {
+      "path": "web/fuel-panel.mjs",
+      "before": "mark.interval + ' UTC · ' + mark.detail",
+      "after": "mark.range",
+      "expect": ["fuel.labels"]
+    },
+    "fuel.measured-zero": {
+      "path": "web/fuel-view.mjs",
+      "before": "unpriced ? 'Fuel unknown' : '0 Fuel'",
+      "after": "unpriced ? '0 Fuel' : '0 Fuel'",
+      "expect": ["fuel.labels"]
+    },
+    "fuel.audience": {
+      "path": "web/fuel-view.mjs",
+      "before": "field('audience') !== audience",
+      "after": "field('audience') == null",
+      "expect": ["fuel.admission"]
+    },
+    "fuel.retain": {
+      "path": "web/fuel-view.mjs",
+      "before": "const series = read('retain');",
+      "after": "const series = read('display');",
+      "expect": ["fuel.admission"]
+    },
+    "fuel.other-heading": {
+      "path": "web/fuel-panel.mjs",
+      "before": "element('h3', 'Fuel')",
+      "after": "element('h3', 'Fuel use')",
+      "expect": []
+    },
+    "fuel.other-unavailable": {
+      "path": "web/fuel-view.mjs",
+      "before": "const unavailable = 'Fuel view unavailable.'",
+      "after": "const unavailable = 'Unavailable.'",
+      "expect": []
+    },
+    "fuel.decorative-bar": {
+      "path": "web/fuel-panel.mjs",
+      "before": "bar.setAttribute('aria-hidden', 'true')",
+      "after": "bar.setAttribute('aria-hidden', 'false')",
+      "expect": ["fuel.labels"]
+    },
+    "fuel.bar-precision": {
+      "path": "web/fuel-view.mjs",
+      "before": "amount * 1000n",
+      "after": "amount * 500n",
+      "expect": []
+    },
+    "fuel.purpose": {
+      "path": "web/fuel-view.mjs",
+      "before": "field('purpose') !== purpose",
+      "after": "false",
+      "expect": ["fuel.admission"]
+    },
+    "passage.duplicate-key": {
+      "path": "Sources/VaporUISelections/SelectionReceiptJSON.swift",
+      "before": "fields[key] == nil, take(58)",
+      "after": "take(58)",
+      "expect": ["selection.passage"]
+    },
+    "passage.digest": {
+      "path": "web/session-projection.mjs",
+      "before": "digest('SHA-256'",
+      "after": "digest('SHA-512'",
+      "expect": ["selection.passage"]
+    },
+    "docs.launch": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "reads a previous result",
+      "after": "starts another session",
+      "expect": ["actions.launch"]
+    },
+    "docs.repeat": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Send again only after",
+      "after": "Send again before",
+      "expect": ["actions.launch"]
+    },
+    "docs.primary": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "first enabled action",
+      "after": "last enabled action",
+      "expect": ["actions.primary"]
+    },
+    "docs.toolbar": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "an icon with an accessible name",
+      "after": "an icon without an accessible name",
+      "expect": ["actions.placement"]
+    },
+    "docs.neighboring-row": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Form, card, or recovery message",
+      "after": "Card or recovery message",
+      "expect": []
+    },
+    "docs.action-source": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "test all three bindings",
+      "after": "test only the Swift binding",
+      "expect": ["actions.placement", "tokens.outputs"]
+    },
+    "docs.appearance": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`darkContrast` to select",
+      "after": "`highContrast` to select",
+      "expect": ["colors.appearance"]
+    },
+    "docs.nested-panel": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "on that element",
+      "after": "on the document root",
+      "expect": ["colors.appearance"]
+    },
+    "docs.slots": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "numbered 1 through 8",
+      "after": "numbered 0 through 7",
+      "expect": ["projects.slots"]
+    },
+    "docs.swift-slot": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "slot: 1)?.color",
+      "after": "slot: 0)?.color",
+      "expect": ["projects.slots"]
+    },
+    "docs.swift-ink": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "inkPrimary.color(in: .light)",
+      "after": "inkPrimary.color(in: .dark)",
+      "expect": []
+    },
+    "docs.selection-change": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "ignores equal or missing values",
+      "after": "accepts equal or missing values",
+      "expect": ["haptics.selection"]
+    },
+    "docs.android-api": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "tick from API 34",
+      "after": "tick from API 35",
+      "expect": ["haptics.selection"]
+    },
+    "docs.android-event": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Light impact | Long press",
+      "after": "Light impact | Confirm",
+      "expect": []
+    },
+    "docs.recording": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "feedback.setRecording(true)",
+      "after": "feedback.setRecording(false)",
+      "expect": ["haptics.selection"]
+    },
+    "docs.outputs": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Swift, Rust, CSS, and TypeScript",
+      "after": "Swift, Rust, and CSS",
+      "expect": ["tokens.outputs"]
+    },
+    "docs.check-output": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "vapor-ui-gen -- --check",
+      "after": "vapor-ui-gen -- --check --emit css",
+      "expect": ["tokens.outputs"]
+    },
+    "docs.nearby-command": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "cargo test --locked --workspace",
+      "after": "cargo test --workspace",
+      "expect": []
+    },
+    "docs.contrast": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "7∶1 in increased contrast",
+      "after": "4.5∶1 in increased contrast",
+      "expect": ["colors.contrast"]
+    },
+    "docs.terminal-contrast": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "and the standard xterm-256 palette",
+      "after": "only",
+      "expect": ["colors.contrast"]
+    },
+    "docs.pack-size": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "below 256 KiB",
+      "after": "below 512 KiB",
+      "expect": ["palette.input"]
+    },
+    "docs.ansi": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "user-defined 16-color palettes",
+      "after": "custom ANSI palettes",
+      "expect": []
+    },
+    "docs.snapshot-id": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "1 to 128 ASCII letters",
+      "after": "1 to 64 ASCII letters",
+      "expect": ["selection.ids"]
+    },
+    "docs.identity": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "up to 64 characters",
+      "after": "up to 128 characters",
+      "expect": ["selection.ids"]
+    },
+    "docs.selected-passage": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "{start:1, end:3}",
+      "after": "{start:1, end:4}",
+      "expect": ["selection.ids", "selection.passage"]
+    },
+    "docs.receipt-hashes": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "three SHA-256 digests",
+      "after": "two SHA-256 digests",
+      "expect": ["selection.passage"]
+    },
+    "docs.end-offset": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "end exclusive",
+      "after": "end inclusive",
+      "expect": ["selection.passage"]
+    },
+    "docs.receipt-size": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "up to 8 KiB",
+      "after": "up to 16 KiB",
+      "expect": ["selection.passage"]
+    },
+    "docs.selection-neighbor": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "projectSessions(view, authorizedRows)",
+      "after": "projectSessions(view, filteredRows)",
+      "expect": []
+    },
+    "docs.model-audience": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "that same object",
+      "after": "a copy of that object",
+      "expect": ["fuel.admission"]
+    },
+    "docs.fuel-label": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "only unpriced passes reads `Fuel unknown`",
+      "after": "only unpriced passes reads `0 Fuel measured`",
+      "expect": ["fuel.labels"]
+    },
+    "docs.saved-card": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "an explicitly permitted saved Chat",
+      "after": "any saved Chat",
+      "expect": ["fuel.admission"]
+    },
+    "docs.fuel-limit": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "256 passes",
+      "after": "512 passes",
+      "expect": ["fuel.window"]
+    },
+    "docs.fuel-neighbor": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Restore personal table",
+      "after": "Restore table",
+      "expect": []
+    },
+    "docs.agent-slots": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Preserve the meaning",
+      "after": "Change the meaning",
+      "expect": ["projects.slots"]
+    },
+    "docs.agent-outputs": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "all four language outputs",
+      "after": "only the Swift output",
+      "expect": ["tokens.outputs"]
+    },
+    "docs.agent-neighbor": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "before opening a pull request",
+      "after": "before pushing a branch",
+      "expect": []
+    },
+    "fuel.revoke": {
+      "path": "web/fuel-panel.mjs",
+      "before": "root.replaceChildren();\n    if (!series)",
+      "after": "if (series) root.replaceChildren();\n    if (!series)",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.saved-fence": {
+      "path": "web/fuel-view.mjs",
+      "before": "pages.push('```vapor-view-v1",
+      "after": "pages.push('```vapor-view-v2",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.saved-revision": {
+      "path": "web/fuel-view.mjs",
+      "before": "mark.id + ' / ' + mark.revision])];",
+      "after": "mark.id])];",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.mount-registration": {
+      "path": "web/fuel-panel.mjs",
+      "before": "roots.set(root, handle);",
+      "after": "",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.mount-reject": {
+      "path": "web/fuel-panel.mjs",
+      "before": "throw new RangeError('Fuel panel budget reached');",
+      "after": "return;",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.text-toggle": {
+      "path": "web/fuel-panel.mjs",
+      "before": "asText = !asText;",
+      "after": "asText = false;",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.text-label": {
+      "path": "web/fuel-panel.mjs",
+      "before": "'Show chart' : 'Show text'",
+      "after": "'Show chart' : 'Export text'",
+      "expect": ["fuel.window"],
+      "expectBroken": []
+    },
+    "fuel.close-display": {
+      "path": "web/fuel-panel.mjs",
+      "before": "roots.delete(root);\n    root.replaceChildren();",
+      "after": "roots.delete(root);",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    },
+    "fuel.retained-page-size": {
+      "path": "web/fuel-view.mjs",
+      "before": "rows.slice(i, i + 24)",
+      "after": "rows.slice(i, i + 30)",
+      "expect": ["fuel.admission"],
+      "expectBroken": []
+    }
+  }
+}

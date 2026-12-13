@@ -17,7 +17,9 @@ jobs:
         with:
           node-version: 24
       - uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0
-      - uses: vaportown/cumulus@d2958a3aeb61740d8a1495e13345d165a1285c2d # v0.3.0
+      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0
+      - name: Test which claims a source edit reaches
+        run: cumulus test
       - name: Check documentation against the UI sources
         run: cumulus check --require-reviews --summary
       - run: python3 scripts/check-dependencies.py
