@@ -10,7 +10,8 @@ Prove the smallest useful change from start to finish before extending it. Try a
 
 # Working on Vapor UI
 
-Read the public product rules for appearance, status, type, and project chips before changing a token. The spec lock names the revision used by CI. [Canonical UI behavior](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/behaviour/vapor-ui.md) · [Project slot behavior](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/behaviour/vapor-app.md#project-chips)
+<!-- watch[review.spec] -->
+Read the rules for [appearance, status, and type](https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/vapor-ui.md) and [project chips](https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/vapor-app.md#project-chips) before changing a token. On each pull request, CI compares the index with the [locked spec revision](.spec/lock.json) and runs that revision’s checker.
 
 <!-- watch[projects.slots] -->
 Preserve the meaning of a saved project slot and keep names or icons beside colors. Keep both selectors on the [slot fixture](fixtures/legacy-project-slots.json). The root pointer `""` catches additions and reordering while ignoring formatting. The `/0` check pins the first slot and both swatches.

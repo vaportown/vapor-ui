@@ -461,12 +461,16 @@
       "maxAgeDays": 365
     },
     "review.spec": {
-      "statement": "The accepted project palette rule distinguishes the first project color from status and provider colors. The native check compares the local index with the locked commit.",
+      "statement": "The accepted project palette rule distinguishes the first project color from status and provider colors. The native check compares the local index with the locked commit. CI runs that commit’s checker on each pull request.",
       "sources": [
         {"path": ".spec/index.json", "pointer": "/statements/ui.chip.palette-roles/status", "equals": "accepted"},
-        {"path": ".spec/index.json", "pointer": "/statements/ui.chip.palette-roles/text"}
+        {"path": ".spec/index.json", "pointer": "/statements/ui.chip.palette-roles/text"},
+        {"path": ".spec/lock.json", "pointer": "/commit"},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "pull_request:", "end": "push:"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "rust-web:", "end": "- name: Test which claims a source edit reaches"}},
+        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0"}
       ],
-      "review": "Read the rule and its status. Check the pin with a trusted vapor-spec clone. In a disposable copy, point the lock at a different index while leaving the local checksum intact. Confirm the native check rejects it.",
+      "review": "Read the rule and its status. Compare both guide links with the locked revision. Check the pull request trigger, checkout, action revision, and failure handling. Run the native check and the action’s wrapper with a trusted vapor-spec clone. In a disposable copy, change only the locked commit to one with another index. Confirm both checks reject the mismatch.",
       "maxAgeDays": 365
     },
     "review.passages": {

@@ -74,8 +74,8 @@
   "review.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.13.0 showed the accepted project palette rule at d424214f. The native pin check and ci-check.sh passed. Changing only the lock commit to 96dcc8ce in a copy preserved the local checksum but failed the native pin check.",
-    "fingerprint": "a474d6820c47e2b4bbfddf7ba5a91cd9a9beb95beea4aa805f4882319548980f"
+    "evidence": "Cumulus 0.13.0 showed ui.chip.palette-roles as accepted at bafa013e05. Both guide links resolve at that revision. The native check and ci-check.sh from action 6abd560e6c accepted the pin and rejected the same index under 96dcc8ce55. The rust-web job runs on pull requests. Simulating action removal, a skipped step, a changed revision, or ignored failures reopened review.spec.",
+    "fingerprint": "281f0d026ad3249c4c454137c9b75b1906a37db780bb6754cc7a449c3a453fe1"
   },
   "selection.ids": {
     "assessment": "supported",
