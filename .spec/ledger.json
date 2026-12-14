@@ -4,6 +4,13 @@
     "task": 0
   },
   "verified": [
-    "ui.chip.palette-roles"
+    "ui.action.check-before-repeat",
+    "ui.action.primary",
+    "ui.button.effect",
+    "ui.button.group-label",
+    "ui.button.icon",
+    "ui.chip.palette-roles",
+    "ui.glyphs.no-raw-pua",
+    "ui.seam.data"
   ]
 }

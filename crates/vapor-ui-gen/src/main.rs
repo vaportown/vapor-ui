@@ -89,7 +89,35 @@ fn name(s: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
 }
 
+fn has_private_use(s: &str) -> bool {
+    s.chars()
+        .any(|c| matches!(c, '\u{E000}'..='\u{F8FF}' | '\u{F0000}'..='\u{10FFFD}'))
+}
+
+fn reject_private_use(v: &Value) -> Result<()> {
+    match v {
+        Value::String(s) if has_private_use(s) => {
+            Err("token document must not contain Unicode Private Use Area codepoints".into())
+        }
+        Value::Array(items) => items.iter().try_for_each(reject_private_use),
+        Value::Object(entries) => {
+            for (k, val) in entries {
+                if has_private_use(k) {
+                    return Err(
+                        "token document must not contain Unicode Private Use Area codepoints"
+                            .into(),
+                    );
+                }
+                reject_private_use(val)?;
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
 fn read(doc: &Value) -> Result<Vec<Palette>> {
+    reject_private_use(doc)?;
     if doc["$type"] != "color" {
         return Err("expected color tokens".into());
     }
@@ -136,6 +164,7 @@ fn read_pack(
     if pack["$type"] != "color" {
         return Err("expected a color token pack".into());
     }
+    reject_private_use(pack)?;
     if pack.get("typefaces").is_some() {
         return Err("personal panels must reference the bundled typeface catalog".into());
     }
@@ -324,5 +353,55 @@ mod tests {
         let mut invalid = first.clone();
         invalid["$extensions"]["town.vapor.terminal"]["ansi16"] = "invented".into();
         assert!(color(&invalid).unwrap_err().contains("ANSI"));
+    }
+
+    // spec[verify ui.glyphs.no-raw-pua]
+    #[test]
+    fn token_sources_contain_no_private_use_codepoints_and_reject_raw_pua() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tokens");
+        let mut count = 0usize;
+        for item in fs::read_dir(&dir).unwrap() {
+            let path = item.unwrap().path();
+            if path.is_file() {
+                count += 1;
+                let text = fs::read_to_string(&path).unwrap();
+                assert!(
+                    !has_private_use(&text),
+                    "raw Private Use Area codepoint in {}",
+                    path.display()
+                );
+                let parsed: Value = serde_json::from_str(&text).unwrap();
+                assert!(
+                    reject_private_use(&parsed).is_ok(),
+                    "escaped Private Use Area codepoint in {}",
+                    path.display()
+                );
+            }
+        }
+        assert!(count >= 1);
+
+        let doc = source();
+        let families = families::read(&doc).unwrap();
+        let pack: Value =
+            serde_json::from_str(include_str!("../../../fixtures/studio-palette.json")).unwrap();
+        for pua in ['\u{E000}', '\u{F8FF}', '\u{F0000}', '\u{10FFFD}'] {
+            let mut bad_doc = doc.clone();
+            bad_doc["$description"] = format!("Icon {pua}").into();
+            assert!(read(&bad_doc).is_err());
+
+            let mut bad_glyph = doc.clone();
+            bad_glyph["$extensions"]["town.vapor.actions"]["copy"]["glyph"] =
+                pua.to_string().into();
+            assert!(actions::read(&bad_glyph).is_err());
+
+            let mut bad_label = doc.clone();
+            bad_label["$extensions"]["town.vapor.actions"]["copy"]["label"] =
+                format!("Copy {pua}").into();
+            assert!(actions::read(&bad_label).is_err());
+
+            let mut bad_pack = pack.clone();
+            bad_pack["$description"] = format!("Pack {pua}").into();
+            assert!(read_pack(&doc, &families, &mut bad_pack).is_err());
+        }
     }
 }

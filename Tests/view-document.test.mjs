@@ -172,3 +172,13 @@ test('ordering just the visible columns keeps hidden slots and tolerates their l
   removed.columns = removed.columns.filter(column => column.id !== b);
   assert.deepEqual(rebaseView(base,removed,edits).view.columns.map(column => column.id),[c,a]);
 });
+
+// spec[verify ui.glyphs.no-raw-pua]
+test('view descriptions and view edits reject raw Unicode Private Use Area codepoints', () => {
+  for (const pua of ['\ue000', '\uf8ff', '\u{f0000}', '\u{10fffd}']) {
+    assert.throws(() => parseView({...base, title: `Sessions ${pua}`}), TypeError);
+    assert.throws(() => parseView({...base, columns: [{...base.columns[0], label: `Name ${pua}`}]}), TypeError);
+    assert.throws(() => applyViewEdits(base, batch(title(`Mine ${pua}`))), TypeError);
+    assert.throws(() => applyViewEdits(base, batch(rename('session-name', `Name ${pua}`))), TypeError);
+  }
+});
