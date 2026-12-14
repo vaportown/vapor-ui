@@ -171,6 +171,90 @@
       "after": "Compact rows and project labels",
       "expect": []
     },
+    "spec.ci-remove": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - uses: vaportown/vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0\n",
+      "after": "",
+      "expect": ["review.spec"],
+      "expectBroken": ["review.spec"]
+    },
+    "spec.ci-repin": {
+      "path": ".github/workflows/ci.yml",
+      "before": "vapor-spec@6abd560e6c353b1305aabe2d6718cb057d1e03b0",
+      "after": "vapor-spec@main",
+      "expect": ["review.spec"],
+      "expectBroken": ["review.spec"]
+    },
+    "spec.ci-skip": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - uses: vaportown/cumulus@",
+      "after": "        if: false\n      - uses: vaportown/cumulus@",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-ignore": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - uses: vaportown/cumulus@",
+      "after": "        continue-on-error: true\n      - uses: vaportown/cumulus@",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-job": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  rust-web:\n",
+      "after": "  rust-web:\n    if: false\n",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-trigger": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:",
+      "after": "  pull_request:\n    paths: [\"README.md\"]",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: CI\n",
+      "after": "name: Build UI\n",
+      "expect": [],
+      "expectBroken": []
+    },
+    "spec.ui-rules": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "behaviour/vapor-ui.md)",
+      "after": "behaviour/missing.md)",
+      "expect": ["review.spec"]
+    },
+    "spec.slot-rules": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "behaviour/vapor-app.md#project-chips",
+      "after": "behaviour/vapor-app.md#menus",
+      "expect": ["review.spec"]
+    },
+    "spec.lock-commit": {
+      "path": ".spec/lock.json",
+      "pointer": "/commit",
+      "value": "96dcc8ce55fc678467c1c36bbda4721e118981eb",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.lock-date": {
+      "path": ".spec/lock.json",
+      "pointer": "/date",
+      "value": "2026-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "spec.ci-checker": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "runs that revision’s checker",
+      "after": "runs the latest checker",
+      "expect": ["review.spec"]
+    },
     "spec.status": {
       "path": ".spec/index.json",
       "pointer": "/statements/ui.chip.palette-roles/status",
@@ -993,7 +1077,7 @@
       "path": ".github/workflows/ci.yml",
       "before": "uses: vaportown/cumulus@",
       "after": "uses: vaportown/cumulus@0",
-      "expect": ["review.passages"],
+      "expect": ["review.passages", "review.spec"],
       "expectBroken": ["review.passages"]
     },
     "docs.review-probe": {
