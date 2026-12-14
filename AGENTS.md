@@ -24,7 +24,7 @@ Use the locked Playwright browser for offline browser fixtures. Preserve its exe
 
 ## Review affected instructions
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.10 or later to find the passages a change can affect.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.13 or later to find the passages a change can affect.
 
 <!-- watch[review.passages] -->
 ```sh
@@ -35,6 +35,18 @@ cumulus test
 
 <!-- claim[review.passages] -->
 `affected` includes pending reviews for edited passages and reviews that have come due. Add `--changes-only` to limit the list to changed sources and their dependents. That filter can hide a README edit when the source stays the same.
+
+<!-- watch[review.spec] -->
+Run `cumulus spec show ui.chip.palette-roles` to read the rule for project colors. With a trusted vapor-spec clone beside this checkout, run `cumulus spec check --verify-pin ../vapor-spec --diff-base origin/main`. It compares the local index with the commit in `.spec/lock.json`.
+
+<!-- watch[type.studio] -->
+Try changing the family name of Studio’s reading face. Expect `type.studio` in both `affected` and `broken`. Changing the fallback at index 1 leaves that claim alone.
+
+<!-- watch[type.studio] -->
+```sh
+cumulus probe tokens/vapor.tokens.json \
+  --pointer '/typefaces/plexSerif/$value/0' --value '"IBM Plex Mono"' --json
+```
 
 Try restricting the Selection changed row to phones.
 
