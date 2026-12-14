@@ -98,7 +98,113 @@
       "path": "tokens/vapor.tokens.json",
       "before": "IBM Plex Sans",
       "after": "IBM Plex Sans Condensed",
+      "expect": ["type.studio"],
+      "expectBroken": ["type.studio"]
+    },
+    "studio.reading": {
+      "path": "fixtures/studio-palette.json",
+      "pointer": "/$extensions/town.vapor.panel-palettes/studio/typefaces/reading",
+      "value": "plexMono",
+      "expect": ["type.studio"],
+      "expectBroken": ["type.studio"]
+    },
+    "studio.swap": {
+      "path": "fixtures/studio-palette.json",
+      "pointer": "/$extensions/town.vapor.panel-palettes/studio/typefaces",
+      "value": {"ui":"plexMono","reading":"plexSerif","code":"plexSans"},
+      "expect": ["type.studio"],
+      "expectBroken": ["type.studio"]
+    },
+    "studio.surface": {
+      "path": "fixtures/studio-palette.json",
+      "pointer": "/$extensions/town.vapor.panel-palettes/studio/light/surface.field",
+      "value": "{base.fff6e6-brightWhite}",
+      "expect": [],
+      "expectBroken": []
+    },
+    "studio.family": {
+      "path": "tokens/vapor.tokens.json",
+      "pointer": "/typefaces/plexSerif/$value/0",
+      "value": "IBM Plex Mono",
+      "expect": ["type.studio"],
+      "expectBroken": ["type.studio"]
+    },
+    "studio.postscript": {
+      "path": "tokens/vapor.tokens.json",
+      "pointer": "/typefaces/plexSans/$extensions/town.vapor.postscript-name",
+      "value": "IBMPlexSans-Regular",
+      "expect": ["type.studio"],
+      "expectBroken": ["type.studio"]
+    },
+    "studio.fallback": {
+      "path": "tokens/vapor.tokens.json",
+      "pointer": "/typefaces/plexSerif/$value/1",
+      "value": "sans-serif",
+      "expect": [],
+      "expectBroken": []
+    },
+    "studio.consumer": {
+      "path": "scripts/check-palette-consumer.py",
+      "before": "style.reading.postscript_name(), Some(\"IBMPlexSerif-Regular\")",
+      "after": "style.reading.postscript_name(), Some(\"IBMPlexMono\")",
+      "expect": ["type.studio"],
+      "expectBroken": []
+    },
+    "studio.readme": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "IBM Plex Serif for prose",
+      "after": "IBM Plex Mono for prose",
+      "expect": ["type.studio"]
+    },
+    "studio.probe": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--value '\"IBM Plex Mono\"'",
+      "after": "--value '\"IBM Plex Sans\"'",
+      "expect": ["type.studio"]
+    },
+    "studio.neighbor": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Dense rows and project labels",
+      "after": "Compact rows and project labels",
       "expect": []
+    },
+    "spec.status": {
+      "path": ".spec/index.json",
+      "pointer": "/statements/ui.chip.palette-roles/status",
+      "value": "proposed",
+      "expect": ["review.spec"],
+      "expectBroken": ["review.spec"]
+    },
+    "spec.text": {
+      "path": ".spec/index.json",
+      "pointer": "/statements/ui.chip.palette-roles/text",
+      "value": "The project palette may start with a status color.",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.line": {
+      "path": ".spec/index.json",
+      "pointer": "/statements/ui.chip.palette-roles/line",
+      "value": 401,
+      "expect": [],
+      "expectBroken": []
+    },
+    "spec.read": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus spec show ui.chip.palette-roles",
+      "after": "cumulus spec show ui.chip.missing",
+      "expect": ["review.spec"]
+    },
+    "spec.pin": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "cumulus spec check --verify-pin ../vapor-spec",
+      "after": "cumulus spec check",
+      "expect": ["review.spec"]
     },
     "haptics.api34": {
       "path": "android/src/main/java/town/vapor/ui/VaporHaptics.java",
@@ -858,8 +964,8 @@
     "docs.review-minimum": {
       "kind": "document",
       "path": "AGENTS.md",
-      "before": "0.10 or later",
-      "after": "0.6 or later",
+      "before": "0.13 or later",
+      "after": "0.12 or later",
       "expect": ["review.passages"]
     },
     "docs.review-explain": {

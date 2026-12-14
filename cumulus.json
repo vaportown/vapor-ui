@@ -439,10 +439,40 @@
       "review": "Run node --test Tests/fuel-view.test.mjs. Try a ninth mount, release one, and mount again. Compare the first chart page with Show text on a 64-bin series. Exceed each of the three input limits separately.",
       "maxAgeDays": 365
     },
+    "type.studio": {
+      "statement": "The Studio palette maps controls to IBM Plex Sans, reading to IBM Plex Serif, and code to IBM Plex Mono.",
+      "sources": [
+        {"path": "fixtures/studio-palette.json", "pointer": "/$extensions/town.vapor.panel-palettes/studio/typefaces", "equals": {"ui": "plexSans", "reading": "plexSerif", "code": "plexMono"}},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexSans/$value/0", "equals": "IBM Plex Sans"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexSerif/$value/0", "equals": "IBM Plex Serif"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexMono/$value/0", "equals": "IBM Plex Mono"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexSans/$extensions/town.vapor.postscript-name", "equals": "IBMPlexSans"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexSerif/$extensions/town.vapor.postscript-name", "equals": "IBMPlexSerif-Regular"},
+        {"path": "tokens/vapor.tokens.json", "pointer": "/typefaces/plexMono/$extensions/town.vapor.postscript-name", "equals": "IBMPlexMono"},
+        {"path": "scripts/check-palette-consumer.py", "range": {"start": "let style = studio::StudioPalette.typography();", "end": "assert_eq!(style.code.postscript_name(), Some(\"IBMPlexMono\"));"}},
+        {"path": "scripts/check-palette-consumer.py", "line": "precondition(StudioPalette().typography == VaporTypography(ui: .plexSans, reading: .plexSerif, code: .plexMono))"},
+        {"path": "scripts/check-palette-consumer.py", "line": "assert.equal(vaporTypeface('reading', studioPalette), 'plexSerif');"},
+        {"path": "scripts/check-palette-consumer.py", "line": "assert '--vapor-font-reading: var(--vapor-face-plexSerif)' in css"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "The Studio pack selects", "context": "line"}
+      ],
+      "review": "Compare each role in the Studio pack with its family name and PostScript name. Run python3 scripts/check-palette-consumer.py and inspect the Rust, Swift, TypeScript, and CSS output. Try the reading face and a neighboring surface color separately.",
+      "maxAgeDays": 365
+    },
+    "review.spec": {
+      "statement": "The accepted project palette rule distinguishes the first project color from status and provider colors. The native check compares the local index with the locked commit.",
+      "sources": [
+        {"path": ".spec/index.json", "pointer": "/statements/ui.chip.palette-roles/status", "equals": "accepted"},
+        {"path": ".spec/index.json", "pointer": "/statements/ui.chip.palette-roles/text"}
+      ],
+      "review": "Read the rule and its status. Check the pin with a trusted vapor-spec clone. In a disposable copy, point the lock at a different index while leaving the local checksum intact. Confirm the native check rejects it.",
+      "maxAgeDays": 365
+    },
     "review.passages": {
       "statement": "A README edit can reopen a passage review while every simulated edit passes. The default affected list includes that review and CI requires fresh evidence.",
       "sources": [
-        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/cumulus@40122fe3e96c9fa50ef808e1566023b2bf5873df # v0.10.1"},
+        {"path": ".github/workflows/ci.yml", "line": "- uses: vaportown/cumulus@54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b # v0.13.0"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus test"},
         {"path": ".github/workflows/ci.yml", "line": "run: cumulus check --require-reviews --summary"}
       ],

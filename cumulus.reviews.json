@@ -67,9 +67,15 @@
   },
   "review.passages": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Ran the Selection changed probe on 0.10.0 and the CI binary. Both reported only haptics.selection. A saved restriction to phones failed the review check. The source filter, uncovered search, and saved cases missed it. Editing the next event stayed quiet. Compared the documented commands and version independently. Recording to a separate file preserved the input. Compared all 148 simulated edits with fresh disk scans using the 0.10.1 release.",
-    "fingerprint": "fd805af20020345213d0c50ddfa7440256c283ad8ec31427b7d02af697bd1901"
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.13.0 reported only haptics.selection for the phone qualifier. The saved edit appeared in the full report and failed the required review. All 163 cases passed, uncovered candidates stayed empty, and the next row stayed quiet. Writing to a separate file preserved the input.",
+    "fingerprint": "f655f7004d2be1734189809003d3b60d69a3f781f4a842ca0c8332f0bd27405c"
+  },
+  "review.spec": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.13.0 showed the accepted project palette rule at d424214f. The native pin check and ci-check.sh passed. Changing only the lock commit to 96dcc8ce in a copy preserved the local checksum but failed the native pin check.",
+    "fingerprint": "a474d6820c47e2b4bbfddf7ba5a91cd9a9beb95beea4aa805f4882319548980f"
   },
   "selection.ids": {
     "assessment": "supported",
@@ -88,5 +94,11 @@
     "date": "2026-12-13",
     "evidence": "UI source 368055d. In a disposable copy, vapor-ui-gen --check rejected a separate edit to each generated file and preserved the edited bytes. Regeneration restored all four originals. The Studio example emitted Rust, Swift, CSS, and TypeScript.",
     "fingerprint": "a38309410fc5f2684e7d2a8b16d25f3721c7baf19ce11908462c828c391467fd"
+  },
+  "type.studio": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "With Studio at ae30857, the palette consumer resolved Plex Sans, Serif, and Mono in Rust and Swift. TypeScript and CSS selected Serif for reading. Changing the reading role to plexMono changed the generated CSS and broke the mapping check. A surface edit left the review current.",
+    "fingerprint": "55af8556a56d90226f3b853a3c3e9f059f907a1186289a4767b378ad49ca94b1"
   }
 }
