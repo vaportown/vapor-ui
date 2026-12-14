@@ -28,9 +28,17 @@ fn copy(value: &Value, max: usize) -> Result<&str> {
             !s.is_empty()
                 && s.trim() == *s
                 && s.chars().count() <= max
-                && !s
-                    .chars()
-                    .any(|c| c.is_control() || matches!(c, '"' | '\\' | '\u{2028}' | '\u{2029}'))
+                && !s.chars().any(|c| {
+                    c.is_control()
+                        || matches!(
+                            c,
+                            '"' | '\\'
+                                | '\u{2028}'
+                                | '\u{2029}'
+                                | '\u{E000}'..='\u{F8FF}'
+                                | '\u{F0000}'..='\u{10FFFD}'
+                        )
+                })
         })
         .ok_or_else(|| "expected short, single-line action copy".into())
 }

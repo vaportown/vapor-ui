@@ -63,3 +63,20 @@ fn a_receipt_check_is_an_inspection_and_a_repeat_starts_work() {
     assert_eq!(Action::primary(&options[..3]), None);
     assert_eq!(Action::primary(&options), Some(Action::Review));
 }
+
+// spec[verify ui.glyphs.no-raw-pua]
+#[test]
+fn emitted_controls_use_named_semantic_glyph_ids_without_private_use_codepoints() {
+    let is_pua = |c: char| matches!(c, '\u{E000}'..='\u{F8FF}' | '\u{F0000}'..='\u{10FFFD}');
+    for control in Action::ALL {
+        let style = control.style();
+        assert!(!style.id.chars().any(is_pua));
+        assert!(!style.label.chars().any(is_pua));
+        assert!(!style.hint.chars().any(is_pua));
+        if let Some(glyph) = style.glyph {
+            assert!(!glyph.chars().any(is_pua));
+            assert!(glyph.starts_with(|c: char| c.is_ascii_lowercase()));
+            assert!(glyph.bytes().all(|b| b.is_ascii_alphanumeric()));
+        }
+    }
+}

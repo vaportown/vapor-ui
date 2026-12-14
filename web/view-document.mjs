@@ -46,7 +46,7 @@ function identifier(value) {
 
 function label(value) {
   requireValue(typeof value === 'string' && value.length <= 96 && value.trim().length > 0 &&
-    !/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u206f]/u.test(value), 'Invalid display label');
+    !/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u206f\ue000-\uf8ff\u{f0000}-\u{10fffd}]/u.test(value), 'Invalid display label');
   return value;
 }
 
