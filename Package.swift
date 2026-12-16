@@ -8,10 +8,13 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
         .library(name: "VaporUITokens", targets: ["VaporUITokens"]),
+        .library(name: "VaporViewport", targets: ["VaporViewport"]),
         .library(name: "VaporUISelections", targets: ["VaporUISelections"]),
     ],
     targets: [
         .target(name: "VaporUITokens", resources: [.copy("Resources/Plex")]),
+        .target(name: "VaporViewport"),
+        .testTarget(name: "VaporViewportTests", dependencies: ["VaporViewport"]),
         .target(name: "CVaporSelectionDigest", linkerSettings: [.linkedLibrary("crypto", .when(platforms: [.linux]))]),
         .target(name: "VaporUISelections", dependencies: ["CVaporSelectionDigest"]),
         .testTarget(name: "VaporUISelectionsTests", dependencies: ["VaporUISelections"]),
