@@ -460,6 +460,25 @@
       "review": "Compare each role in the Studio pack with its family name and PostScript name. Run python3 scripts/check-palette-consumer.py and inspect the Rust, Swift, TypeScript, and CSS output. Try the reading face and a neighboring surface color separately.",
       "maxAgeDays": 365
     },
+    "focus.grid": {
+      "statement": "The session review grid has one Tab stop. The arrow keys move focus separately from the selected cells. A comment survives a return by keyboard or touch.",
+      "sources": [
+        {"path": "web/session-grid.mjs", "range": {"start": "export function mountSessionGrid(table, previous, selectCell) {", "end": "destination.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});"}},
+        {"path": "examples/session-review/panel.mjs", "range": {"start": "function browseCells() {", "end": "browseCells();"}},
+        {"path": "examples/session-review/panel.mjs", "line": "mountSessionGrid(table, previousCell?.dataset, selectCell);"},
+        {"path": "examples/session-review/panel.mjs", "line": "} else selectCell(cell, event.shiftKey || el('multiple').checked, range);"},
+        {"path": "examples/session-review/index.html", "line": "<button type=\"button\" id=\"browse\">Back to cells</button>"},
+        {"path": "examples/session-review/style.css", "range": {"start": "td { cursor: pointer; height: 44px; scroll-margin: 4px; padding-inline: .6rem; }", "end": "td:focus-visible { outline-offset: -5px; }"}},
+        {"path": "scripts/check-session-panel.mjs", "line": "await checkSessionNavigation(openPage);"},
+        {"path": "scripts/check-session-navigation.mjs", "range": {"start": "export async function checkSessionNavigation(openPage) {", "end": "await phone.close();"}},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/navigate-session-grid/run"},
+        {"path": "vlint.journeys.json", "pointer": "/journeys/navigate-session-grid/steps"},
+        {"path": ".spec/index.json", "pointer": "/statements/ui.focus.navigation/text"},
+        {"path": ".spec/index.json", "pointer": "/statements/ui.focus.touch/text"}
+      ],
+      "review": "Walk navigate-session-grid with the pinned browser. Check Tab, the independent focus outline and selection bar, a reordered column, comment editing and selection by touch on a narrow phone.",
+      "maxAgeDays": 180
+    },
     "review.spec": {
       "statement": "The accepted project palette rule distinguishes the first project color from status and provider colors. The native check compares the local index with the locked commit. CI runs that commit’s checker on each pull request.",
       "sources": [

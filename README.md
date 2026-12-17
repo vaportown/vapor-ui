@@ -2,7 +2,7 @@
 
 Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
-[Choose a control](#choose-a-control) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+[Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
 ## Choose a control
 
@@ -48,6 +48,23 @@ For an unanswered send, offer Check launch when a receipt is available. Keep the
 Clearing a filter returns to the list. Show that action for an empty search and a creation action for an empty workspace.
 
 The [control fixture](fixtures/actions.tsv) tests the same decisions in Swift, Rust, and TypeScript. Set the accessible name from the label, add the purpose from the hint when needed, and map glyph roles to native symbols. Edit `town.vapor.actions` in the [token source](tokens/vapor.tokens.json), run `cargo run --locked -p vapor-ui-gen`, and test all three bindings. [Decision on action names and emphasis](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/decisions/0511-action-names-and-emphasis.md)
+
+## Keyboard and touch
+
+The control with focus owns navigation. Route each keystroke once, starting with the innermost active control. Keep the focus indicator visible against both the selected and unselected states.
+
+| Surface | Keyboard | Touch |
+| --- | --- | --- |
+| Prompt or search field | Let the input method finish composing. Keep the caret, text selection and editing shortcuts in the field. Escape leaves the editor with its draft and destination intact. | Provide a visible way back to the results. Keep drafts when the software keyboard closes. |
+| Dropdown or overlay | Start at the chosen value. Up and Down move the highlight past unavailable options. Reveal it as the list scrolls. Return confirms a choice. Escape closes one layer and restores its trigger. | Show the current choice, scroll long lists inside the available height, and offer a direct dismissal. |
+| Segmented control | Left and Right move along the displayed strip, including in right-to-left layouts. Stop at the ends. | Give each segment a labeled hit area. Keep the selected segment distinguishable without hover. |
+| Session grid or list | Tab enters or leaves the group. Arrows follow visible rows and columns. Preserve the same session through a refresh. If it disappears, require a fresh choice before activation. | Give each cell a direct action. On a narrow screen, keep the same actions available in the visible order. |
+
+<!-- claim[focus.grid] -->
+In [Session review](#try-an-editable-session-panel), Tab visits the grid once. The outline marks keyboard focus and the bottom bar marks each selected cell. Arrow keys move the outline without changing the note. Home and End go to the row edges. Control-Home and Control-End go to the grid corners. Space or Enter selects the focused cell. Shift-Space adds or removes it. Escape in Comment and **Back to cells** keep the unsaved text.
+
+<!-- watch[focus.grid] -->
+On a phone, tap a cell, turn on **Add cells by touch or click**, then tap another. Each grid cell is at least 44 CSS pixels high and the example checks both dimensions at 320 CSS pixels. The [headless journey](vlint.journeys.json) also checks a reordered table, keyboard ownership during composition and reopening the saved selection. Apply these checks to each renderer with its native controls.
 
 ## Use the colors
 

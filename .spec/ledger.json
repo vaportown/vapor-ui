@@ -10,7 +10,11 @@
     "ui.button.group-label",
     "ui.button.icon",
     "ui.chip.palette-roles",
+    "ui.design.shared-language",
+    "ui.focus.navigation",
+    "ui.focus.touch",
     "ui.glyphs.no-raw-pua",
-    "ui.seam.data"
+    "ui.seam.data",
+    "ui.surfaces.shared"
   ]
 }

@@ -20,20 +20,25 @@
       <div id="table-view">
       <h2 id="panel-title"></h2>
       <div class="toolbar" id="archive" hidden><span>Saved source snapshot</span><button id="return" type="button">Return to current panel</button></div>
+      <p id="grid-help">Arrows move focus. Tap or press Space to select. Shift-Space toggles a cell.</p>
       <div id="board"></div><pre id="terminal" hidden></pre>
       <div class="toolbar">
         <label>Snapshot <input type="range" id="frame" min="0" max="2" value="0" step="1"></label><output id="time" for="frame"></output>
+        <label><input id="multiple" type="checkbox"> Add cells by touch or click</label>
         <label><input id="box" type="checkbox"> Select by rectangle</label>
       </div>
       </div>
     </section>
     <div class="split">
       <section class="paper" id="selection-tools"><h2>Inspect and comment</h2>
-        <p>Select text within a cell, click a cell, or focus it and press Space. Hold Shift to add cells.</p>
+        <p>To quote a passage, select text within one cell. Escape returns to the table and keeps your comment.</p>
         <output id="target" aria-live="polite">Select a cell.</output>
         <button type="button" id="expand-selection" disabled>Expand selection</button>
         <label>Comment <textarea id="comment" rows="2" maxlength="512"></textarea></label>
-        <button type="button" id="save" disabled>Save selection</button>
+        <div class="toolbar">
+          <button type="button" id="save" disabled>Save selection</button>
+          <button type="button" id="browse">Back to cells</button>
+        </div>
         <label>Find saved selections <input type="search" id="search"></label><p id="note-status" role="status"></p><ul id="notes"></ul>
       </section>
       <section class="paper"><h2>Customize the panel</h2>

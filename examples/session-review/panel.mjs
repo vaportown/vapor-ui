@@ -4,6 +4,7 @@ import {firstRelease as fixture, activityRelease} from './releases.mjs';
 import {applyViewEdits, parseView, rebaseView, reviewColumnOrder, reviewedColumnBatch, reviewFuelPresentation, fuelPresentationApplies} from '../../web/view-document.mjs';
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
+import {mountSessionGrid} from '../../web/session-grid.mjs';
 import {fuelReader} from '../../web/fuel-view.mjs';
 import {mountFuelPanel} from '../../web/fuel-panel.mjs';
 import {fuelSource, fuelSeries} from './fuel-fixture.mjs';
@@ -51,7 +52,9 @@ function parentSelection() {
 
 function showSelection() {
   for (const cell of cellElements()) {
-    cell.toggleAttribute('data-selected', selected.has(cell.dataset.ref + '#' + cell.dataset.column));
+    const included = selected.has(cell.dataset.ref + '#' + cell.dataset.column);
+    cell.toggleAttribute('data-selected', included);
+    cell.setAttribute('aria-selected', String(included));
   }
   const summary = [...selected.values()].map(target =>
     target.ref + ' / ' + target.columnId + (target.quote ? ' · “' + target.quote.exact + '”' : ''));
@@ -96,8 +99,8 @@ el('expand-selection').onclick = () => {
 function render(preserveCellPosition = false) {
   // A presentation-only edit can move the focused cell without changing its
   // admitted frame. Source changes take the normal remount path.
-  const focused = preserveCellPosition === true && board.contains(document.activeElement)
-    ? document.activeElement.closest('td') : null;
+  const previousCell = preserveCellPosition === true ? board.querySelector('td[tabindex="0"]') : null;
+  const hadFocus = previousCell === document.activeElement;
   const scroll = preserveCellPosition === true ? [board.scrollLeft, board.scrollTop, window.scrollX, window.scrollY] : null;
   generation++;
   if (fuelPanel) { fuelPanel.update(); return; }
@@ -109,6 +112,7 @@ function render(preserveCellPosition = false) {
   el('frame').value = shownFrame;
   const table = document.createElement('table');
   table.setAttribute('aria-labelledby', 'panel-title');
+  table.setAttribute('aria-describedby', 'grid-help');
   const headings = table.createTHead().insertRow();
   const previous = el('column').value;
   el('column').replaceChildren();
@@ -125,18 +129,16 @@ function render(preserveCellPosition = false) {
     const tr = body.insertRow();
     for (const cell of row.cells) {
       const td = tr.insertCell();
-      td.tabIndex = 0;
       td.dataset.ref = row.ref;
       td.dataset.column = cell.id;
       td.textContent = cell.text;
     }
   }
+  mountSessionGrid(table, previousCell?.dataset, selectCell);
   board.replaceChildren(table);
-  if (focused) {
-    const same = cellElements().find(cell => cell.dataset.ref === focused.dataset.ref &&
-      cell.dataset.column === focused.dataset.column);
-    same?.focus({preventScroll: true});
-  }
+  const entry = table.querySelector('td[tabindex="0"]');
+  el('browse').disabled = !entry;
+  if (hadFocus) entry?.focus({preventScroll: true});
   el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
   el('time').textContent = archive?.time ?? frames[shownFrame].time;
@@ -167,15 +169,23 @@ board.addEventListener('click', event => {
       selected.clear();
       showSelection();
       el('target').textContent = 'Select complete characters to save a passage.';
-    } else selectCell(cell, event.shiftKey, range);
+    } else selectCell(cell, event.shiftKey || el('multiple').checked, range);
   }
 });
-board.addEventListener('keydown', event => {
-  if ((event.key === ' ' || event.key === 'Enter') && event.target.matches('td')) {
-    event.preventDefault();
-    selectCell(event.target, event.shiftKey);
-  }
-});
+
+// spec[impl ui.focus.touch]
+// Browsing leaves the text and note targets intact. A tap can add a second
+// cell without a modifier key or a drag across the screen.
+function browseCells() {
+  if (!board.hidden) board.querySelector('td[tabindex="0"]')?.focus();
+}
+el('browse').onclick = browseCells;
+el('comment').onkeydown = event => {
+  if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 || event.defaultPrevented ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || board.hidden) return;
+  event.preventDefault();
+  browseCells();
+};
 el('box').onchange = () => board.classList.toggle('box', el('box').checked);
 function bounds(x, y) {
   return {left: Math.min(drag.x, x), right: Math.max(drag.x, x), top: Math.min(drag.y, y), bottom: Math.max(drag.y, y)};
@@ -195,7 +205,7 @@ board.onpointermove = event => {
 board.onpointerup = event => {
   if (!drag || !event.isPrimary) return;
   const b = bounds(event.clientX, event.clientY);
-  if (!drag.additive) selected.clear();
+  if (!drag.additive && !el('multiple').checked) selected.clear();
   for (const cell of cellElements()) {
     const rect = cell.getBoundingClientRect();
     if (rect.right <= b.left || rect.left >= b.right || rect.bottom <= b.top || rect.top >= b.bottom) continue;
@@ -250,6 +260,9 @@ el('surface').onchange = event => {
   el('terminal').hidden = !terminal;
   board.hidden = terminal;
   el('box').disabled = terminal;
+  el('multiple').disabled = terminal;
+  el('browse').hidden = terminal;
+  el('grid-help').hidden = terminal;
   selected.clear();
   showSelection();
 };
