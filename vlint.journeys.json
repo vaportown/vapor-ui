@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "journeys": {
+    "navigate-session-grid": {
+      "title": "Browse sessions while keeping a selection and a comment",
+      "start": "The locked headless Chromium opens the real session review panel with three synthetic rows and offline assets.",
+      "steps": [
+        {
+          "action": "Tab into the grid, press Space on Chapter reader, then move right and down.",
+          "expect": "Chapter reader stays selected. The keyboard outline moves to Ready. Tab exits in one step.",
+          "image": "01-focus-and-selection.png"
+        },
+        {
+          "action": "Select Ready, write an unsent comment, press Escape, apply a new column order and use Back to cells. Move one column left.",
+          "expect": "The comment remains. Ready stays selected in Status, now the last column. The outline follows the displayed order to Reference library.",
+          "image": "02-reordered.png"
+        },
+        {
+          "action": "At 320 CSS pixels, tap Chapter reader, enter a comment, tap Back to cells, enable Add cells and tap Ready. Save and reopen the source.",
+          "expect": "The layout fits without page overflow. Both touch targets show selection before saving. The saved note reopens on the recorded source.",
+          "image": "03-touch.png"
+        }
+      ],
+      "run": ["node", "scripts/check-session-panel.mjs"],
+      "sources": [
+        "web/session-grid.mjs",
+        "examples/session-review/index.html",
+        "examples/session-review/panel.mjs",
+        "examples/session-review/style.css",
+        "scripts/check-session-navigation.mjs",
+        "scripts/check-session-panel.mjs"
+      ]
+    }
+  }
+}

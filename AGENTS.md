@@ -11,7 +11,7 @@ Prove the smallest useful change from start to finish before extending it. Try a
 # Working on Vapor UI
 
 <!-- watch[review.spec] -->
-Read the rules for [appearance, status, and type](https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/vapor-ui.md) and [project chips](https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/vapor-app.md#project-chips) before changing a token. On each pull request, CI compares the index with the [locked spec revision](.spec/lock.json) and runs that revision’s checker.
+Read the rules for [appearance, status, and type](https://github.com/vaportown/vapor-spec/blob/d0690836efca85162aa7b157425ce9ca6c6a113c/behaviour/vapor-ui.md) and [project chips](https://github.com/vaportown/vapor-spec/blob/d0690836efca85162aa7b157425ce9ca6c6a113c/behaviour/vapor-app.md#project-chips) before changing a token. On each pull request, CI compares the index with the [locked spec revision](.spec/lock.json) and runs that revision’s checker.
 
 <!-- watch[projects.slots] -->
 Preserve the meaning of a saved project slot and keep names or icons beside colors. Keep both selectors on the [slot fixture](fixtures/legacy-project-slots.json). The root pointer `""` catches additions and reordering while ignoring formatting. The `/0` check pins the first slot and both swatches.
@@ -22,6 +22,22 @@ Edit `tokens/vapor.tokens.json`, regenerate all four language outputs, and updat
 Keep the Rust token crate independent of the filesystem, networking, native libraries, and asynchronous runtimes. The Swift package uses the Apple SDK on Apple and builds on Linux. Run the [README checks](README.md#change-a-color) before opening a pull request.
 
 Use the locked Playwright browser for offline browser fixtures. Preserve its executable, real-path and feature-switch checks. Repository changes go through the required CI job. [Pinned product spec](.spec/lock.json)
+
+## Replay session navigation
+
+<!-- watch[focus.grid] -->
+Start with the [keyboard and touch rules](README.md#keyboard-and-touch) and the [journey map](vlint.journeys.json). With Node 24 and Bun available, install the locked fixture once. Run the pinned map and walk commands from the repository root.
+
+```sh
+npm ci --ignore-scripts
+npx --no-install playwright-core install chromium
+vlint_package=https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz
+bunx --package "$vlint_package" vlint map
+bunx --package "$vlint_package" vlint walk navigate-session-grid
+```
+
+<!-- watch[focus.grid] -->
+The replay runs headlessly with synthetic sessions. Inspect the separate outline and selection bar, the new column order and the 320-pixel touch view. Use the paths printed by vlint for the three screenshots. CI runs the same assertions with `node scripts/check-session-panel.mjs`. Keep the browser revision checks, offline route list and composition and single Tab stop tests intact.
 
 ## Review affected instructions
 

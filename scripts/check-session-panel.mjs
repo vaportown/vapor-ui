@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {createRequire} from 'node:module';
+import {checkSessionNavigation} from './check-session-navigation.mjs';
 import {checkHostHealthPanel} from './check-host-health-panel.mjs';
 import {chromium} from 'playwright-core';
 import {resolvePinnedBrowserPath, pinnedChromiumLaunchOptions} from './pinned-browser.cjs';
@@ -14,32 +15,39 @@ const build = manifest.browsers.find(entry => entry.name === 'chromium');
 const executablePath = await resolvePinnedBrowserPath(chromium.executablePath(), [build.revision, ...Object.values(build.revisionOverrides ?? {})]);
 const browser = await chromium.launch({executablePath, headless:true, ...pinnedChromiumLaunchOptions()});
 try {
-  const page = await browser.newPage({viewport:{width:420,height:900}, offline:true});
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
   const assets = new Set([
     '/examples/session-review/index.html','/examples/session-review/panel.mjs','/examples/session-review/frames.mjs',
     '/examples/session-review/releases.mjs','/examples/session-review/style.css','/web/view-document.mjs','/web/column-order.mjs','/web/session-projection.mjs','/web/vapor-tokens.css','/fixtures/session-view.json',
-    '/web/bounded-view-json.mjs','/web/fuel-view.mjs','/web/fuel-panel.mjs','/web/fuel-panel.css','/examples/session-review/fuel-fixture.mjs',
+    '/web/session-grid.mjs','/web/bounded-view-json.mjs','/web/fuel-view.mjs','/web/fuel-panel.mjs','/web/fuel-panel.css','/examples/session-review/fuel-fixture.mjs',
   ]);
   const fontPaths = ['Sans', 'Serif', 'Mono'].map(face => '/Sources/VaporUITokens/Resources/Plex/IBMPlex' + face + '-Regular.otf');
   for (const path of fontPaths) assets.add(path);
   const fontsRequested = new Set();
   let replacementName;
-  await page.route('**/*', async route => {
-    const url = new URL(route.request().url());
-    if (url.origin !== 'https://fixture.invalid' || !assets.has(url.pathname)) {
-      errors.push('Unexpected resource ' + url.pathname);
-      return route.abort();
-    }
-    const ext = url.pathname.split('.').pop();
-    if (ext === 'otf') fontsRequested.add(url.pathname);
-    let body = await readFile(new URL('..' + url.pathname,import.meta.url));
-    if (replacementName && url.pathname.endsWith('/frames.mjs')) body = body.toString().replace('Chapter reader', replacementName);
-    await route.fulfill({body,
-      contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html',otf:'font/otf'}[ext]});
-  });
-  await page.goto('https://fixture.invalid/examples/session-review/index.html');
+  async function openPage(options) {
+    const page = await browser.newPage({...options, offline:true});
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'https://fixture.invalid' || !assets.has(url.pathname)) {
+        errors.push('Unexpected resource ' + url.pathname);
+        return route.abort();
+      }
+      const ext = url.pathname.split('.').pop();
+      if (ext === 'otf') fontsRequested.add(url.pathname);
+      let body = await readFile(new URL('..' + url.pathname,import.meta.url));
+      if (replacementName && url.pathname.endsWith('/frames.mjs')) body = body.toString().replace('Chapter reader', replacementName);
+      await route.fulfill({body,
+        contentType:{mjs:'text/javascript',json:'application/json',css:'text/css',html:'text/html',otf:'font/otf'}[ext]});
+    });
+    await page.goto('https://fixture.invalid/examples/session-review/index.html');
+    await page.locator('td').first().waitFor();
+    return page;
+  }
+  await checkSessionNavigation(openPage);
+  const page = await openPage({viewport:{width:420,height:900}});
   await page.emulateMedia({colorScheme:'light',contrast:'no-preference'});
   await page.locator('td').first().waitFor();
   assert.equal(fontsRequested.size, 0);

@@ -213,6 +213,38 @@
       "expect": ["review.spec"],
       "expectBroken": []
     },
+    "focus.tab-stop": {
+      "path": "web/session-grid.mjs",
+      "before": "cell.tabIndex = -1;",
+      "after": "cell.tabIndex = 0;",
+      "expect": ["focus.grid"],
+      "expectBroken": []
+    },
+    "focus.editing": {
+      "path": "examples/session-review/panel.mjs",
+      "before": "event.key !== 'Escape'",
+      "after": "event.key !== 'Enter'",
+      "expect": ["focus.grid"]
+    },
+    "focus.heading-control": {
+      "path": "examples/session-review/panel.mjs",
+      "before": "th.scope = 'col';",
+      "after": "th.scope = 'row';",
+      "expect": []
+    },
+    "focus.instructions": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Tab visits the grid once",
+      "after": "Tab visits each cell",
+      "expect": ["focus.grid"]
+    },
+    "focus.trial-width": {
+      "path": "scripts/check-session-navigation.mjs",
+      "before": "width:320, height:680",
+      "after": "width:380, height:680",
+      "expect": ["focus.grid"]
+    },
     "spec.ci-control": {
       "path": ".github/workflows/ci.yml",
       "before": "name: CI\n",

@@ -29,6 +29,12 @@
     "evidence": "UI source 368055d. python3 scripts/check-colors.py passed 16 ink and surface pairs. All eight Studio pairs passed in both spaces. Against white, vapor-ui-gen accepted #767676 and xterm 243 together. It rejected #777777 or xterm 244 separately.",
     "fingerprint": "9c82911af9bda4f0afb9b39d2c9d6d0e8b0d9f07be048fc8d3da84fc6e1e8b90"
   },
+  "focus.grid": {
+    "assessment": "supported",
+    "date": "2026-12-17",
+    "evidence": "Ran vlint 0.9.3 walk navigate-session-grid in pinned headless Chromium. The 1080px grid kept a single Tab stop and separate focus and selection through column reordering. Composition stayed with the comment. The 320px touch run kept the draft, selected two cells at least 44px in both axes and reopened the note. Checked all three images.",
+    "fingerprint": "543646e07ddb613a386ec96728d90c0828cba8b8271d271396c68634fe757444"
+  },
   "fuel.admission": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -73,9 +79,9 @@
   },
   "review.spec": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Cumulus 0.13.0 showed ui.chip.palette-roles as accepted at bafa013e05. Both guide links resolve at that revision. The native check and ci-check.sh from action 6abd560e6c accepted the pin and rejected the same index under 96dcc8ce55. The rust-web job runs on pull requests. Simulating action removal, a skipped step, a changed revision, or ignored failures reopened review.spec.",
-    "fingerprint": "281f0d026ad3249c4c454137c9b75b1906a37db780bb6754cc7a449c3a453fe1"
+    "date": "2026-12-17",
+    "evidence": "Verified both guide links at d069083 and the accepted project palette rule. Checked the CI pull request trigger and pinned action. Native spec check and the trusted local ci-check wrapper passed at d069083. Both refused a disposable copy after changing only the commit to bafa013.",
+    "fingerprint": "01e30bc2187b38340e6bb68358dba868909e5f6f2a9021ad49dfb1afbc9d646f"
   },
   "selection.ids": {
     "assessment": "supported",

@@ -12,7 +12,26 @@ button { cursor: pointer; } button:disabled { opacity: .55; cursor: auto; }
 textarea { display: block; width: 100%; } output { display: block; overflow-wrap: anywhere; }
 #board { overflow: auto; position: relative; } table { width: 100%; border-collapse: collapse; text-align: start; table-layout: fixed; }
 th, td { padding: .65rem .4rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--vapor-ink-secondary); overflow-wrap: anywhere; }
-td { cursor: pointer; } :focus-visible, td[data-selected] { outline: 2px solid var(--vapor-status-neutral); outline-offset: -2px; }
+td { cursor: pointer; height: 44px; scroll-margin: 4px; padding-inline: .6rem; }
+:focus-visible { outline: 2px solid var(--vapor-ink-primary); outline-offset: -3px; }
+td[data-selected] {
+  background: color-mix(in srgb, var(--vapor-ink-primary) 11%, var(--vapor-surface-panel));
+  box-shadow: inset 0 -4px var(--vapor-status-neutral);
+}
+td:focus-visible { outline-offset: -5px; }
+@media (forced-colors: active) {
+  td[data-selected] { border-bottom: 4px solid Highlight; }
+  td:focus-visible { outline-color: CanvasText; }
+}
+@media (pointer: coarse), (max-width: 34rem) {
+  td { padding-inline: .4rem; }
+  input, button, select, summary, .toolbar label { min-height: 44px; }
+  .toolbar label { display: flex; align-items: center; gap: .5rem; margin: 0; }
+  input[type=checkbox] { margin: 0; min-height: auto; }
+  #frame { max-width: 100%; min-width: 0; }
+  .toolbar > * { max-width: 100%; }
+  summary { align-content: center; }
+}
 #board.box { touch-action: none; user-select: none; cursor: crosshair; } #board.box td { cursor: crosshair; }
 #marquee { position: fixed; pointer-events: none; z-index: 1; border: 2px solid var(--vapor-status-neutral); }
 #target, #time, pre { font: .9rem/1.5 var(--vapor-font-code); } pre { white-space: pre-wrap; overflow-wrap: anywhere; }
