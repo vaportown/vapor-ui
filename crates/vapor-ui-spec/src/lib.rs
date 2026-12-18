@@ -6,7 +6,7 @@
 mod generated;
 pub use generated::{
     Action, ActionEffect, ActionStyle, Appearance, Color, PaletteFamily, Placement, Presentation,
-    Role, Typeface,
+    Role, Typeface, WINDOW_BUTTONS_INSET, WINDOW_HEADER_HEIGHT,
 };
 
 impl Role {

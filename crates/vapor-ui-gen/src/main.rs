@@ -5,6 +5,7 @@ mod actions;
 mod families;
 mod render;
 mod typography;
+mod window;
 
 use serde_json::{Map, Value};
 use std::{collections::BTreeMap, env, fs, io::Read, path::Path};
@@ -232,6 +233,7 @@ fn run() -> Result<()> {
         &families,
         &typography::read(&doc)?,
         &actions::read(&doc)?,
+        &window::read(&doc)?,
     ) {
         let path = root.join(file);
         if check {
@@ -316,6 +318,29 @@ mod tests {
         let mut doc = source();
         doc["base"]["34271e-black"]["$extensions"]["town.vapor.terminal"]["index256"] = 231.into();
         assert!(families::read(&doc).unwrap_err().contains("contrast"));
+    }
+
+    #[test]
+    fn refuses_a_window_header_appkit_would_not_report() {
+        assert!(window::read(&source()).is_ok());
+        for (name, value) in [
+            ("headerHeight", serde_json::json!(23)),
+            ("headerHeight", serde_json::json!(65)),
+            ("headerHeight", serde_json::json!(38.5)),
+            ("buttonsInset", serde_json::json!(31)),
+            ("buttonsInset", serde_json::json!(153)),
+            ("buttonsInset", serde_json::json!("78")),
+        ] {
+            let mut doc = source();
+            doc["$extensions"]["town.vapor.window"][name] = value;
+            assert!(window::read(&doc).is_err(), "{name}");
+        }
+        let mut doc = source();
+        doc["$extensions"]
+            .as_object_mut()
+            .unwrap()
+            .remove("town.vapor.window");
+        assert!(window::read(&doc).is_err());
     }
 
     #[test]

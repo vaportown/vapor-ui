@@ -9,8 +9,8 @@ import AppKit
 @MainActor
 public enum VaporWindowChrome {
     public struct Metrics: Equatable, Sendable {
-        public var height: CGFloat = 38
-        public var buttonsInset: CGFloat = 78
+        public var height = CGFloat(VaporWindowHeader.height)
+        public var buttonsInset = CGFloat(VaporWindowHeader.buttonsInset)
         public init() {}
     }
 

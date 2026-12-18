@@ -196,3 +196,5 @@ export type VaporAction = keyof typeof vaporActions;
 export function vaporPrimaryAction(candidates: readonly { action: VaporAction, enabled: boolean }[]): VaporAction | undefined {
   return candidates.find(({ action, enabled }) => enabled && vaporActions[action].canEmphasize)?.action;
 }
+
+export const vaporWindow = { headerHeight: 38, buttonsInset: 78 } as const;
