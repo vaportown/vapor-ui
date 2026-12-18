@@ -327,8 +327,8 @@ mod tests {
             ("headerHeight", serde_json::json!(23)),
             ("headerHeight", serde_json::json!(65)),
             ("headerHeight", serde_json::json!(38.5)),
-            ("buttonsInset", serde_json::json!(20)),
-            ("buttonsInset", serde_json::json!(140)),
+            ("buttonsInset", serde_json::json!(32)),
+            ("buttonsInset", serde_json::json!(152)),
             ("buttonsInset", serde_json::json!("78")),
         ] {
             let mut doc = source();

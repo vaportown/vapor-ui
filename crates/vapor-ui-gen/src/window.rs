@@ -12,7 +12,8 @@ pub(super) struct Header {
     buttons_inset: u64,
 }
 
-/// The limits are the ones `VaporWindowChrome.metrics` accepts from AppKit.
+/// The limits are what `VaporWindowChrome.metrics` can report: a title bar of 24 to
+/// 64 points, and an inset 12 points past a zoom button that ends at 21 to 139.
 pub(super) fn read(doc: &Value) -> Result<Header> {
     let header = &doc["$extensions"]["town.vapor.window"];
     let points = |name: &str, least: u64, most: u64| {
@@ -25,7 +26,7 @@ pub(super) fn read(doc: &Value) -> Result<Header> {
     };
     Ok(Header {
         height: points("headerHeight", 24, 64)?,
-        buttons_inset: points("buttonsInset", 21, 139)?,
+        buttons_inset: points("buttonsInset", 33, 151)?,
     })
 }
 
