@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { vaporActions, vaporColors, vaporPrimaryAction } from "../web/vapor-tokens.ts";
+import { vaporActions, vaporColors, vaporPrimaryAction, vaporWindow } from "../web/vapor-tokens.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../web/vapor-tokens.css");
@@ -26,6 +26,16 @@ assert.equal(palettes.size, 4);
 assert.equal([...palettes.values()].reduce((n, roles) => n + roles.size, 0), keys.size);
 assert.equal(Object.values(vaporColors).reduce((n, roles) => n + Object.keys(roles).length, 0), keys.size);
 console.log("CSS and TypeScript match", keys.size, "fixture rows.");
+
+const header = JSON.parse(read("../tokens/vapor.tokens.json")).$extensions["town.vapor.window"];
+assert.deepEqual({...vaporWindow}, header);
+assert.equal(css.match(/--vapor-window-header-height: (\d+)px;/)?.[1], String(header.headerHeight));
+assert.equal(css.match(/--vapor-window-buttons-inset: (\d+)px;/)?.[1], String(header.buttonsInset));
+assert.match(read("../Sources/VaporViewport/GeneratedWindowHeader.swift"),
+  new RegExp(`height = ${header.headerHeight}\\n    public static let buttonsInset = ${header.buttonsInset}\\n`));
+// A product under another license can carry the stylesheet.
+assert.match(css.split("\n")[0], /SPDX-License-Identifier: MIT$/);
+console.log("CSS, TypeScript, and Swift share the window header.");
 
 // spec[verify ui.button.effect]
 // spec[verify ui.action.primary]

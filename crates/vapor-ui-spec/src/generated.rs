@@ -374,3 +374,7 @@ impl Action {
         candidates.iter().find(|(a, enabled)| *enabled && a.style().can_emphasize).map(|(a, _)| *a)
     }
 }
+
+/// Points. The window buttons sit inside the inset at the leading edge.
+pub const WINDOW_HEADER_HEIGHT: u16 = 38;
+pub const WINDOW_BUTTONS_INSET: u16 = 78;

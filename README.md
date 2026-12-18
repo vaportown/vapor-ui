@@ -314,3 +314,5 @@ Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commi
 ## License
 
 [Functional Source License 1.1, MIT future license](LICENSE)
+
+The generated stylesheet `web/vapor-tokens.css` is under the [MIT License](LICENSES/MIT.txt), so a product under another license can carry a copy.

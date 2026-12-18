@@ -97,9 +97,9 @@
   },
   "tokens.outputs": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "UI source 368055d. In a disposable copy, vapor-ui-gen --check rejected a separate edit to each generated file and preserved the edited bytes. Regeneration restored all four originals. The Studio example emitted Rust, Swift, CSS, and TypeScript.",
-    "fingerprint": "a38309410fc5f2684e7d2a8b16d25f3721c7baf19ce11908462c828c391467fd"
+    "date": "2026-12-18",
+    "evidence": "Working tree on UI source 387ee2e with the window header output added. In a disposable copy, vapor-ui-gen --check exited 1 naming the file after a separate edit to each of the five generated files (generated.rs, Generated.swift, GeneratedWindowHeader.swift, vapor-tokens.css, vapor-tokens.ts) and preserved the edited bytes. Regeneration restored them and --check then exited 0. The Studio example emitted Rust, Swift, CSS, and TypeScript.",
+    "fingerprint": "12426a9367b8756956af256f91d67b07909c4ff860ace875b878edd63a7d37a1"
   },
   "type.studio": {
     "assessment": "supported",

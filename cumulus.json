@@ -158,7 +158,7 @@
           "end": "fs::write(path, content).map_err(|e| format!(\"{file}: {e}\"))?;"
         }},
         {"path": "crates/vapor-ui-gen/src/main.rs", "line": "return std::process::ExitCode::FAILURE;"},
-        {"path": "crates/vapor-ui-gen/src/render.rs", "line": ") -> [(&'static str, String); 4] {"},
+        {"path": "crates/vapor-ui-gen/src/render.rs", "line": ") -> [(&'static str, String); 5] {"},
         {"path": "crates/vapor-ui-gen/src/render.rs", "range": {
           "start": "(\"pack.rs\", rs),",
           "end": "(\"pack.ts\", ts),"
