@@ -1,0 +1,698 @@
+{
+  "sets": {
+    "lobe": {
+      "name": "Lobe Icons",
+      "kind": "npm",
+      "package": "@lobehub/icons-static-svg",
+      "version": "1.107.0",
+      "url": "https://github.com/lobehub/lobe-icons",
+      "license": "MIT",
+      "licenseUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/c71762f85b4eb965f369de91a1063cd5cebbd623/LICENSE"
+    },
+    "logos": {
+      "name": "gilbarbara/logos",
+      "kind": "github",
+      "repo": "gilbarbara/logos",
+      "commit": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
+      "url": "https://github.com/gilbarbara/logos",
+      "license": "CC0-1.0",
+      "licenseFile": "LICENSE.txt"
+    },
+    "svgl": {
+      "name": "svgl",
+      "kind": "github",
+      "repo": "pheralb/svgl",
+      "commit": "69f2cee92685f6e933ac7b1d9c9ba81c56568ca2",
+      "url": "https://github.com/pheralb/svgl",
+      "license": "MIT",
+      "licenseFile": "LICENSE"
+    },
+    "simple-icons": {
+      "name": "Simple Icons",
+      "kind": "npm",
+      "package": "simple-icons",
+      "version": "16.41.0",
+      "url": "https://github.com/simple-icons/simple-icons",
+      "license": "CC0-1.0",
+      "licenseFile": "LICENSE.md",
+      "note": "https://github.com/simple-icons/simple-icons/blob/16.41.0/DISCLAIMER.md"
+    },
+    "devicon": {
+      "name": "Devicon",
+      "kind": "npm",
+      "package": "devicon",
+      "version": "2.18.0",
+      "url": "https://github.com/devicons/devicon",
+      "license": "MIT",
+      "licenseFile": "LICENSE"
+    },
+    "favicon": {
+      "name": "Google favicon service",
+      "kind": "favicon",
+      "url": "https://www.google.com/s2/favicons",
+      "license": "none",
+      "note": "A site's own icon, fetched once and stored here. Used only to name the site."
+    }
+  },
+  "brands": {
+    "ahrefs": {
+      "name": "Ahrefs",
+      "domains": [
+        "ahrefs.com"
+      ],
+      "source": {
+        "set": "svgl",
+        "path": "static/library/ahrefs.svg"
+      }
+    },
+    "antigravity": {
+      "name": "Antigravity",
+      "domains": [
+        "antigravity.google"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/antigravity-color.svg"
+      }
+    },
+    "aws": {
+      "name": "AWS",
+      "domains": [
+        "aws.amazon.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/aws-color.svg"
+      }
+    },
+    "azuredevops": {
+      "name": "Azure DevOps",
+      "domains": [
+        "dev.azure.com"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/azuredevops/azuredevops-original.svg"
+      }
+    },
+    "bluesky": {
+      "name": "Bluesky",
+      "domains": [
+        "bsky.app"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/bluesky.svg"
+      }
+    },
+    "cc-switch": {
+      "name": "CC Switch",
+      "domains": [
+        "github.com/farion1231/cc-switch"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "farion1231/cc-switch",
+        "commit": "b19e77be57ea66fde41bfd6b03aac584118f56b1",
+        "path": "src/assets/icons/logo.svg",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "ccusage": {
+      "name": "ccusage",
+      "domains": [
+        "ccusage.com"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "ccusage/ccusage",
+        "commit": "61271ec678b31137d112d03581962e820a2017fb",
+        "path": "docs/public/favicon.svg",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "chromatic": {
+      "name": "Chromatic",
+      "domains": [
+        "chromatic.com"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/chromatic.svg",
+        "fill": "brand"
+      }
+    },
+    "chrome": {
+      "name": "Chrome",
+      "domains": [
+        "google.com/chrome"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/chrome/chrome-original.svg"
+      }
+    },
+    "claude": {
+      "name": "Claude",
+      "domains": [
+        "claude.ai"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/claude-color.svg"
+      }
+    },
+    "claude-code-router": {
+      "name": "Claude Code Router",
+      "domains": [
+        "github.com/musistudio/claude-code-router"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "musistudio/claude-code-router",
+        "commit": "6b6ca0cbc47398fb95d55cf01cc5734d45da1130",
+        "path": "docs/public/favicon.svg",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "claudecode": {
+      "name": "Claude Code",
+      "domains": [
+        "claude.com/claude-code"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/claudecode-color.svg"
+      }
+    },
+    "cline": {
+      "name": "Cline",
+      "domains": [
+        "cline.bot"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/cline.svg"
+      }
+    },
+    "codeberg": {
+      "name": "Codeberg",
+      "domains": [
+        "codeberg.org"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/codeberg/codeberg-original.svg"
+      }
+    },
+    "coderabbit": {
+      "name": "CodeRabbit",
+      "domains": [
+        "coderabbit.ai"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/coderabbit.svg",
+        "fill": "brand"
+      }
+    },
+    "codex": {
+      "name": "Codex",
+      "domains": [
+        "openai.com/codex"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/codex-color.svg"
+      }
+    },
+    "codexbar": {
+      "name": "CodexBar",
+      "domains": [
+        "github.com/steipete/CodexBar"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "steipete/CodexBar",
+        "commit": "1a9a8cba8b445d351b10a263bbe7317e8b0cd486",
+        "path": "Integrations/Linux/icon.svg",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "cursor": {
+      "name": "Cursor",
+      "domains": [
+        "cursor.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/cursor.svg"
+      }
+    },
+    "devin": {
+      "name": "Devin",
+      "domains": [
+        "devin.ai"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/devin-color.svg"
+      }
+    },
+    "forgejo": {
+      "name": "Forgejo",
+      "domains": [
+        "forgejo.org"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/forgejo/forgejo-original.svg"
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "domains": [
+        "gemini.google.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/gemini-color.svg"
+      }
+    },
+    "geminicli": {
+      "name": "Gemini CLI",
+      "domains": [
+        "github.com/google-gemini/gemini-cli"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/geminicli-color.svg"
+      }
+    },
+    "gerrit": {
+      "name": "Gerrit",
+      "domains": [
+        "gerritcodereview.com"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/gerrit.svg",
+        "fill": "brand"
+      }
+    },
+    "ghostty": {
+      "name": "Ghostty",
+      "domains": [
+        "ghostty.org"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/ghostty.svg",
+        "fill": "brand"
+      }
+    },
+    "git": {
+      "name": "Git",
+      "domains": [
+        "git-scm.com"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/git/git-original.svg"
+      }
+    },
+    "gitea": {
+      "name": "Gitea",
+      "domains": [
+        "gitea.com"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/gitea/gitea-original.svg"
+      }
+    },
+    "github": {
+      "name": "GitHub",
+      "domains": [
+        "github.com"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/github/github-original.svg"
+      }
+    },
+    "githubactions": {
+      "name": "GitHub Actions",
+      "domains": [
+        "github.com/features/actions"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/githubactions/githubactions-original.svg"
+      }
+    },
+    "githubcopilot": {
+      "name": "GitHub Copilot",
+      "domains": [
+        "github.com/features/copilot"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/githubcopilot.svg"
+      }
+    },
+    "gitlab": {
+      "name": "GitLab",
+      "domains": [
+        "gitlab.com"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/gitlab/gitlab-original.svg"
+      }
+    },
+    "google-search-console": {
+      "name": "Google Search Console",
+      "domains": [
+        "search.google.com/search-console"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/google-search-console.svg"
+      }
+    },
+    "grok": {
+      "name": "Grok",
+      "domains": [
+        "grok.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/grok.svg"
+      }
+    },
+    "hackernews": {
+      "name": "Hacker News",
+      "domains": [
+        "news.ycombinator.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/ycombinator.svg"
+      }
+    },
+    "hermesagent": {
+      "name": "Hermes Agent",
+      "domains": [
+        "hermes-agent.nousresearch.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/hermesagent.svg"
+      }
+    },
+    "instagram": {
+      "name": "Instagram",
+      "domains": [
+        "instagram.com"
+      ],
+      "source": {
+        "set": "svgl",
+        "path": "static/library/instagram-icon.svg"
+      }
+    },
+    "kiro": {
+      "name": "Kiro",
+      "domains": [
+        "kiro.dev"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/kiro-color.svg"
+      }
+    },
+    "linkedin": {
+      "name": "LinkedIn",
+      "domains": [
+        "linkedin.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/linkedin-icon.svg"
+      }
+    },
+    "litellm": {
+      "name": "LiteLLM",
+      "domains": [
+        "litellm.ai"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "BerriAI/litellm",
+        "commit": "38b0b13b3975339e3e0c22553b8f0fc081609964",
+        "path": "litellm/proxy/swagger/favicon.png",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "lovable": {
+      "name": "Lovable",
+      "domains": [
+        "lovable.dev"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/lovable-color.svg"
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "domains": [
+        "openai.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/openai.svg"
+      }
+    },
+    "openclaw": {
+      "name": "OpenClaw",
+      "domains": [
+        "openclaw.ai"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/openclaw-color.svg"
+      }
+    },
+    "opencode": {
+      "name": "OpenCode",
+      "domains": [
+        "opencode.ai"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/opencode.svg"
+      }
+    },
+    "openhands": {
+      "name": "OpenHands",
+      "domains": [
+        "all-hands.dev"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/openhands-color.svg"
+      }
+    },
+    "openrouter": {
+      "name": "OpenRouter",
+      "domains": [
+        "openrouter.ai"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/openrouter-color.svg"
+      }
+    },
+    "percy": {
+      "name": "Percy",
+      "domains": [
+        "percy.io"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/percy.svg",
+        "fill": "brand"
+      }
+    },
+    "playwright": {
+      "name": "Playwright",
+      "domains": [
+        "playwright.dev"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/playwright/playwright-original.svg"
+      }
+    },
+    "reddit": {
+      "name": "Reddit",
+      "domains": [
+        "reddit.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/reddit-icon.svg"
+      }
+    },
+    "replit": {
+      "name": "Replit",
+      "domains": [
+        "replit.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/replit-color.svg"
+      }
+    },
+    "substack": {
+      "name": "Substack",
+      "domains": [
+        "substack.com"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/substack.svg",
+        "fill": "brand"
+      }
+    },
+    "t3code": {
+      "name": "T3 Code",
+      "domains": [
+        "github.com/pingdotgg/t3code"
+      ],
+      "source": {
+        "set": "github",
+        "repo": "pingdotgg/t3code",
+        "commit": "66b78e1b5adfe8f62c40991de82387c116041204",
+        "path": "assets/prod/logo.svg",
+        "licenseFile": "LICENSE"
+      }
+    },
+    "telegram": {
+      "name": "Telegram",
+      "domains": [
+        "telegram.org",
+        "web.telegram.org"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/telegram.svg"
+      }
+    },
+    "threads": {
+      "name": "Threads",
+      "domains": [
+        "threads.com",
+        "threads.net"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/threads-icon.svg"
+      }
+    },
+    "tiktok": {
+      "name": "TikTok",
+      "domains": [
+        "tiktok.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/tiktok-icon.svg"
+      }
+    },
+    "tmux": {
+      "name": "tmux",
+      "domains": [
+        "github.com/tmux/tmux"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/tmux/tmux-original.svg"
+      }
+    },
+    "v0": {
+      "name": "v0",
+      "domains": [
+        "v0.app"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/v0.svg"
+      }
+    },
+    "vercel": {
+      "name": "Vercel",
+      "domains": [
+        "vercel.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/vercel.svg"
+      }
+    },
+    "wezterm": {
+      "name": "WezTerm",
+      "domains": [
+        "wezterm.org"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/wezterm.svg",
+        "fill": "brand"
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "domains": [
+        "whatsapp.com",
+        "web.whatsapp.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/whatsapp-icon.svg"
+      }
+    },
+    "windsurf": {
+      "name": "Windsurf",
+      "domains": [
+        "windsurf.com"
+      ],
+      "source": {
+        "set": "lobe",
+        "path": "icons/windsurf.svg"
+      }
+    },
+    "x": {
+      "name": "X",
+      "domains": [
+        "x.com",
+        "twitter.com"
+      ],
+      "source": {
+        "set": "logos",
+        "path": "logos/x.svg"
+      }
+    },
+    "zed": {
+      "name": "Zed",
+      "domains": [
+        "zed.dev"
+      ],
+      "source": {
+        "set": "devicon",
+        "path": "icons/zed/zed-original.svg"
+      }
+    }
+  }
+}
