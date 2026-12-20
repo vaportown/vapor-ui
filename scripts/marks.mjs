@@ -128,6 +128,7 @@ const ATTRIBUTES = new Set(["xmlns", "xmlns:xlink", "xml:space", "version", "id"
   "filterUnits", "primitiveUnits", "color-interpolation-filters", "stdDeviation", "in", "in2", "result",
   "flood-color", "flood-opacity", "mode", "dx", "dy", "type", "values", "operator", "k1", "k2", "k3", "k4",
   "alignment-baseline", "display", "visibility", "shape-rendering", "aria-hidden", "focusable"]);
+const LOCAL_URL = /url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)/gi;
 const NAMESPACES = new Set(["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"]);
 
 export function unsafeSvg(text) {
@@ -151,11 +152,12 @@ export function unsafeSvg(text) {
       if (!ATTRIBUTES.has(key)) return `contains attribute ${key}`;
       if (key.startsWith("xmlns") && !NAMESPACES.has(value)) return `declares namespace ${value}`;
       if ((key === "href" || key === "xlink:href") && !/^#[^\s"'()\\<>]+$/.test(value)) return "references an external file";
-      if (/url\(/i.test(value) && !/^(?:[^(]*url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)[^(]*)+$/i.test(value)) return "references an external file";
+      // Remove local url(#id) references, then refuse any url( that is left. Both regexes run in linear time.
+      if (/url\(/i.test(value.replace(LOCAL_URL, ""))) return "references an external file";
       if (/[\\@<>]|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
       if (key === "style") {
         // CSS may name colors and layout only: no strings, and no functions but local url(#id) and colors.
-        const css = value.replace(/url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)/gi, "");
+        const css = value.replace(LOCAL_URL, "");
         if (/["']/.test(css)) return "has a string in style";
         const fn = [...css.matchAll(/([a-z-]+)\s*\(/gi)].map((m) => m[1].toLowerCase()).find((f) => !["rgb", "rgba", "hsl", "hsla", "var"].includes(f));
         if (fn) return `uses ${fn}() in style`;
