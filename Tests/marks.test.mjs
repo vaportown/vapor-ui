@@ -31,7 +31,7 @@ test('a changed, missing, or stray file fails the check', () => {
 });
 
 test('an SVG passes only with static logo elements and local references', () => {
-  assert.equal(unsafeSvg('<?xml version="1.0"?>\n<!-- c --><svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#a)" d="M0 0"/></svg>'), null);
+  assert.equal(unsafeSvg('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#a)" d="M0 0"/></svg>'), null);
   assert.equal(unsafeSvg('<svg><use xlink:href="#«r3g»"/></svg>'), null);
   const refused = [
     '<svg onload="x()"/>',

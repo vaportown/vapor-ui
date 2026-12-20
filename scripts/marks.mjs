@@ -39,7 +39,8 @@ export function readSources(text = readFileSync(sourcesPath, "utf8")) {
   for (const [key, set] of Object.entries(sources.sets)) {
     if (set.kind === "npm" && !/^\d+\.\d+\.\d+$/.test(set.version)) problems.push(`${key}: pin an exact npm version`);
     if (set.kind === "github" && !HEX.test(set.commit)) problems.push(`${key}: pin a full commit`);
-    if (set.licenseUrl && !/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[0-9a-f]{40}\//.test(set.licenseUrl)) problems.push(`${key}: pin licenseUrl to a commit`);
+    const licenseUrl = set.licenseUrl && /^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[0-9a-f]{40}\/(.+)$/.exec(set.licenseUrl);
+    if (set.licenseUrl && (!licenseUrl || !safePath(licenseUrl[1]))) problems.push(`${key}: pin licenseUrl to a file at a commit`);
     if (set.kind !== "favicon" && !set.licenseFile && !set.licenseUrl) problems.push(`${key}: name a licenseFile or licenseUrl`);
   }
   for (const [key, set] of Object.entries(sources.sets)) {
@@ -72,11 +73,14 @@ export function readSources(text = readFileSync(sourcesPath, "utf8")) {
 export const safePath = (path) => typeof path === "string" && path.length > 0 &&
   !path.startsWith("/") && !/[\\%?#]/.test(path) && path.split("/").every((part) => part && part !== "." && part !== "..");
 
+const sortKeys = (value) => Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
+
 // What a mark was built from: its source entry and the pinned version or commit of its set.
 // check compares this with sources.json so an edited pin without a sync fails.
 export function pinOf(sources, source) {
   const set = sources.sets[source.set] ?? {};
-  return {...source, pin: source.commit ?? set.version ?? set.commit ?? null, license: set.licenseUrl ?? set.licenseFile ?? source.licenseFile ?? null};
+  const from = source.set === "github" ? {kind: "github", repo: source.repo} : {kind: set.kind ?? null, package: set.package ?? null, repo: set.repo ?? null};
+  return sortKeys({...source, ...from, pin: source.commit ?? set.version ?? set.commit ?? null, license: set.licenseUrl ?? set.licenseFile ?? source.licenseFile ?? null});
 }
 
 function fileName(id, source) {
@@ -125,8 +129,9 @@ const ATTRIBUTES = new Set(["xmlns", "xmlns:xlink", "xml:space", "version", "id"
 const NAMESPACES = new Set(["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"]);
 
 export function unsafeSvg(text) {
-  let body = text.replace(/^\uFEFF/, "").replace(/^\s*<\?xml\s[^?<>]*\?>/, "").replace(/<!--(?:(?!--)[\s\S])*-->/g, "");
-  if (/<!|<\?/.test(body)) return "contains a declaration, CDATA, or processing instruction";
+  // Comments are refused too: XML and HTML parsers end them in different places.
+  const body = text.replace(/^\uFEFF/, "").replace(/^\s*<\?xml\s[^?<>]*\?>/, "");
+  if (/<!|<\?/.test(body)) return "contains a comment, declaration, CDATA, or processing instruction";
   const tag = /<(\/?)([^\s/>]+)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
   let first = null;
   for (const [, closing, name, rest] of body.matchAll(tag)) {
@@ -142,7 +147,14 @@ export function unsafeSvg(text) {
       if (key.startsWith("xmlns") && !NAMESPACES.has(value)) return `declares namespace ${value}`;
       if ((key === "href" || key === "xlink:href") && !/^#[^\s"'()\\<>]+$/.test(value)) return "references an external file";
       if (/url\(/i.test(value) && !/^(?:[^(]*url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)[^(]*)+$/i.test(value)) return "references an external file";
-      if (/[\\@<]|\uFFFD|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
+      if (/[\\@<>]|\uFFFD|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
+      if (key === "style") {
+        // CSS may name colors and layout only: no strings, and no functions but local url(#id) and colors.
+        const css = value.replace(/url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)/gi, "");
+        if (/["']/.test(css)) return "has a string in style";
+        const fn = [...css.matchAll(/([a-z-]+)\s*\(/gi)].map((m) => m[1].toLowerCase()).find((f) => !["rgb", "rgba", "hsl", "hsla", "var"].includes(f));
+        if (fn) return `uses ${fn}() in style`;
+      }
     }
     if (leftover.replace(/\s*\/?\s*$/, "").trim()) return `has an unquoted or malformed attribute on <${name}>`;
   }
@@ -260,7 +272,6 @@ async function sync(only) {
     for (const file of readdirSync(filesDir)) {
       if (!Object.values(marks).some((mark) => mark.file === "files/" + file)) rmSync(join(filesDir, file));
     }
-    writeFileSync(indexPath, JSON.stringify({ notice: NOTICE, marks }, null, 2) + "\n");
 
     // Group attributions by source, then append each source's license once.
     const groups = new Map();
@@ -278,7 +289,9 @@ async function sync(only) {
       const text = await licenseText(cache, sources, set, source);
       parts.push("", text ? text.trim() : sources.sets.favicon.note, "");
     }
-    writeFileSync(licensesPath, parts.join("\n"));
+    const licensesText = parts.join("\n");
+    writeFileSync(licensesPath, licensesText);
+    writeFileSync(indexPath, JSON.stringify({ notice: NOTICE, licenses: sha256(licensesText), marks }, null, 2) + "\n");
   } finally {
     rmSync(cache, { recursive: true, force: true });
   }
@@ -290,6 +303,7 @@ export function checkMarks(dir = marksDir) {
   problems.push(...sourceProblems);
   const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf8"));
   const licenses = readFileSync(join(dir, "LICENSES.txt"), "utf8");
+  if (index.licenses !== sha256(licenses)) problems.push("LICENSES.txt changed since sync");
   const expected = Object.keys(sources.brands).sort();
   const actual = Object.keys(index.marks).sort();
   if (JSON.stringify(expected) !== JSON.stringify(actual)) problems.push("index.json and sources.json list different brands: run sync");
@@ -297,7 +311,7 @@ export function checkMarks(dir = marksDir) {
     const brand = sources.brands[id];
     if (!brand) continue;
     if (mark.set !== brand.source.set || mark.name !== brand.name || JSON.stringify(mark.domains) !== JSON.stringify(brand.domains) ||
-        JSON.stringify(mark.source) !== JSON.stringify(pinOf(sources, brand.source))) {
+        JSON.stringify(sortKeys(mark.source ?? {})) !== JSON.stringify(pinOf(sources, brand.source))) {
       problems.push(`${id}: index.json is older than sources.json: run sync ${id}`);
     }
     const path = join(dir, mark.file);
