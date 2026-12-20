@@ -1,5 +1,8 @@
 {
   "components": ["ui"],
+  "exceptions": [
+    {"name": "account", "path": "marks/LICENSES.txt", "reason": "The unmodified CC0 1.0 public licenses for the Simple Icons and gilbarbara/logos collections use the phrase taking into account in section 3."}
+  ],
   "evidence": {
     "ui.focus.navigation": [
       {"kind": "journey", "file": "vlint.journeys.json", "key": "navigate-session-grid"}

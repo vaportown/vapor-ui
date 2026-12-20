@@ -298,6 +298,41 @@ Mount up to eight panels per document. The chart shows up to eight bins per page
 
 The SQLite example records the presentation choice beside the existing table edition. Older readers can open the preserved personal table. A different fork, changed generation or stale layout makes the proposal inapplicable. A compatible shipped table update preserves the chart choice and the personal headings. Restoring an edition restores presentation only. Only the presentation choice is recorded in the edition. [SQLite example](examples/session-review/personal-panel.mjs)
 
+## Brand marks
+
+Vapor products show a logo beside the name of each third-party tool or site they mention. `marks/` holds each logo with its source and license.
+
+```js
+import index from './marks/index.json' with {type: 'json'};
+import {markFor} from './web/marks.mjs';
+
+markFor(index, 'https://web.whatsapp.com/'); // {id: 'whatsapp', file: 'files/whatsapp.svg', ...}
+markFor(index, 'github.com/features/copilot'); // {id: 'githubcopilot', ...}
+```
+
+`markFor` accepts an ID, a URL, or a host. A subdomain matches its parent, and the longest domain or path wins. Matching ignores case.
+
+### Add a brand
+
+1. Run `node scripts/marks.mjs find stripe.com` to list candidate files in each source.
+2. Add the brand to `marks/sources.json` with its name, domains, and one source.
+3. Run `node scripts/marks.mjs sync stripe` and inspect the file on a light and a dark page.
+4. Commit `marks/` with `node scripts/marks.mjs check` passing.
+
+Sources in order of preference:
+
+| Source | License | Used for |
+| --- | --- | --- |
+| [Lobe Icons](https://github.com/lobehub/lobe-icons) | MIT | AI models and coding agents, in color |
+| [gilbarbara/logos](https://github.com/gilbarbara/logos) | CC0-1.0 | Sites and developer services, in color |
+| [svgl](https://github.com/pheralb/svgl) | MIT | Brands missing from the first two |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) | CC0-1.0 | One-color paths, filled with the brand color |
+| [Devicon](https://github.com/devicons/devicon) | MIT | Languages and developer tools |
+| A project's own repository | Its license | Open-source tools, pinned to a commit |
+| Google's favicon service | None | Last resort: the site's own icon, stored once |
+
+`sync` reads each library and repository at its pinned version or commit. A favicon has no pin: Google returns the site's current icon. `sync` accepts only the SVG elements and attributes that static logos use, with references inside the file. It leaves a Simple Icons path black when the brand color would nearly vanish on the light tile (under 1.5:1). The marks keep their own licenses, listed in [marks/LICENSES.txt](marks/LICENSES.txt). A collection's license covers its files, and the artwork's owners keep their trademarks. Show a mark only beside the name of the product it identifies.
+
 ## Source releases
 
 Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commit and its declared version. The command checks that GitHub has enabled immutable releases before dispatching. The publishing workflow uses its own repository identity. It requires successful main CI on that exact commit, builds the source archive from Git, verifies the uploaded bytes, and checks that GitHub marked the published release and its two assets immutable.
