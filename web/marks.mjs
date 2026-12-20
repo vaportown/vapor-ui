@@ -12,7 +12,7 @@ export function markFor(index, key) {
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(key) ? key : 'https://' + key);
     host = url.hostname.toLowerCase().replace(/^www\./, '');
-    path = url.pathname.replace(/\/+$/, '');
+    path = url.pathname.replace(/\/+$/, '').toLowerCase();
   } catch {
     return null;
   }

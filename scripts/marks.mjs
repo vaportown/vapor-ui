@@ -42,10 +42,18 @@ export function readSources(text = readFileSync(sourcesPath, "utf8")) {
     if (set.licenseUrl && !/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[0-9a-f]{40}\//.test(set.licenseUrl)) problems.push(`${key}: pin licenseUrl to a commit`);
     if (set.kind !== "favicon" && !set.licenseFile && !set.licenseUrl) problems.push(`${key}: name a licenseFile or licenseUrl`);
   }
+  for (const [key, set] of Object.entries(sources.sets)) {
+    if (set.licenseFile && !safePath(set.licenseFile)) problems.push(`${key}: licenseFile must be a relative path inside the source`);
+  }
   for (const [id, brand] of Object.entries(sources.brands)) {
     if (!ID.test(id)) problems.push(`${id}: use lowercase words joined by hyphens`);
     if (!brand.name || !Array.isArray(brand.domains) || brand.domains.length === 0) problems.push(`${id}: needs a name and at least one domain`);
     const source = brand.source;
+    if (!source || typeof source !== "object") { problems.push(`${id}: needs a source`); continue; }
+    for (const field of ["path", "licenseFile"]) {
+      if (source[field] !== undefined && !safePath(source[field])) problems.push(`${id}: ${field} must be a relative path inside the source`);
+    }
+    if (source.fill !== undefined && source.fill !== "brand") problems.push(`${id}: fill must be "brand"`);
     if (source.set === "github") {
       if (!/^[\w.-]+\/[\w.-]+$/.test(source.repo) || !HEX.test(source.commit) || !source.path || !source.licenseFile) {
         problems.push(`${id}: a github source needs repo, a full commit, path, and licenseFile`);
@@ -58,6 +66,17 @@ export function readSources(text = readFileSync(sourcesPath, "utf8")) {
     if (source.fill && source.set !== "simple-icons") problems.push(`${id}: only Simple Icons marks take a fill`);
   }
   return { sources, problems };
+}
+
+// A source path stays inside its package or pinned commit: no parent segments, escapes, or absolute paths.
+export const safePath = (path) => typeof path === "string" && path.length > 0 &&
+  !path.startsWith("/") && !/[\\%?#]/.test(path) && path.split("/").every((part) => part && part !== "." && part !== "..");
+
+// What a mark was built from: its source entry and the pinned version or commit of its set.
+// check compares this with sources.json so an edited pin without a sync fails.
+export function pinOf(sources, source) {
+  const set = sources.sets[source.set] ?? {};
+  return {...source, pin: source.commit ?? set.version ?? set.commit ?? null, license: set.licenseUrl ?? set.licenseFile ?? source.licenseFile ?? null};
 }
 
 function fileName(id, source) {
@@ -84,17 +103,51 @@ export const readableOnTile = (hex) => (luminance(TILE) + 0.05) / (luminance(hex
 // or leave them black when that color would wash out on the tile.
 export function paint(svg, hex) {
   if (!/^[0-9A-Fa-f]{6}$/.test(hex)) throw new Error("Simple Icons color must be six hex digits");
-  if (/<svg[^>]*\sfill=/.test(svg) || /<path[^>]*\sfill=/.test(svg)) throw new Error("Simple Icons mark already has a fill");
-  return readableOnTile(hex) ? svg.replace("<svg ", `<svg fill="#${hex}" `) : svg;
+  if (/[\s/]fill\s*=/.test(svg)) throw new Error("Simple Icons mark already has a fill");
+  if (!/<svg\b/.test(svg)) throw new Error("Simple Icons mark has no <svg> element");
+  return readableOnTile(hex) ? svg.replace(/<svg\b/, `<svg fill="#${hex}"`) : svg;
 }
 
-// An SVG mark must be a standalone image: no scripts, event handlers, or external references.
+// An SVG mark must be a standalone image. Accept only the elements and attributes that static
+// logos use, so script, styles, animation, foreign content, and external loads cannot pass.
+const ELEMENTS = new Set(["svg", "g", "path", "circle", "rect", "ellipse", "line", "polygon", "polyline", "defs",
+  "linearGradient", "radialGradient", "stop", "clipPath", "mask", "use", "title", "desc", "symbol", "filter",
+  "feGaussianBlur", "feFlood", "feBlend", "feOffset", "feColorMatrix", "feComposite", "feMerge", "feMergeNode"]);
+const ATTRIBUTES = new Set(["xmlns", "xmlns:xlink", "xml:space", "version", "id", "class", "role", "viewBox", "width",
+  "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "fx", "fy", "d", "points", "transform",
+  "preserveAspectRatio", "fill", "fill-rule", "fill-opacity", "clip-rule", "clip-path", "clipPathUnits", "mask",
+  "maskUnits", "maskContentUnits", "opacity", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin",
+  "stroke-miterlimit", "stroke-dasharray", "stroke-opacity", "paint-order", "style", "offset", "stop-color",
+  "stop-opacity", "gradientUnits", "gradientTransform", "spreadMethod", "href", "xlink:href", "filter",
+  "filterUnits", "primitiveUnits", "color-interpolation-filters", "stdDeviation", "in", "in2", "result",
+  "flood-color", "flood-opacity", "mode", "dx", "dy", "type", "values", "operator", "k1", "k2", "k3", "k4",
+  "alignment-baseline", "display", "visibility", "shape-rendering", "aria-hidden", "focusable"]);
+const NAMESPACES = new Set(["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"]);
+
 export function unsafeSvg(text) {
-  if (!/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/.test(text)) return "does not start with <svg>";
-  if (/<script|<foreignObject|\son[a-z]+\s*=/i.test(text)) return "contains script";
-  const refs = [...text.matchAll(/(?:href|src)\s*=\s*["']([^"']*)["']/gi)].map((m) => m[1]);
-  if (refs.some((ref) => !ref.startsWith("#") && !ref.startsWith("data:image/"))) return "references an external file";
-  if (/url\(\s*["']?(?!#)/i.test(text)) return "references an external file";
+  let body = text.replace(/^\uFEFF/, "").replace(/^\s*<\?xml\s[^?<>]*\?>/, "").replace(/<!--(?:(?!--)[\s\S])*-->/g, "");
+  if (/<!|<\?/.test(body)) return "contains a declaration, CDATA, or processing instruction";
+  const tag = /<(\/?)([^\s/>]+)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  let first = null;
+  for (const [, closing, name, rest] of body.matchAll(tag)) {
+    if (!ELEMENTS.has(name)) return `contains <${name}>`;
+    first ??= name;
+    if (closing) { if (rest.trim()) return `malformed </${name}>`; continue; }
+    const attribute = /\s+([^\s=/>"']+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let leftover = rest;
+    for (const [whole, key, double, single] of rest.matchAll(attribute)) {
+      leftover = leftover.replace(whole, "");
+      const value = (double ?? single).replace(/&#x?[0-9a-f]+;?/gi, "\uFFFD");
+      if (!ATTRIBUTES.has(key)) return `contains attribute ${key}`;
+      if (key.startsWith("xmlns") && !NAMESPACES.has(value)) return `declares namespace ${value}`;
+      if ((key === "href" || key === "xlink:href") && !/^#[^\s"'()\\<>]+$/.test(value)) return "references an external file";
+      if (/url\(/i.test(value) && !/^(?:[^(]*url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)[^(]*)+$/i.test(value)) return "references an external file";
+      if (/[\\@<]|\uFFFD|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
+    }
+    if (leftover.replace(/\s*\/?\s*$/, "").trim()) return `has an unquoted or malformed attribute on <${name}>`;
+  }
+  if (first !== "svg" || !/^\s*<svg[\s>]/.test(body)) return "does not start with <svg>";
+  if (body.replace(tag, "").includes("<")) return "contains a malformed tag";
   return null;
 }
 
@@ -201,7 +254,7 @@ async function sync(only) {
       const { file, bytes, origin } = await resolve(cache, sources, id);
       for (const old of readdirSync(filesDir)) if (old.startsWith(id + ".") && old !== file) rmSync(join(filesDir, old));
       writeFileSync(join(filesDir, file), bytes);
-      marks[id] = { name: brand.name, domains: brand.domains, file: "files/" + file, set: brand.source.set, origin, sha256: sha256(bytes) };
+      marks[id] = { name: brand.name, domains: brand.domains, file: "files/" + file, set: brand.source.set, source: pinOf(sources, brand.source), origin, sha256: sha256(bytes) };
       console.log(`${id}\t${brand.source.set}\t${file}`);
     }
     for (const file of readdirSync(filesDir)) {
@@ -243,7 +296,8 @@ export function checkMarks(dir = marksDir) {
   for (const [id, mark] of Object.entries(index.marks)) {
     const brand = sources.brands[id];
     if (!brand) continue;
-    if (mark.set !== brand.source.set || mark.name !== brand.name || JSON.stringify(mark.domains) !== JSON.stringify(brand.domains)) {
+    if (mark.set !== brand.source.set || mark.name !== brand.name || JSON.stringify(mark.domains) !== JSON.stringify(brand.domains) ||
+        JSON.stringify(mark.source) !== JSON.stringify(pinOf(sources, brand.source))) {
       problems.push(`${id}: index.json is older than sources.json: run sync ${id}`);
     }
     const path = join(dir, mark.file);
@@ -254,7 +308,8 @@ export function checkMarks(dir = marksDir) {
       const problem = unsafeSvg(bytes.toString("utf8"));
       if (problem) problems.push(`${id}: ${problem}`);
     }
-    if (!licenses.includes(`${mark.file.replace("files/", "")} from `)) problems.push(`${id}: missing from LICENSES.txt`);
+    if (!licenses.includes(`\n${mark.file.replace("files/", "")} from ${mark.origin}\n`)) problems.push(`${id}: missing from LICENSES.txt`);
+    if (mark.source?.pin && !licenses.includes(mark.source.pin.slice(0, 12))) problems.push(`${id}: LICENSES.txt does not name ${mark.source.pin}`);
   }
   for (const file of readdirSync(join(dir, "files"))) {
     if (!Object.values(index.marks).some((mark) => mark.file === "files/" + file)) problems.push(`files/${file}: not in index.json`);
@@ -265,7 +320,11 @@ export function checkMarks(dir = marksDir) {
 async function find(term) {
   const { sources } = readSources();
   const needle = term.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
-  const stem = needle.split(".")[0].replace(/[^a-z0-9]/g, "");
+  // Try each label but the top-level domain and generic hosts: search.google.com tries search and google.
+  const labels = needle.split(".");
+  const stems = (labels.length > 1 ? labels.slice(0, -1) : labels)
+    .map((label) => label.replace(/[^a-z0-9]/g, ""))
+    .filter((label) => label.length > 1 && !["www", "web", "app", "m", "co", "com"].includes(label));
   const cache = mkdtempSync(join(tmpdir(), "vapor-marks-"));
   try {
     const listings = {
@@ -280,7 +339,8 @@ async function find(term) {
     };
     for (const set of PREFERENCE) {
       if (!listings[set]) continue;
-      const files = (await listings[set]()).filter((f) => f.endsWith(".svg") && f.toLowerCase().replace(/[^a-z0-9/]/g, "").includes(stem));
+      const base = (f) => f.split("/").at(-1).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const files = (await listings[set]()).filter((f) => f.endsWith(".svg") && stems.some((stem) => base(f).includes(stem)));
       for (const file of files.slice(0, 12)) console.log(`${set}\t${file}`);
     }
     console.log(`favicon\thttps://www.google.com/s2/favicons?domain=${needle}&sz=128`);
@@ -291,6 +351,7 @@ async function find(term) {
 
 async function githubTree(set, prefix) {
   const tree = JSON.parse((await fetchBytes(`https://api.github.com/repos/${set.repo}/git/trees/${set.commit}?recursive=1`)).toString("utf8"));
+  if (tree.truncated) console.warn(`${set.repo}: GitHub truncated the file list, so some files are missing`);
   return tree.tree.map((entry) => entry.path).filter((path) => path.startsWith(prefix));
 }
 

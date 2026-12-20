@@ -5,7 +5,7 @@ import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
-import {checkMarks, paint, readableOnTile, unsafeSvg} from '../scripts/marks.mjs';
+import {checkMarks, paint, readSources, readableOnTile, safePath, unsafeSvg} from '../scripts/marks.mjs';
 import {markFor} from '../web/marks.mjs';
 
 const index = JSON.parse(readFileSync(new URL('../marks/index.json', import.meta.url), 'utf8'));
@@ -30,14 +30,60 @@ test('a changed, missing, or stray file fails the check', () => {
   }
 });
 
-test('an SVG with script or an external reference is refused', () => {
-  assert.equal(unsafeSvg('<svg><path d="M0 0"/></svg>'), null);
-  assert.equal(unsafeSvg('<svg><use href="#a"/></svg>'), null);
-  assert.match(unsafeSvg('<svg onload="x()"/>'), /script/);
-  assert.match(unsafeSvg('<svg><script>x()</script></svg>'), /script/);
-  assert.match(unsafeSvg('<svg><image href="https://example.com/a.png"/></svg>'), /external/);
-  assert.match(unsafeSvg('<svg style="fill:url(https://example.com/a)"/>'), /external/);
-  assert.match(unsafeSvg('<html><svg/></html>'), /start/);
+test('an SVG passes only with static logo elements and local references', () => {
+  assert.equal(unsafeSvg('<?xml version="1.0"?>\n<!-- c --><svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#a)" d="M0 0"/></svg>'), null);
+  assert.equal(unsafeSvg('<svg><use xlink:href="#«r3g»"/></svg>'), null);
+  const refused = [
+    '<svg onload="x()"/>',
+    '<svg><script>x()</script></svg>',
+    '<svg xmlns:h="http://www.w3.org/1999/xhtml"><h:script>x()</h:script></svg>',
+    '<svg><animate/onbegin="x()"/></svg>',
+    '<svg><set attributeName="href" to="javascript:x()"/></svg>',
+    '<svg><style>@import "https://example.com/a.css";</style></svg>',
+    '<svg><path style="fill:u\\72l(https://example.com/a)"/></svg>',
+    '<svg><use href=https://example.com/a.svg#x /></svg>',
+    '<svg><use xlink:href="http://example.com/a#x"/></svg>',
+    '<svg><use href="&#104;ttps://example.com/a#x"/></svg>',
+    '<svg><path fill="url(https://example.com/a#g)"/></svg>',
+    '<svg><image href="data:image/svg+xml,x"/></svg>',
+    '<!DOCTYPE svg [<!ENTITY a "b">]><svg/>',
+    '<?xml-stylesheet href="https://example.com/a.css"?><svg/>',
+    '<svg><![CDATA[x]]></svg>',
+    '<html><svg/></html>',
+  ];
+  for (const svg of refused) assert.notEqual(unsafeSvg(svg), null, svg);
+});
+
+test('a source path cannot leave its package or pinned commit', () => {
+  assert.ok(safePath('icons/x.svg'));
+  for (const path of ['../x.svg', 'a/../../b.svg', '/etc/x', 'a\\b.svg', 'a/%2e%2e/b.svg', 'a//b.svg', '', undefined]) {
+    assert.equal(safePath(path), false, String(path));
+  }
+  const sources = JSON.parse(readFileSync(new URL('../marks/sources.json', import.meta.url), 'utf8'));
+  sources.brands.x.source.path = '../../../evil/repo/main/x.svg';
+  sources.brands.reddit.source = undefined;
+  sources.brands.substack.source.fill = true;
+  const problems = readSources(JSON.stringify(sources)).problems.join('\n');
+  assert.match(problems, /x: path must be a relative path/);
+  assert.match(problems, /reddit: needs a source/);
+  assert.match(problems, /substack: fill must be "brand"/);
+});
+
+test('an edited source pin fails the check until sync', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'marks-'));
+  try {
+    cpSync(new URL('../marks', import.meta.url), dir, {recursive: true});
+    const sources = JSON.parse(readFileSync(join(dir, 'sources.json'), 'utf8'));
+    sources.brands.claude.source.path = 'icons/claude.svg';
+    sources.brands.t3code.source.commit = '0'.repeat(40);
+    sources.sets.lobe.version = '1.108.0';
+    delete sources.brands.percy.source.fill;
+    writeFileSync(join(dir, 'sources.json'), JSON.stringify(sources));
+    const problems = checkMarks(dir).join('\n');
+    for (const id of ['claude', 't3code', 'codex', 'percy']) assert.match(problems, new RegExp(`${id}: index.json is older`), id);
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
 });
 
 test('a brand color is kept only when it reads on the light tile', () => {
@@ -47,6 +93,8 @@ test('a brand color is kept only when it reads on the light tile', () => {
   assert.equal(paint('<svg viewBox="0 0 24 24"><path d="M0"/></svg>', '3551F3'), '<svg fill="#3551F3" viewBox="0 0 24 24"><path d="M0"/></svg>');
   assert.equal(paint('<svg viewBox="0 0 24 24"><path d="M0"/></svg>', 'EEEEEE'), '<svg viewBox="0 0 24 24"><path d="M0"/></svg>');
   assert.throws(() => paint('<svg fill="red"/>', '3551F3'), /already has a fill/);
+  assert.throws(() => paint('<svg><circle fill="red"/></svg>', '3551F3'), /already has a fill/);
+  assert.equal(paint('<svg>\n<path d="M0"/></svg>', '3551F3'), '<svg fill="#3551F3">\n<path d="M0"/></svg>');
 });
 
 test('a mark is found by ID, URL, host, subdomain, or product path', () => {
@@ -56,6 +104,8 @@ test('a mark is found by ID, URL, host, subdomain, or product path', () => {
   assert.equal(markFor(index, 'https://news.ycombinator.com/item?id=1').id, 'hackernews');
   assert.equal(markFor(index, 'github.com/features/copilot/plans').id, 'githubcopilot');
   assert.equal(markFor(index, 'github.com/vaportown').id, 'github');
+  assert.equal(markFor(index, 'https://github.com/steipete/CodexBar').id, 'codexbar');
+  assert.equal(markFor(index, 'https://GITHUB.COM/Features/Copilot').id, 'githubcopilot');
   assert.equal(markFor(index, 'notgithub.com'), null);
   assert.equal(markFor(index, 'example.com'), null);
   assert.equal(markFor(index, ''), null);

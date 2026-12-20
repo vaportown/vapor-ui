@@ -300,7 +300,7 @@ The SQLite example records the presentation choice beside the existing table edi
 
 ## Brand marks
 
-Vapor products show a logo beside the name of each third-party tool or site they mention. `marks/` holds 61 logos, each from a pinned source with its license.
+Vapor products show a logo beside the name of each third-party tool or site they mention. `marks/` holds each logo with its source and license.
 
 ```js
 import index from './marks/index.json' with {type: 'json'};
@@ -310,7 +310,7 @@ markFor(index, 'https://web.whatsapp.com/'); // {id: 'whatsapp', file: 'files/wh
 markFor(index, 'github.com/features/copilot'); // {id: 'githubcopilot', ...}
 ```
 
-`markFor` accepts an ID, a URL, or a host. A subdomain matches its parent, and the longest domain or path wins.
+`markFor` accepts an ID, a URL, or a host. A subdomain matches its parent, and the longest domain or path wins. Matching ignores case.
 
 ### Add a brand
 
@@ -331,7 +331,7 @@ Sources in order of preference:
 | A project's own repository | Its license | Open-source tools, pinned to a commit |
 | Google's favicon service | None | Last resort: the site's own icon, stored once |
 
-`sync` pins every source to a version or commit and refuses SVG files that contain script or load other files. It leaves a Simple Icons path black when the brand color would nearly vanish on the light tile (under 1.5:1). The marks keep their own licenses, listed in [marks/LICENSES.txt](marks/LICENSES.txt), and their owners keep their trademarks. Show a mark only beside the name of the product it identifies.
+`sync` reads each library and repository at its pinned version or commit. A favicon has no pin: Google returns the site's current icon. `sync` accepts only the SVG elements and attributes that static logos use, with references inside the file. It leaves a Simple Icons path black when the brand color would nearly vanish on the light tile (under 1.5:1). The marks keep their own licenses, listed in [marks/LICENSES.txt](marks/LICENSES.txt). A collection's license covers its files, and the artwork's owners keep their trademarks. Show a mark only beside the name of the product it identifies.
 
 ## Source releases
 
