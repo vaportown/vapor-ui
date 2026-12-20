@@ -80,7 +80,9 @@ const sortKeys = (value) => Object.fromEntries(Object.entries(value).sort(([a], 
 export function pinOf(sources, source) {
   const set = sources.sets[source.set] ?? {};
   const from = source.set === "github" ? {kind: "github", repo: source.repo} : {kind: set.kind ?? null, package: set.package ?? null, repo: set.repo ?? null};
-  return sortKeys({...source, ...from, pin: source.commit ?? set.version ?? set.commit ?? null, license: set.licenseUrl ?? set.licenseFile ?? source.licenseFile ?? null});
+  // The set hash covers its name, license, URL, and note, which LICENSES.txt headers repeat.
+  return sortKeys({...source, ...from, pin: source.commit ?? set.version ?? set.commit ?? null,
+    license: set.licenseUrl ?? set.licenseFile ?? source.licenseFile ?? null, setHash: sha256(JSON.stringify(sortKeys(set))).slice(0, 16)});
 }
 
 function fileName(id, source) {
@@ -142,12 +144,15 @@ export function unsafeSvg(text) {
     let leftover = rest;
     for (const [whole, key, double, single] of rest.matchAll(attribute)) {
       leftover = leftover.replace(whole, "");
-      const value = (double ?? single).replace(/&#x?[0-9a-f]+;?/gi, "\uFFFD");
+      const value = double ?? single;
+      // Entities would hide characters from these checks once an HTML parser decodes them.
+      if (value.includes("&")) return `has an entity in ${key}`;
+      if (value.includes("/*")) return `has a comment in ${key}`;
       if (!ATTRIBUTES.has(key)) return `contains attribute ${key}`;
       if (key.startsWith("xmlns") && !NAMESPACES.has(value)) return `declares namespace ${value}`;
       if ((key === "href" || key === "xlink:href") && !/^#[^\s"'()\\<>]+$/.test(value)) return "references an external file";
       if (/url\(/i.test(value) && !/^(?:[^(]*url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)[^(]*)+$/i.test(value)) return "references an external file";
-      if (/[\\@<>]|\uFFFD|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
+      if (/[\\@<>]|javascript:|expression\(/i.test(value)) return `has an unsafe ${key} value`;
       if (key === "style") {
         // CSS may name colors and layout only: no strings, and no functions but local url(#id) and colors.
         const css = value.replace(/url\(\s*["']?#[^\s"'()\\<>]+["']?\s*\)/gi, "");

@@ -33,6 +33,7 @@ test('a changed, missing, or stray file fails the check', () => {
 test('an SVG passes only with static logo elements and local references', () => {
   assert.equal(unsafeSvg('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"><path fill="url(#a)" d="M0 0"/></svg>'), null);
   assert.equal(unsafeSvg('<svg><use xlink:href="#«r3g»"/></svg>'), null);
+  assert.equal(unsafeSvg('<svg style="color: rgb(217, 119, 87);flex:none"><path fill="url(#a)" style="fill:url(#a)"/></svg>'), null);
   const refused = [
     '<svg onload="x()"/>',
     '<svg><script>x()</script></svg>',
@@ -49,6 +50,16 @@ test('an SVG passes only with static logo elements and local references', () => 
     '<!DOCTYPE svg [<!ENTITY a "b">]><svg/>',
     '<?xml-stylesheet href="https://example.com/a.css"?><svg/>',
     '<svg><![CDATA[x]]></svg>',
+    '<svg><!--><img src=x onerror=alert(1)>--></svg>',
+    '<svg><!---><script>alert(1)</script>--></svg>',
+    '<svg><path d="<!--"/><script>alert(1)</script><path d="-->"/></svg>',
+    '<svg><!-- a comment --></svg>',
+    `<svg style="background-image:image-set('https://example.com/a.png' 1x)"/>`,
+    '<svg style="background:image(x)"/>',
+    '<svg style="background-image:url&lpar;https://example.com/a.png&rpar;"/>',
+    '<svg style="background-image:image-set&lpar;&quot;https://example.com/a.png&quot; 1x&rpar;"/>',
+    '<svg><path fill="url&lpar;https://example.com/a#g&rpar;" d="M0"/></svg>',
+    '<svg style="background:image-set/**/(x)"/>',
     '<html><svg/></html>',
   ];
   for (const svg of refused) assert.notEqual(unsafeSvg(svg), null, svg);
@@ -63,10 +74,12 @@ test('a source path cannot leave its package or pinned commit', () => {
   sources.brands.x.source.path = '../../../evil/repo/main/x.svg';
   sources.brands.reddit.source = undefined;
   sources.brands.substack.source.fill = true;
+  sources.sets.lobe.licenseUrl = `https://raw.githubusercontent.com/a/b/${'0'.repeat(40)}/../../../evil/repo/main/LICENSE`;
   const problems = readSources(JSON.stringify(sources)).problems.join('\n');
   assert.match(problems, /x: path must be a relative path/);
   assert.match(problems, /reddit: needs a source/);
   assert.match(problems, /substack: fill must be "brand"/);
+  assert.match(problems, /lobe: pin licenseUrl to a file at a commit/);
 });
 
 test('an edited source pin fails the check until sync', () => {
@@ -78,9 +91,13 @@ test('an edited source pin fails the check until sync', () => {
     sources.brands.t3code.source.commit = '0'.repeat(40);
     sources.sets.lobe.version = '1.108.0';
     delete sources.brands.percy.source.fill;
+    sources.sets.svgl.repo = 'evil/svgl';
+    sources.sets.devicon.license = 'GPL-3.0';
     writeFileSync(join(dir, 'sources.json'), JSON.stringify(sources));
     const problems = checkMarks(dir).join('\n');
-    for (const id of ['claude', 't3code', 'codex', 'percy']) assert.match(problems, new RegExp(`${id}: index.json is older`), id);
+    for (const id of ['claude', 't3code', 'codex', 'percy', 'ahrefs', 'zed']) assert.match(problems, new RegExp(`${id}: index.json is older`), id);
+    writeFileSync(join(dir, 'LICENSES.txt'), readFileSync(join(dir, 'LICENSES.txt'), 'utf8').replace('MIT License', 'No license'));
+    assert.match(checkMarks(dir).join('\n'), /LICENSES.txt changed since sync/);
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }

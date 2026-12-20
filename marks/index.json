@@ -16,7 +16,8 @@
         "path": "static/library/ahrefs.svg",
         "pin": "69f2cee92685f6e933ac7b1d9c9ba81c56568ca2",
         "repo": "pheralb/svgl",
-        "set": "svgl"
+        "set": "svgl",
+        "setHash": "568b0b32659fdfa1"
       },
       "origin": "static/library/ahrefs.svg",
       "sha256": "c01708558ad4e085750f4af83f0c5e747e16c0a65d018e5b01bb7746ab6e3d65"
@@ -35,7 +36,8 @@
         "path": "icons/antigravity-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/antigravity-color.svg",
       "sha256": "652128cf55a28bb958563ee372d0bd00208d9e6fd446f523f77aafd811eef8ca"
@@ -54,7 +56,8 @@
         "path": "icons/aws-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/aws-color.svg",
       "sha256": "b23f044479fe5c80f7df0a9515f969e5ea710c5f40d26dffa08969a0151731f3"
@@ -73,7 +76,8 @@
         "path": "icons/azuredevops/azuredevops-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/azuredevops/azuredevops-original.svg",
       "sha256": "49122a38457209cda2d22a1e3af1b4ff159b67714d4e7b43899544555ee2823c"
@@ -92,7 +96,8 @@
         "path": "logos/bluesky.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/bluesky.svg",
       "sha256": "8dbb105da9c40ea99e165f7eb0be49c616d87b6be43510851df58500116c432f"
@@ -112,7 +117,8 @@
         "path": "src/assets/icons/logo.svg",
         "pin": "b19e77be57ea66fde41bfd6b03aac584118f56b1",
         "repo": "farion1231/cc-switch",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/farion1231/cc-switch/blob/b19e77be57ea66fde41bfd6b03aac584118f56b1/src/assets/icons/logo.svg",
       "sha256": "55de5b0c6b2598c6be2735a86b6be8fc4fa094a95813c2868ea8a1b714077237"
@@ -132,7 +138,8 @@
         "path": "docs/public/favicon.svg",
         "pin": "61271ec678b31137d112d03581962e820a2017fb",
         "repo": "ccusage/ccusage",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/ccusage/ccusage/blob/61271ec678b31137d112d03581962e820a2017fb/docs/public/favicon.svg",
       "sha256": "86e11270133598a3bf60b26c3d032a9db5978a4cd305830934f8ad2aa572d2ae"
@@ -152,7 +159,8 @@
         "path": "icons/chromatic.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/chromatic.svg",
       "sha256": "14000b49d147c0d4b57c76635f493bb56bbd1421a0e5bab8c2701fa639468a12"
@@ -171,7 +179,8 @@
         "path": "icons/chrome/chrome-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/chrome/chrome-original.svg",
       "sha256": "29e1a66ae7d2dea3d9c92c64a7b9a78f36cf9aecaf24c790eb5988eafdd6a156"
@@ -190,7 +199,8 @@
         "path": "icons/claude-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/claude-color.svg",
       "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364"
@@ -210,7 +220,8 @@
         "path": "docs/public/favicon.svg",
         "pin": "6b6ca0cbc47398fb95d55cf01cc5734d45da1130",
         "repo": "musistudio/claude-code-router",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/musistudio/claude-code-router/blob/6b6ca0cbc47398fb95d55cf01cc5734d45da1130/docs/public/favicon.svg",
       "sha256": "0a9b441ccb8c48c53a06f22cf2a5c23cc10fd1d1cabfef473b46a77b03500996"
@@ -229,7 +240,8 @@
         "path": "icons/claudecode-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/claudecode-color.svg",
       "sha256": "670b3d8d749d0815ad8f7e62a59d51cb5e2053cb19403f3541a8aed7036a877f"
@@ -248,7 +260,8 @@
         "path": "icons/cline.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/cline.svg",
       "sha256": "9003d2cdce82b016147b732abb4def60af55c348ba2cea2ba0b69a3c7d159b19"
@@ -267,7 +280,8 @@
         "path": "icons/codeberg/codeberg-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/codeberg/codeberg-original.svg",
       "sha256": "c2bca0528ea88223d5932db5acaac855fa8e1045ec65e91fa923b901157de8ff"
@@ -287,7 +301,8 @@
         "path": "icons/coderabbit.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/coderabbit.svg",
       "sha256": "128dffc556d7744bef946377e27e2710e690e22fa2c537836cbe59a8d94f6060"
@@ -306,7 +321,8 @@
         "path": "icons/codex-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/codex-color.svg",
       "sha256": "4a2f43ce46b5b6e3722c95088f88d26ef91e6a8c2e598e70642a1c54367386e4"
@@ -326,7 +342,8 @@
         "path": "Integrations/Linux/icon.svg",
         "pin": "1a9a8cba8b445d351b10a263bbe7317e8b0cd486",
         "repo": "steipete/CodexBar",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/steipete/CodexBar/blob/1a9a8cba8b445d351b10a263bbe7317e8b0cd486/Integrations/Linux/icon.svg",
       "sha256": "49f269b70191ec62b7e4845a89a7a1026e1ef795ca7bf694061f2420c034d453"
@@ -345,7 +362,8 @@
         "path": "icons/cursor.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/cursor.svg",
       "sha256": "0cb51bddf264ae108926fd554c063ef40fc1aac3c5c921ddb39ad184e4e5d0ef"
@@ -364,7 +382,8 @@
         "path": "icons/devin-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/devin-color.svg",
       "sha256": "beb58575f94fda57a6c1f9ed5624e6407bff405f55b6258b53032b674aadd8c8"
@@ -383,7 +402,8 @@
         "path": "icons/forgejo/forgejo-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/forgejo/forgejo-original.svg",
       "sha256": "5b12eac251f1c7e71d66d415a6b3c712fb539871f849f81da8ac5af8c008296f"
@@ -402,7 +422,8 @@
         "path": "icons/gemini-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/gemini-color.svg",
       "sha256": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602"
@@ -421,7 +442,8 @@
         "path": "icons/geminicli-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/geminicli-color.svg",
       "sha256": "c2f54ebaa4c3b9191c6a07f7b0c66bc78e4abe486003dc564469cf650672663e"
@@ -441,7 +463,8 @@
         "path": "icons/gerrit.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/gerrit.svg",
       "sha256": "7546aa4434a0499b14910eb63336941ed7558685e48070a0ae817baa6f74f37b"
@@ -461,7 +484,8 @@
         "path": "icons/ghostty.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/ghostty.svg",
       "sha256": "2918fabdc3ef4569ffba32ea2955cb12da89f6a25f4cd1d6f6f8add55f4c5d73"
@@ -480,7 +504,8 @@
         "path": "icons/git/git-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/git/git-original.svg",
       "sha256": "717a57ea97bf7e86de721dab3e68afac66332a10676d5c9abce4ae6a5a9c9983"
@@ -499,7 +524,8 @@
         "path": "icons/gitea/gitea-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/gitea/gitea-original.svg",
       "sha256": "42c350d2c90cee1c1daa8ce13eef059a1df64fd4d79ac4755110e34c50bd7361"
@@ -518,7 +544,8 @@
         "path": "icons/github/github-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/github/github-original.svg",
       "sha256": "45262793de6292206a895ed63593cdb1eaed82074173f7f4b5bdb3e427ca805a"
@@ -537,7 +564,8 @@
         "path": "icons/githubactions/githubactions-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/githubactions/githubactions-original.svg",
       "sha256": "3a2524052ccf301d1a239f20cfef98d655e060c51cc29c5e94c867913899a47e"
@@ -556,7 +584,8 @@
         "path": "icons/githubcopilot.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/githubcopilot.svg",
       "sha256": "bbc7fddc13448236e5edea8c399d2072dc40aa5da5bca07f7a2f412405c500a3"
@@ -575,7 +604,8 @@
         "path": "icons/gitlab/gitlab-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/gitlab/gitlab-original.svg",
       "sha256": "d057a46d414f4edcb7edf96976ef7b91c2b347a990e99685e48d38de737967b0"
@@ -594,7 +624,8 @@
         "path": "logos/google-search-console.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/google-search-console.svg",
       "sha256": "077e26a89e9eaba97bd5a595c1440aa4ee2dcc151324a641991d40d5c9c87b22"
@@ -613,7 +644,8 @@
         "path": "icons/grok.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/grok.svg",
       "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95"
@@ -632,7 +664,8 @@
         "path": "logos/ycombinator.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/ycombinator.svg",
       "sha256": "7356d19403ea0c0231b9939c7c7a4f2931745cf074603fc8372b76634d6312ea"
@@ -651,7 +684,8 @@
         "path": "icons/hermesagent.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/hermesagent.svg",
       "sha256": "02d43c0a91fc2ee41f2684fc39613ff6687de29a4b079665bace5303671dd63b"
@@ -670,7 +704,8 @@
         "path": "static/library/instagram-icon.svg",
         "pin": "69f2cee92685f6e933ac7b1d9c9ba81c56568ca2",
         "repo": "pheralb/svgl",
-        "set": "svgl"
+        "set": "svgl",
+        "setHash": "568b0b32659fdfa1"
       },
       "origin": "static/library/instagram-icon.svg",
       "sha256": "821d3a84a192e97a1744a140afd871e8a81d8f7b81fdc33cbf54e74f09ee6143"
@@ -689,7 +724,8 @@
         "path": "icons/kiro-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/kiro-color.svg",
       "sha256": "4eae4d6e818da7342c32c7d443ab7c97b93c544db9af379d5b5bf7f0a3127d66"
@@ -708,7 +744,8 @@
         "path": "logos/linkedin-icon.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/linkedin-icon.svg",
       "sha256": "e14ad9c44fe2388edfd215688583a79a1c27148116191b5e73a85d96b5edc673"
@@ -728,7 +765,8 @@
         "path": "litellm/proxy/swagger/favicon.png",
         "pin": "38b0b13b3975339e3e0c22553b8f0fc081609964",
         "repo": "BerriAI/litellm",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/BerriAI/litellm/blob/38b0b13b3975339e3e0c22553b8f0fc081609964/litellm/proxy/swagger/favicon.png",
       "sha256": "dfffbe29386e7b1d3c4f01706c835236b815d5b3aeb00d32e1a15eb51d697646"
@@ -747,7 +785,8 @@
         "path": "icons/lovable-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/lovable-color.svg",
       "sha256": "ab3b36b92ef69561b00f963eb3edaef9afdd598d67424991d74157419cd1d44e"
@@ -766,7 +805,8 @@
         "path": "icons/openai.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/openai.svg",
       "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186"
@@ -785,7 +825,8 @@
         "path": "icons/openclaw-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/openclaw-color.svg",
       "sha256": "4123c0c75dda5b28e3e0d38075514085bf546178a620776344813c08fa41277c"
@@ -804,7 +845,8 @@
         "path": "icons/opencode.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/opencode.svg",
       "sha256": "7cfa6e9d6726f7c9fa26c7d9aef0dfec52d20a137380454340f30f12ccbfd302"
@@ -823,7 +865,8 @@
         "path": "icons/openhands-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/openhands-color.svg",
       "sha256": "bd25a937147d458634203f802bb3d92a361696b3e62d9e77dd23a3682c048b02"
@@ -842,7 +885,8 @@
         "path": "icons/openrouter-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/openrouter-color.svg",
       "sha256": "17bede1b89166f824ee06753dc526a3f5e18b769706deaab09d04a3a98de1a78"
@@ -862,7 +906,8 @@
         "path": "icons/percy.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/percy.svg",
       "sha256": "8dbabdf6690af902da99999a7e1719d4df1fad3ca766704d670afb68505f6139"
@@ -881,7 +926,8 @@
         "path": "icons/playwright/playwright-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/playwright/playwright-original.svg",
       "sha256": "c829ee41780a2c9748b9aeeeec530dc9ceeade68687e252ff7f044c16a8c384b"
@@ -900,7 +946,8 @@
         "path": "logos/reddit-icon.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/reddit-icon.svg",
       "sha256": "8356f60b3e8a1277918bd8d0d4dba267ab9d0a67f537d86dde2b9f2b0f786ae9"
@@ -919,7 +966,8 @@
         "path": "icons/replit-color.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/replit-color.svg",
       "sha256": "7d803ffdfc0d46aec134f656fd3c8815ee936a6726295eea5173d7122007eae5"
@@ -939,7 +987,8 @@
         "path": "icons/substack.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/substack.svg",
       "sha256": "b758908a43fb2de75d8fdd940dc46389a3bfce38233c944ee2bd8b9af3f0908d"
@@ -959,7 +1008,8 @@
         "path": "assets/prod/logo.svg",
         "pin": "66b78e1b5adfe8f62c40991de82387c116041204",
         "repo": "pingdotgg/t3code",
-        "set": "github"
+        "set": "github",
+        "setHash": "44136fa355b3678a"
       },
       "origin": "https://github.com/pingdotgg/t3code/blob/66b78e1b5adfe8f62c40991de82387c116041204/assets/prod/logo.svg",
       "sha256": "fbceddbceeb75136fb8e2c702cf0fe459d153b629abbda6262a63d7c4c65e673"
@@ -979,7 +1029,8 @@
         "path": "logos/telegram.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/telegram.svg",
       "sha256": "9744d0980f9276493d459b6dd0aac472687b38f4896ea8c68f42d7d492306575"
@@ -999,7 +1050,8 @@
         "path": "logos/threads-icon.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/threads-icon.svg",
       "sha256": "3c58adde50280cf6afbb9c491bec61ee883b79175e1cdb563e5ff5ae9d90ae8d"
@@ -1018,7 +1070,8 @@
         "path": "logos/tiktok-icon.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/tiktok-icon.svg",
       "sha256": "1b8526711b7113ace7947a874485938cfcd7fb63ae1a19101a28f296d80c662e"
@@ -1037,7 +1090,8 @@
         "path": "icons/tmux/tmux-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/tmux/tmux-original.svg",
       "sha256": "de4a1fa14692be959fbd748cb86920be1f522ce67e1d498f42489cd0a8e3c0e5"
@@ -1056,7 +1110,8 @@
         "path": "icons/v0.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/v0.svg",
       "sha256": "fc253b71563a3a4db26ebc5a7b5402b30fb52d3f1f600025381e4f734ef1a2c3"
@@ -1075,7 +1130,8 @@
         "path": "icons/vercel.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/vercel.svg",
       "sha256": "4874d52d8b2ce7c309cbd10c424fee123b2c9483e76d76ad0dca41794483eb24"
@@ -1095,7 +1151,8 @@
         "path": "icons/wezterm.svg",
         "pin": "16.41.0",
         "repo": null,
-        "set": "simple-icons"
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
       },
       "origin": "icons/wezterm.svg",
       "sha256": "d0aa33339ee823b65e3ffb2a9712ad6b792e75170e8837512757cc38b6e3fd17"
@@ -1115,7 +1172,8 @@
         "path": "logos/whatsapp-icon.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/whatsapp-icon.svg",
       "sha256": "074e5ed6bffef226dce92efd9b16038f40a7529de60f7baaaa54c068e580cdd7"
@@ -1134,7 +1192,8 @@
         "path": "icons/windsurf.svg",
         "pin": "1.107.0",
         "repo": null,
-        "set": "lobe"
+        "set": "lobe",
+        "setHash": "f3ab9fa738c13829"
       },
       "origin": "icons/windsurf.svg",
       "sha256": "e3c836aae05a3741e33d5c5a38d4167aacfbb69e480d098b8b94cad8c90e0d08"
@@ -1154,7 +1213,8 @@
         "path": "logos/x.svg",
         "pin": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
         "repo": "gilbarbara/logos",
-        "set": "logos"
+        "set": "logos",
+        "setHash": "ae1bf101619dbc36"
       },
       "origin": "logos/x.svg",
       "sha256": "2c89d657423e4668d12422488ee4e624b5f2bfe0dec5ae6d71f2f9470306f4db"
@@ -1173,7 +1233,8 @@
         "path": "icons/zed/zed-original.svg",
         "pin": "2.18.0",
         "repo": null,
-        "set": "devicon"
+        "set": "devicon",
+        "setHash": "b81ce705c0b26567"
       },
       "origin": "icons/zed/zed-original.svg",
       "sha256": "08bb8b2b361896d67d1d39d1420be829ca8c8c235bbb9c99279ae11ee3d5bc7d"
