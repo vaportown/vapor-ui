@@ -2,7 +2,7 @@
 
 Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
-[Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+[Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
 ## Choose a control
 
@@ -339,10 +339,9 @@ Run `bash scripts/dispatch-source.sh COMMIT VERSION` with a qualified main commi
 
 ## Vapor suite
 
-- **[vapor.town](https://vapor.town)**: product overview, interactive tools, and documentation ([vapor.town/docs](https://vapor.town/docs))
-- **[Vapor Engineering Vocabulary](https://vapor.town/vocab)**: design engineering terms, live specimens, and visual lint rules
-- **[vapor](https://github.com/vaportown/vapor)**: CLI and daemon for Claude Code, Codex, and Antigravity ([vapor.town/harness](https://vapor.town/harness))
-- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: native macOS menu bar app, desktop session window, and iOS companion ([vapor.town/app](https://vapor.town/app))
+- **[vapor.town](https://vapor.town)**: the home of Vapor, with its [docs](https://vapor.town/docs)
+- **[vapor](https://github.com/vaportown/vapor)**: one terminal screen in Rex for Claude Code, Codex, and Antigravity, free and source-available
+- **[vapor-mac](https://github.com/vaportown/vapor-mac)**: the macOS app, which is paused
 - **[vapor-spec](https://github.com/vaportown/vapor-spec)**: shared glossary, behaviour specs, and offline checker
 - **[vapor-diagrams](https://github.com/vaportown/vapor-diagrams)**: deterministic light and dark architecture SVGs sharing Vapor color tokens
 
