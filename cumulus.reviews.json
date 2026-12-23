@@ -19,9 +19,9 @@
   },
   "colors.appearance": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "UI source 368055d. node scripts/check-web.mjs matched 76 rows. The offline scripts/check-browser.mjs fixture in Chromium 159.0.8154.6 verified the four system combinations, explicit overrides, and Linen and Fjord.",
-    "fingerprint": "07e201219853b1eb4d21dc94ec38ed20e644fdbc53dd9bff331dcbfc7937dd7e"
+    "date": "2026-12-23",
+    "evidence": "vapor-ui e255c10 with a corrected opening paragraph. Its first sentences name who uses the roles. Package.swift and the Swift sources of vapor-mac 2d90d78 and vapor-browser ebbc5bc import VaporUITokens, and theme.rs of Vapor 0.8 at 532d64425 takes the colors of the terminal. The generated stylesheet has media queries for dark, increased contrast, and both, and one selector for each of the four values the README lists. On a scratch copy, node scripts/check-web.mjs matched 76 rows, and node scripts/check-browser.mjs passed offline in Chromium 159.0.8154.6 for the four system settings, each explicit value, an unknown value, and the Linen and Fjord palettes.",
+    "fingerprint": "cf254ba60fe36ea3c00d0ef2216e08d18f6fedc3da4d36c688a7b38fb95d6b64"
   },
   "colors.contrast": {
     "assessment": "supported",

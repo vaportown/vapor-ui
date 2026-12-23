@@ -1,6 +1,6 @@
 # Vapor UI
 
-Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
+Shared color roles for native apps, terminals, and web pages. Vapor for Mac and [Vapor Browser](https://github.com/vaportown/vapor-browser) use them. The screen of [Vapor](https://vapor.town) 0.8 builds on your terminal’s own colors. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
 [Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
@@ -202,7 +202,7 @@ The three original regular OpenType files total 374,780 bytes. A browser fetches
 
 ## Inspect a local host recording
 
-Open the [host readings panel](examples/host-health/) from the same local web server as the Sessions example. The panel starts with a synthetic trace. **Open recording** accepts a version 1 NDJSON file from `vapor host health record --count 60 --every-ms 1000`. Use the metric selector and keyboard-accessible slot slider to inspect CPU, disk, memory, network, battery, charging power, temperature or input idle. A shaded interval marks missing slots. Each measured value shows its actual UTC window. To inspect the third CPU reading slot in a terminal, run `node examples/host-health/terminal.mjs cpu 3 < recording.ndjson`. The slot number starts at one. Choose **Inspect largest change** or use `node examples/host-health/terminal.mjs disk change < recording.ndjson` to jump to the largest observed rise or fall between adjacent comparable slots. The comparison spans the start of the first reading through the end of the second. A tie selects the earlier pair. Gaps and missing measurements break the comparison. CPU and network comparisons also require consistent counters, and a changed interface, disk capacity or data-directory scope breaks the corresponding pair. Version 1 identifies disks only by their scope and capacity, so two volumes with the same capacity can look identical.
+Open the [host readings panel](examples/host-health/) from the same local web server as the Sessions example. The panel starts with a synthetic trace. **Open recording** accepts a version 1 NDJSON file from `vapor host health record --count 60 --every-ms 1000` in Vapor 0.7. Use the metric selector and keyboard-accessible slot slider to inspect CPU, disk, memory, network, battery, charging power, temperature or input idle. A shaded interval marks missing slots. Each measured value shows its actual UTC window. To inspect the third CPU reading slot in a terminal, run `node examples/host-health/terminal.mjs cpu 3 < recording.ndjson`. The slot number starts at one. Choose **Inspect largest change** or use `node examples/host-health/terminal.mjs disk change < recording.ndjson` to jump to the largest observed rise or fall between adjacent comparable slots. The comparison spans the start of the first reading through the end of the second. A tie selects the earlier pair. Gaps and missing measurements break the comparison. CPU and network comparisons also require consistent counters, and a changed interface, disk capacity or data-directory scope breaks the corresponding pair. Version 1 identifies disks only by their scope and capacity, so two volumes with the same capacity can look identical.
 
 The browser reads the selected file in memory. Opening a file clears example session associations. A host application can use `readHostRecording` and `sessionsDuring` from `web/host-health-view.mjs` with independently scoped host, clock and session intervals. A clock discontinuity or sampling gap starts a new segment. Host-wide values show overlapping work. Attributing usage to an individual process requires separate process evidence.
 
@@ -300,7 +300,7 @@ The SQLite example records the presentation choice beside the existing table edi
 
 ## Brand marks
 
-Vapor products show a logo beside the name of each third-party tool or site they mention. `marks/` holds each logo with its source and license.
+`marks/` holds the logos of third-party tools and sites, each with its source and license. The [Vapor Browser README](https://github.com/vaportown/vapor-browser#direct-mode) shows them beside the names of sites.
 
 ```js
 import index from './marks/index.json' with {type: 'json'};
