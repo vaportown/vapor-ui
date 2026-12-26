@@ -1,0 +1,28 @@
+/* Copyright 2026 XTE Industries LLC. SPDX-License-Identifier: FSL-1.1-MIT
+ * Vapor UI · web/copy-label.css · spec[impl ui.design.shared-language]
+ * Size the label before the first click, using the button's own font.
+ * Put the widest result in data-copy-result. For a longer resting label
+ * (such as "Copy JavaScript"), also supply data-copy-original.
+ * Update only the inner span. The hidden copies stay out of its name.
+ */
+[data-copy-result] {
+  display: inline-grid;
+  place-items: center;
+  white-space: nowrap;
+}
+
+[data-copy-result] > span,
+[data-copy-result]::before,
+[data-copy-result]::after {
+  grid-area: 1 / 1;
+}
+
+[data-copy-result]::before {
+  content: attr(data-copy-result);
+  visibility: hidden;
+}
+
+[data-copy-original]::after {
+  content: attr(data-copy-original);
+  visibility: hidden;
+}
