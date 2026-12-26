@@ -67,6 +67,29 @@ try {
       await page.evaluate(mode=>document.documentElement.dataset.vaporAppearance=mode, mode);
       await check(mode);
     }
+    // spec[verify ui.design.shared-language]
+    // Include a wrapping neighbour. Neither it nor the pointer target may
+    // move during feedback, even when the original label is the widest.
+    await page.setContent(`<style>main{display:flex;gap:8px;width:236px}
+      p{margin:0}button{align-self:start;font-size:16px}</style>
+      <main><p>Ask your agent to open a temporary tab and wait.</p>
+      <button><span data-copy-result="Selected"><span>Copy</span></span></button></main>`);
+    await page.addStyleTag({ path: "web/copy-label.css" });
+    const button = page.getByRole("button");
+    for (const original of ["Copy", "Copy JavaScript"]) {
+      await button.locator("[data-copy-result]").evaluate((el, label) => {
+        el.dataset.copyOriginal = label;
+        el.firstElementChild.textContent = label;
+      }, original);
+      const target = await button.boundingBox();
+      const text = await page.locator("p").boundingBox();
+      for (const state of ["Copied", "Selected", original]) {
+        await button.locator("span span").evaluate((el, label) => el.textContent = label, state);
+        assert.equal(await button.ariaSnapshot(), `- button "${state}"`);
+        assert.deepEqual(await button.boundingBox(), target);
+        assert.deepEqual(await page.locator("p").boundingBox(), text);
+      }
+    }
   } finally {
     await context.close();
   }
