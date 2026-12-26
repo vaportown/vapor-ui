@@ -75,6 +75,16 @@
         "path": "icons/antigravity-color.svg"
       }
     },
+    "apple": {
+      "name": "Apple",
+      "domains": [
+        "apple.com"
+      ],
+      "source": {
+        "set": "simple-icons",
+        "path": "icons/apple.svg"
+      }
+    },
     "aws": {
       "name": "AWS",
       "domains": [

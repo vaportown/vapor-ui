@@ -1,6 +1,6 @@
 {
   "notice": "These marks name third-party tools and sites in Vapor products. Their owners keep all rights to their trademarks. Use does not imply affiliation or endorsement. Use a mark only beside the name of the product it identifies.",
-  "licenses": "8bad6e67adbe84803b0be663c2d086aef44c0cb615e1c46db656a829edbd577a",
+  "licenses": "5b75ba6f3b47e5e7872a9a10baa6e78f2b72a699066c577938692bfbe6bd8306",
   "marks": {
     "ahrefs": {
       "name": "Ahrefs",
@@ -41,6 +41,26 @@
       },
       "origin": "icons/antigravity-color.svg",
       "sha256": "652128cf55a28bb958563ee372d0bd00208d9e6fd446f523f77aafd811eef8ca"
+    },
+    "apple": {
+      "name": "Apple",
+      "domains": [
+        "apple.com"
+      ],
+      "file": "files/apple.svg",
+      "set": "simple-icons",
+      "source": {
+        "kind": "npm",
+        "license": "LICENSE.md",
+        "package": "simple-icons",
+        "path": "icons/apple.svg",
+        "pin": "16.41.0",
+        "repo": null,
+        "set": "simple-icons",
+        "setHash": "886209555cba720b"
+      },
+      "origin": "icons/apple.svg",
+      "sha256": "2a1509dccd25e6d2bc7a11a8e52941077e1a48555e192ce638699b9f083c2a7c"
     },
     "aws": {
       "name": "AWS",

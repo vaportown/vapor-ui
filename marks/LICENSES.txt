@@ -217,6 +217,7 @@ Simple Icons 16.41.0 (CC0-1.0)
 https://github.com/simple-icons/simple-icons
 https://github.com/simple-icons/simple-icons/blob/16.41.0/DISCLAIMER.md
 
+apple.svg from icons/apple.svg
 chromatic.svg from icons/chromatic.svg
 coderabbit.svg from icons/coderabbit.svg
 gerrit.svg from icons/gerrit.svg
