@@ -1,22 +1,13 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
 import test from 'node:test';
 import {fuelReader} from '../web/fuel-view.mjs';
-import {reviewFuelPresentation} from '../web/view-document.mjs';
 import {fuelSeries, fuelSource} from '../examples/session-review/fuel-fixture.mjs';
-import {firstRelease, activityRelease} from '../examples/session-review/releases.mjs';
-import {applyFuelPresentation, installRelease, openPanelStore, readPanel, replaceEdits,
-  restoreEdition, showPersonalTable} from '../examples/session-review/panel-store.mjs';
 
 const wire = JSON.stringify(fuelSeries);
 const recipient = Object.freeze({});
-const source = {instance: 'desk', publisher: 'example.team'};
 const frame = (raw = wire) => ({...fuelSource, display: true, retain: false, model: false, wire: raw});
-const post = '```vapor-view-edit\n{ "viewId":"sessions", "edits":[{"op":"showFuelWindow"}], "baseRevision":1 }\n```';
 
 function fixtureReader(getFrame) {
   return fuelReader(fuelSource, (purpose, audience) => {
@@ -154,39 +145,4 @@ test('64 bins have bounded legacy cards with every mark and revision, including 
   });
   assert.equal(entries.length, 66);
   for (const [i,m] of series.marks.entries()) assert.ok(entries[i+2][1].includes(m.id+' / '+m.revision));
-});
-
-test('a reviewed edit retains personal forks, rejects stale writers and restores through SQLite', t => {
-  const dir = mkdtempSync(join(tmpdir(),'vapor-fuel-fork-')); t.after(() => rmSync(dir,{recursive:true,force:true}));
-  const path = join(dir,'panels.sqlite'); let db = openPanelStore(path);
-  t.after(() => db.close());
-  const second = {...source,instance:'studio'};
-  for (const scope of [source,second]) installRelease(db,scope,0,firstRelease);
-  const edits = {viewId:'sessions',baseRevision:1,edits:[{op:'renameColumn',id:'session-name',label:'Conversation'},
-    {op:'hideColumn',id:'session-project'}]};
-  const review = scope => {const p = readPanel(db,scope);return reviewFuelPresentation(p.view,{...scope,generation:p.generation},post);};
-  const stale = review(source);
-  replaceEdits(db,source,1,edits);
-  assert.equal(applyFuelPresentation(db,source,stale).status,'stale');
-  const current = review(source);
-  assert.equal(applyFuelPresentation(db,second,current).status,'stale');
-  assert.throws(() => applyFuelPresentation(db,source,{...current}));
-  const rootMembersStart = post.indexOf('{') + 1;
-  for (const substitute of ['"keep":true,', '"baseRevi\\u0073ion":1,', '"host_id":"other",']) {
-    const changedPost = post.slice(0, rootMembersStart) + substitute + post.slice(rootMembersStart);
-    assert.equal(reviewFuelPresentation(firstRelease,{...source,generation:1},changedPost),null);
-  }
-  assert.deepEqual(applyFuelPresentation(db,source,current),{status:'applied',generation:3});
-  db.close(); db=openPanelStore(path);
-  assert.equal(readPanel(db,second).presentation,'sessions.list');
-  assert.deepEqual(readPanel(db,source).view.columns.map(c=>c.label),['Conversation','Status']);
-  assert.equal(readPanel(db,source).presentation,'fuel.window');
-  installRelease(db,source,3,activityRelease);
-  assert.equal(readPanel(db,source).presentation,'fuel.window');
-  showPersonalTable(db,source,4);
-  assert.deepEqual(readPanel(db,source).view.columns.map(c=>c.label),['Conversation','Activity']);
-  assert.equal(restoreEdition(db,source,5,3).status,'applied');
-  assert.equal(readPanel(db,source).presentation,'fuel.window');
-  const stored = db.prepare('SELECT * FROM fuel_presentations').all();
-  assert.ok(stored.every(row=>Object.keys(row).sort().join(',')==='generation,instance,publisher'));
 });

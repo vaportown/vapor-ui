@@ -82,26 +82,33 @@ export async function checkSessionNavigation(openPage) {
   await focusAt(page, 'library', 'status');
   assert.equal(await page.locator('#notes li').count(), 0);
 
-  const proposal = {viewId:'sessions', baseRevision:1,
-    edits:[{op:'orderColumns', ids:['session-project','session-name','session-status']}]};
-  await page.locator('#fuel-edit summary').click();
-  await page.locator('#fuel-proposal').fill('```vapor-view-edit\n' + JSON.stringify(proposal) + '\n```');
-  await page.locator('#review-fuel').click();
-  await page.locator('#apply-fuel').click();
-  assert.equal(await page.locator('#board td[tabindex="0"]').textContent(), 'Ready');
-  assert.equal(await page.locator('#board :focus').count(), 0);
-  await page.locator('#browse').click();
-  await focusAt(page, 'library', 'status');
   await key('ArrowLeft');
   await focusAt(page, 'library', 'name');
   assert.deepEqual(await selected.allTextContents(), ['Ready']);
   await grid.evaluate(table => { table.dir = 'rtl'; });
+  await key('ArrowLeft');
+  await focusAt(page, 'library', 'status');
   await key('ArrowRight');
-  await focusAt(page, 'library', 'project');
+  await focusAt(page, 'library', 'name');
   await grid.evaluate(table => { table.dir = 'ltr'; });
   await key('ArrowRight');
+
+  // A different snapshot needs a fresh selection. Keep the cell and the unsent comment.
+  await key('Tab');
+  await key('ArrowRight');
+  assert.equal(await page.locator('#frame').inputValue(), '1');
+  assert.equal(await grid.getByText('Needs you', {exact: true}).count(), 1);
+  assert.equal(await selected.count(), 0);
+  assert.equal(await page.locator('#save').isDisabled(), true);
+  await page.locator('#browse').click();
+  await focusAt(page, 'library', 'status');
+  assert.equal(await comment.inputValue(), 'Unsent note');
+  await key('Space');
+  await key('ArrowLeft');
+  await focusAt(page, 'library', 'name');
+  assert.deepEqual(await selected.allTextContents(), ['Ready']);
   await grid.evaluate(table => table.scrollIntoView({block: 'center'}));
-  await capture(page, '02-reordered.png');
+  await capture(page, '02-refresh.png');
   await page.close();
 
   // spec[verify ui.focus.touch]
@@ -132,5 +139,5 @@ export async function checkSessionNavigation(openPage) {
   assert.equal(await phone.locator('#board td[tabindex="0"]').count(), 1);
   assert.equal(await phone.locator('td[data-selected]').count(), 0);
   await phone.close();
-  console.log('Session grid passed keyboard, editing, column order and touch checks.');
+  console.log('Session grid passed keyboard, editing, refresh, and touch checks.');
 }

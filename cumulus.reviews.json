@@ -31,9 +31,9 @@
   },
   "focus.grid": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Ran vlint 0.9.3 walk navigate-session-grid in pinned headless Chromium. The 1080px grid kept a single Tab stop and separate focus and selection through column reordering. Composition stayed with the comment. The 320px touch run kept the draft, selected two cells at least 44px in both axes and reopened the note. Checked all three images.",
-    "fingerprint": "543646e07ddb613a386ec96728d90c0828cba8b8271d271396c68634fe757444"
+    "date": "2026-12-31",
+    "evidence": "vlint 0.9.3 walk navigate-session-grid passed with pinned Chromium 159. At 1080 pixels Tab visited the grid once, the focus outline moved independently of selection, and the comment survived composition and refresh. The 320-pixel touch test selected two cells at least 44 pixels wide and high and reopened the note. Inspected all three captures.",
+    "fingerprint": "d5ddbac433bae12e1eb28edf7adc93d6f793b28a8eed2ea45f2bf052c1b5f761"
   },
   "fuel.admission": {
     "assessment": "supported",
@@ -85,9 +85,9 @@
   },
   "selection.ids": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "UI source 368055d. Direct Swift and Node projections accepted 64 characters for view, column, and row IDs and rejected 65. Instance, source, and snapshot IDs accepted 128 and rejected 129. The wider grammar admitted uppercase letters, periods, colons, and underscores.",
-    "fingerprint": "206add1135f466f8e4cb733d7db5ce29a93e659d4479c494e70550cce5500f6e"
+    "date": "2026-12-31",
+    "evidence": "Reviewed the fixed Sessions example with the d53bc46 Swift projection. Node accepted 64-character row, column, and view IDs and rejected 65. Scope IDs accepted 128 characters or a UUID beginning with a digit and rejected 129. The same UUID failed as a row, column, and view ID. The Swift validators use the same limits.",
+    "fingerprint": "0280eb0e5fe3dd2643833186d4e7107ca20ba1003e3dc638bfd3144a9df744d2"
   },
   "selection.passage": {
     "assessment": "supported",

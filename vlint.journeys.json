@@ -11,9 +11,9 @@
           "image": "01-focus-and-selection.png"
         },
         {
-          "action": "Select Ready, write an unsent comment, press Escape, apply a new column order and use Back to cells. Move one column left.",
-          "expect": "The comment remains. Ready stays selected in Status, now the last column. The outline follows the displayed order to Reference library.",
-          "image": "02-reordered.png"
+          "action": "Select Ready, write a comment, and press Escape. Advance to 09:42, return to cells, select Ready again, and move left.",
+          "expect": "The snapshot change clears the selection and keeps the comment. Focus returns to Ready. After selection, the outline moves to Reference library.",
+          "image": "02-refresh.png"
         },
         {
           "action": "At 320 CSS pixels, tap Chapter reader, enter a comment, tap Back to cells, enable Add cells and tap Ready. Save and reopen the source.",

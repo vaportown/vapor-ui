@@ -1,37 +1,25 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
-import {firstRelease as fixture, activityRelease} from './releases.mjs';
-import {applyViewEdits, parseView, rebaseView, reviewColumnOrder, reviewedColumnBatch, reviewFuelPresentation, fuelPresentationApplies} from '../../web/view-document.mjs';
+import view from '../../fixtures/session-view.json' with {type: 'json'};
 import {prepareSelectionReceipts, projectSessions, selectionTarget, terminalText} from '../../web/session-projection.mjs';
 import {frames} from './frames.mjs';
 import {mountSessionGrid} from '../../web/session-grid.mjs';
-import {fuelReader} from '../../web/fuel-view.mjs';
 import {mountFuelPanel} from '../../web/fuel-panel.mjs';
-import {fuelSource, fuelSeries} from './fuel-fixture.mjs';
+import {sampleFuel} from './fuel-fixture.mjs';
 
 const el = id => document.getElementById(id);
 const board = el('board');
-let base = parseView(fixture);
-let batch = {viewId: base.id, baseRevision: base.revision, edits: []};
-let view = base;
 let frame = 0;
 let projected;
 let archive;
 let selected = new Map();
 const notes = [];
-const layouts = new Map();
-const fork = new URL(location.href).searchParams.get('fork') ?? 'desk';
-if (!/^[a-z][a-z0-9-]{0,63}$/.test(fork)) throw new Error('Invalid example fork');
-const instanceId = 'session-review.' + fork;
-const notesKey = 'vapor.session-review.notes.v1.' + instanceId;
+const instanceId = 'session-review';
+const notesKey = 'vapor.session-review.notes.v2';
 const storeLimit = 512 * 1024;
 const maxNoteTargets = 48;
 let saving = false;
 let generation = 0;
-let fuelPanel, fuelReview, orderReview;
-const fuelScope = () => ({instance: instanceId, publisher: 'example.team', generation});
-const sampleFuel = fuelReader(fuelSource, purpose => purpose === 'display'
-    ? {...fuelSource, purpose, wire: JSON.stringify(fuelSeries)} : null);
 let drag;
 const key = target => target.ref + '#' + target.columnId;
 const cellElements = () => [...board.querySelectorAll('td')];
@@ -96,34 +84,25 @@ el('expand-selection').onclick = () => {
   if (el('expand-selection').disabled) board.querySelector('td[data-selected]')?.focus();
 };
 
-function render(preserveCellPosition = false) {
-  // A presentation-only edit can move the focused cell without changing its
-  // admitted frame. Source changes take the normal remount path.
-  const previousCell = preserveCellPosition === true ? board.querySelector('td[tabindex="0"]') : null;
-  const hadFocus = previousCell === document.activeElement;
-  const scroll = preserveCellPosition === true ? [board.scrollLeft, board.scrollTop, window.scrollX, window.scrollY] : null;
+function render() {
+  const previousCell = board.querySelector('td[tabindex="0"]');
   generation++;
-  if (fuelPanel) { fuelPanel.update(); return; }
   const shownFrame = archive?.frame ?? frame;
   projected = archive?.projection ?? projectSessions(view, frames[shownFrame].rows);
   const shownView = projected.view;
   el('archive').hidden = !archive;
-  for (const id of ['rename', 'reset', 'column', 'label', 'frame']) el(id).disabled = !!archive;
+  el('frame').disabled = !!archive;
   el('frame').value = shownFrame;
   const table = document.createElement('table');
   table.setAttribute('aria-labelledby', 'panel-title');
   table.setAttribute('aria-describedby', 'grid-help');
   const headings = table.createTHead().insertRow();
-  const previous = el('column').value;
-  el('column').replaceChildren();
   for (const column of shownView.columns) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = column.label;
     headings.append(th);
-    el('column').add(new Option(column.label, column.id));
   }
-  if (shownView.columns.some(c => c.id === previous)) el('column').value = previous;
   const body = table.createTBody();
   for (const row of projected.rows) {
     const tr = body.insertRow();
@@ -138,16 +117,10 @@ function render(preserveCellPosition = false) {
   board.replaceChildren(table);
   const entry = table.querySelector('td[tabindex="0"]');
   el('browse').disabled = !entry;
-  if (hadFocus) entry?.focus({preventScroll: true});
   el('panel-title').textContent = shownView.title;
   el('terminal').textContent = terminalText(projected);
   el('time').textContent = archive?.time ?? frames[shownFrame].time;
-  el('upgrade').disabled = !!archive || base.revision > 1;
   showSelection();
-  if (scroll) {
-    board.scrollTo({left: scroll[0], top: scroll[1], behavior: 'instant'});
-    window.scrollTo({left: scroll[2], top: scroll[3], behavior: 'instant'});
-  }
 }
 
 function textRange(cell) {
@@ -223,7 +196,7 @@ el('frame').oninput = event => {
   selected.clear();
   render();
 };
-// Personal font choices belong to this view. Store only curated IDs, independently of its notes.
+// Store only curated typeface IDs, separately from notes.
 const typeKey = 'vapor.session-review.typefaces.v1';
 const faces = new Map([['', 'Use theme'], ['plexSans', 'IBM Plex Sans'], ['plexSerif', 'IBM Plex Serif'], ['plexMono', 'IBM Plex Mono']]);
 let savedType = {};
@@ -276,17 +249,14 @@ function contextFor(projection, index) {
 async function reopen(note) {
   if (!Number.isSafeInteger(note?.frame) || !frames[note.frame] || typeof note.comment !== 'string' ||
       note.comment.length > 512 || !Array.isArray(note.targets) || !note.targets.length || note.targets.length > maxNoteTargets) return null;
-  const layout = layouts.get(note.targets[0]?.viewDigest);
-  if (!layout) return null;
   try {
     const source = frames[note.frame];
-    const projection = projectSessions(layout, source.rows);
+    const projection = projectSessions(view, source.rows);
     const context = await contextFor(projection, note.frame);
     const targets = await Promise.all(note.targets.map(receipt => context.resolve(receipt)));
     if (source !== frames[note.frame] || targets.some(t => !t) || new Set(targets.map(key)).size !== targets.length) return null;
     return {frame:note.frame, time:source.time, projection, targets, comment:note.comment};
   } catch {
-    // The current source may no longer supply the columns of this historical layout.
     return null;
   }
 }
@@ -295,18 +265,12 @@ async function restoreNotes() {
   try {
     const stored = sessionStorage.getItem(notesKey);
     if (!stored || stored.length > storeLimit) return;
-    const {views, entries} = JSON.parse(stored);
-    if (!Array.isArray(views) || views.length > 100 || !Array.isArray(entries) || entries.length > 100) return;
-    for (const pair of views) {
-      if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !/^[0-9a-f]{64}$/.test(pair[0])) continue;
-      try { layouts.set(pair[0], parseView(pair[1])); } catch { /* Unavailable authored layout. */ }
-    }
+    const entries = JSON.parse(stored);
+    if (!Array.isArray(entries) || entries.length > 100) return;
     for (const entry of entries) {
       const note = await reopen(entry);
       if (note) notes.push({frame:note.frame, targets:note.targets, comment:note.comment});
     }
-    const retained = new Set(notes.map(note => note.targets[0].viewDigest));
-    for (const digest of layouts.keys()) if (!retained.has(digest)) layouts.delete(digest);
     if (notes.length < entries.length) el('note-status').textContent = 'Some saved sources are unavailable.';
   } catch { el('note-status').textContent = 'Saved notes are unavailable in this tab.'; }
 }
@@ -360,9 +324,8 @@ el('save').onclick = async () => {
     const targets = await Promise.all(selection.map(t => context.capture(t.ref, t.columnId, t.quote)));
     if (request !== generation) return;
     const note = {frame:index, targets, comment};
-    layouts.set(targets[0].viewDigest, projection.view);
     notes.unshift(note);
-    const stored = JSON.stringify({views:[...layouts], entries:notes.map(({frame, targets, comment}) => ({frame, targets, comment}))});
+    const stored = JSON.stringify(notes);
     try {
       if (stored.length > storeLimit) throw new RangeError();
       sessionStorage.setItem(notesKey, stored);
@@ -386,101 +349,7 @@ el('return').onclick = () => {
   render();
   el('frame').focus();
 };
-el('rename').onclick = () => {
-  const edit = {op: 'renameColumn', id: el('column').value, label: el('label').value.trim()};
-  const next = {...batch, edits: [...batch.edits.filter(e => e.id !== edit.id), edit]};
-  try {
-    view = applyViewEdits(base, next);
-    batch = next;
-    selected.clear();
-    el('update').textContent = 'Personal heading saved for this preview.';
-    render();
-  } catch (err) {
-    el('update').textContent = err.message;
-  }
-};
-el('upgrade').onclick = () => {
-  const result = rebaseView(base, activityRelease, batch);
-  if (result.disposition === 'conflict') {
-    el('update').textContent = 'Update needs review. Your current panel is still active. Conflicts: ' +
-      result.conflicts.map(c => c.id + ' / ' + c.field).join(', ');
-    return;
-  }
-  view = result.view;
-  base = parseView(activityRelease);
-  batch = result.batch;
-  selected.clear();
-  el('update').textContent = 'Revision 2 applied. Compatible personal edits were kept.';
-  render();
-};
-el('reset').onclick = () => {
-  batch = {viewId: base.id, baseRevision: base.revision, edits: []};
-  view = base;
-  selected.clear();
-  el('update').textContent = 'Restored the current shipped headings.';
-  render();
-};
-el('fuel-proposal').value = '```vapor-view-edit\n{"viewId":"sessions","baseRevision":1,"edits":[{"op":"showFuelWindow"}]}\n```';
-el('fuel-proposal').oninput = () => { orderReview = fuelReview = null; el('apply-fuel').hidden = true; };
-el('review-fuel').onclick = () => {
-  fuelReview = archive || fuelPanel ? null : reviewFuelPresentation(view, fuelScope(), el('fuel-proposal').value);
-  orderReview = archive || fuelPanel ? null : reviewColumnOrder(view, fuelScope(), el('fuel-proposal').value);
-  el('apply-fuel').hidden = !(fuelReview || orderReview);
-  el('apply-fuel').textContent = orderReview ? 'Apply column order' : 'Apply Fuel chart';
-  if (orderReview) {
-    el('fuel-review-status').textContent = orderReview.ids.map(id =>
-      view.columns.find(column => column.id === id).label).join(' → ');
-    return;
-  }
-  el('fuel-review-status').textContent = fuelReview
-    ? 'Show the reviewed UTC Fuel chart here. Your personal table headings are preserved.'
-    : 'This edit does not apply to the current table.';
-};
-el('apply-fuel').onclick = () => {
-  if (orderReview) {
-    const candidate = reviewedColumnBatch(orderReview, base, batch, fuelScope());
-    orderReview = null;
-    el('apply-fuel').hidden = true;
-    if (!candidate || archive || fuelPanel) {
-      el('fuel-review-status').textContent = 'This review has expired.';
-      return;
-    }
-    batch = candidate;
-    view = applyViewEdits(base, batch);
-    render(true);
-    el('fuel-review-status').textContent = 'Column order applied.';
-    if (document.activeElement === document.body) el('review-fuel').focus({preventScroll:true});
-    return;
-  }
-  if (!fuelPresentationApplies(fuelReview, view, fuelScope())) {
-    el('fuel-review-status').textContent = 'The table changed. Review the edit again.';
-    el('apply-fuel').hidden = true;
-    return;
-  }
-  selected.clear();
-  board.replaceChildren();
-  el('terminal').textContent = '';
-  generation++;
-  el('table-view').hidden = true;
-  el('selection-tools').hidden = true;
-  el('fuel-view').hidden = false;
-  el('return-table').hidden = false;
-  for (const id of ['rename','reset','column','label','upgrade','surface','fuel-proposal','review-fuel']) el(id).disabled = true;
-  el('apply-fuel').hidden = true;
-  el('fuel-review-status').textContent = 'Fuel chart applied.';
-  fuelPanel = mountFuelPanel(el('fuel-view'), sampleFuel);
-  el('return-table').focus();
-};
-el('return-table').onclick = () => {
-  fuelPanel?.close();
-  fuelPanel = fuelReview = null;
-  el('fuel-view').hidden = el('return-table').hidden = true;
-  el('table-view').hidden = el('selection-tools').hidden = false;
-  for (const id of ['upgrade','surface','fuel-proposal','review-fuel']) el(id).disabled = false;
-  el('fuel-review-status').textContent = 'Personal table restored.';
-  render();
-  el('review-fuel').focus();
-};
+mountFuelPanel(el('fuel-view'), sampleFuel);
 await restoreNotes();
 drawNotes();
 render();
