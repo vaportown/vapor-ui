@@ -88,6 +88,7 @@ function render() {
   const previousCell = board.querySelector('td[tabindex="0"]');
   generation++;
   const shownFrame = archive?.frame ?? frame;
+  // spec[impl ui.layout.built-in]
   projected = archive?.projection ?? projectSessions(view, frames[shownFrame].rows);
   const shownView = projected.view;
   el('archive').hidden = !archive;

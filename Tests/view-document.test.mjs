@@ -15,6 +15,7 @@ test('the session selection format uses immutable fields from the source', () =>
   assert.ok(base.columns.every(Object.isFrozen));
 });
 
+// spec[verify ui.layout.built-in]
 test('the envelope and named query cannot widen what the renderer can read or do', () => {
   for (const view of [
     {...base, schema: 2}, {...base, query:'sessions.stop'}, {...base, action:'launch'},

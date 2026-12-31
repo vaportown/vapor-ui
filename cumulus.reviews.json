@@ -79,9 +79,9 @@
   },
   "review.spec": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Verified both guide links at d069083 and the accepted project palette rule. Checked the CI pull request trigger and pinned action. Native spec check and the trusted local ci-check wrapper passed at d069083. Both refused a disposable copy after changing only the commit to bafa013.",
-    "fingerprint": "01e30bc2187b38340e6bb68358dba868909e5f6f2a9021ad49dfb1afbc9d646f"
+    "date": "2026-12-31",
+    "evidence": "At 37ded4e I checked both guide links and the accepted project palette rule. Pull requests use action 6abd560. Its wrapper and the native checker accepted the pin, rejected the same index bound to 0306f73 in a disposable copy, and passed after restoration.",
+    "fingerprint": "d5df64db92d54d5cf67355ca109d997a4ff001736a89fe45f22d578de8ef57c8"
   },
   "selection.ids": {
     "assessment": "supported",
