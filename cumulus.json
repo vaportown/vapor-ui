@@ -476,7 +476,7 @@
         {"path": ".spec/index.json", "pointer": "/statements/ui.focus.navigation/text"},
         {"path": ".spec/index.json", "pointer": "/statements/ui.focus.touch/text"}
       ],
-      "review": "Walk navigate-session-grid with the pinned browser. Check Tab, the independent focus outline and selection bar, a reordered column, comment editing and selection by touch on a narrow phone.",
+      "review": "Walk navigate-session-grid with the pinned browser. Check Tab, the independent focus outline and selection bar, focus through a snapshot change, comment editing, and selection by touch on a narrow phone.",
       "maxAgeDays": 180
     },
     "review.spec": {

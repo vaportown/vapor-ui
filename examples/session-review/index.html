@@ -15,9 +15,6 @@
       <div class="toolbar"><label>View <select id="surface"><option value="table">Table</option><option value="terminal">Terminal text</option></select></label>
         <label>Appearance <select id="theme"><option value="">System</option><option value="light">Paper</option><option value="dark">Dark</option><option value="lightContrast">Light contrast</option><option value="darkContrast">Dark contrast</option></select></label>
         <label>Palette <select id="palette"><option value="vapor">Vapor</option><option value="linen">Linen</option><option value="fjord">Fjord</option></select></label></div>
-      <div id="fuel-view" hidden></div>
-      <button id="return-table" type="button" hidden>Restore personal table</button>
-      <div id="table-view">
       <h2 id="panel-title"></h2>
       <div class="toolbar" id="archive" hidden><span>Saved source snapshot</span><button id="return" type="button">Return to current panel</button></div>
       <p id="grid-help">Arrows move focus. Tap or press Space to select. Shift-Space toggles a cell.</p>
@@ -27,10 +24,14 @@
         <label><input id="multiple" type="checkbox"> Add cells by touch or click</label>
         <label><input id="box" type="checkbox"> Select by rectangle</label>
       </div>
-      </div>
+      <details><summary>Typefaces</summary>
+        <label for="font-ui">Interface typeface</label><select id="font-ui" data-type-role="ui"></select>
+        <label for="font-reading">Reading typeface</label><select id="font-reading" data-type-role="reading"></select>
+        <label for="font-code">Code typeface</label><select id="font-code" data-type-role="code"></select>
+      </details>
     </section>
     <div class="split">
-      <section class="paper" id="selection-tools"><h2>Inspect and comment</h2>
+      <section class="paper"><h2>Inspect and comment</h2>
         <p>To quote a passage, select text within one cell. Escape returns to the table and keeps your comment.</p>
         <output id="target" aria-live="polite">Select a cell.</output>
         <button type="button" id="expand-selection" disabled>Expand selection</button>
@@ -41,23 +42,8 @@
         </div>
         <label>Find saved selections <input type="search" id="search"></label><p id="note-status" role="status"></p><ul id="notes"></ul>
       </section>
-      <section class="paper"><h2>Customize the panel</h2>
-        <details><summary>Typefaces</summary>
-          <label for="font-ui">Interface typeface</label><select id="font-ui" data-type-role="ui"></select>
-          <label for="font-reading">Reading typeface</label><select id="font-reading" data-type-role="reading"></select>
-          <label for="font-code">Code typeface</label><select id="font-code" data-type-role="code"></select>
-        </details>
-        <details id="fuel-edit"><summary>Review a chat edit</summary>
-          <label>Proposed edit <textarea id="fuel-proposal" maxlength="2048" rows="4"></textarea></label>
-          <button id="review-fuel" type="button">Review edit</button>
-          <p id="fuel-review-status" role="status"></p>
-          <button id="apply-fuel" type="button" hidden>Apply Fuel chart</button>
-        </details>
-        <label>Column <select id="column"></select></label>
-        <label>New heading <input id="label" maxlength="96"></label>
-        <div class="toolbar"><button id="rename" type="button">Rename</button><button id="upgrade" type="button">Try upstream update</button>
-          <button id="reset" type="button">Reset layout</button></div>
-        <p id="update" role="status"></p>
+      <section class="paper"><h2>Usage sample</h2>
+        <div id="fuel-view"></div>
       </section>
     </div>
     <div id="marquee" hidden></div>

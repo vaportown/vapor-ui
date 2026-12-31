@@ -37,7 +37,7 @@ bunx --package "$vlint_package" vlint walk navigate-session-grid
 ```
 
 <!-- watch[focus.grid] -->
-The replay runs headlessly with synthetic sessions. Inspect the separate outline and selection bar, the new column order and the 320-pixel touch view. Use the paths printed by vlint for the three screenshots. CI runs the same assertions with `node scripts/check-session-panel.mjs`. Keep the browser revision checks, offline route list and composition and single Tab stop tests intact.
+The replay runs headlessly with synthetic sessions. Inspect the focus outline and selection bar, the refreshed snapshot, and the 320-pixel touch view. Use the paths printed by vlint for the three screenshots. CI runs the same assertions with `node scripts/check-session-panel.mjs`. Keep the browser revision checks, offline route list and composition and single Tab stop tests intact.
 
 ## Review affected instructions
 

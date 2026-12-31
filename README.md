@@ -2,7 +2,7 @@
 
 Shared color roles for [Vapor](https://vapor.town)’s native apps, terminal, and web surfaces. Each role has an opaque sRGB value and terminal fallbacks for 256 and 16 colors. The four appearances are light, dark, light with increased contrast, and dark with increased contrast.
 
-[Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#personal-panel-typography) · [Session panel](#try-an-editable-session-panel) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
+[Choose a control](#choose-a-control) · [Keyboard and touch](#keyboard-and-touch) · [Use the colors](#use-the-colors) · [Mobile haptics](#mobile-haptics) · [Panel palettes](#choose-a-panel-palette) · [Typography](#choose-typefaces-for-a-panel) · [Session panel](#review-a-session-snapshot) · [Vocabulary](https://vapor.town/vocab) · [Docs](https://vapor.town/docs) · [vapor.town](https://vapor.town)
 
 ## Choose a control
 
@@ -62,10 +62,10 @@ The control with focus owns navigation. Route each keystroke once, starting with
 | Session grid or list | Tab enters or leaves the group. Arrows follow visible rows and columns. Preserve the same session through a refresh. If it disappears, require a fresh choice before activation. | Give each cell a direct action. On a narrow screen, keep the same actions available in the visible order. |
 
 <!-- claim[focus.grid] -->
-In [Session review](#try-an-editable-session-panel), Tab visits the grid once. The outline marks keyboard focus and the bottom bar marks each selected cell. Arrow keys move the outline without changing the note. Home and End go to the row edges. Control-Home and Control-End go to the grid corners. Space or Enter selects the focused cell. Shift-Space adds or removes it. Escape in Comment and **Back to cells** keep the unsaved text.
+In [Session review](#review-a-session-snapshot), Tab visits the grid once. The outline marks keyboard focus and the bottom bar marks each selected cell. Arrow keys move the outline without changing the note. Home and End go to the row edges. Control-Home and Control-End go to the grid corners. Space or Enter selects the focused cell. Shift-Space adds or removes it. Escape in Comment and **Back to cells** keep the unsaved text.
 
 <!-- watch[focus.grid] -->
-On a phone, tap a cell, turn on **Add cells by touch or click**, then tap another. Each grid cell is at least 44 CSS pixels high and the example checks both dimensions at 320 CSS pixels. The [headless journey](vlint.journeys.json) also checks a reordered table, keyboard ownership during composition and reopening the saved selection. Apply these checks to each renderer with its native controls.
+On a phone, tap a cell, turn on **Add cells by touch or click**, then tap another. Each grid cell is at least 44 CSS pixels high and the example checks both dimensions at 320 CSS pixels. The [headless journey](vlint.journeys.json) also checks focus after a refresh, keyboard ownership during composition, and reopening a saved selection. Apply these checks to each renderer with its native controls.
 
 ## Use the colors
 
@@ -189,9 +189,9 @@ Point the two surfaces and two inks in each normal appearance at base colors. Ke
 
 Use named dark and light ANSI fallbacks for terminals with user-defined 16-color palettes. Regenerate the bindings with the command above. New semantic roles inherit their shipped values.
 
-## Personal panel typography
+## Choose typefaces for a panel
 
-Interface labels, reading passages and code use the independent roles `ui`, `reading` and `code`. Each inherits its host’s existing font by default. Dense rows and project labels use regular weight. The session-review reference provides three selectors under **Customize the panel → Typefaces**. It remembers only their IDs for that view on this browser. Its terminal-text preview can use the code role. A real terminal retains the font selected in its emulator.
+Interface labels, reading passages, and code use the independent roles `ui`, `reading`, and `code`. Each inherits its host’s font by default. Dense rows and project labels use regular weight. In [Session review](#review-a-session-snapshot), expand **Typefaces** to try a font for each role. The example saves the three font IDs in this browser. The code role affects the terminal text preview. A terminal emulator uses its own font.
 
 A palette pack can set any of the three roles under `typefaces`. The Studio pack selects IBM Plex Sans for controls, IBM Plex Serif for prose and IBM Plex Mono for code. Omitted roles inherit the host’s settings. The SDK registers a selected face inside the Apple process and returns the supplied host font if registration fails. On the web, load the generated stylesheet with its relative font resources and use `var(--vapor-font-ui)`, `var(--vapor-font-reading)` or `var(--vapor-font-code)`. A pane can override its theme with `data-vapor-font-reading="plexSerif"`. Rust consumers can read `PanelPalette::typography()`, and TypeScript consumers can resolve a role with `vaporTypeface(role, palette)`. [Personal pack](fixtures/studio-palette.json)
 
@@ -207,57 +207,23 @@ Open the [host readings panel](examples/host-health/) from the same local web se
 
 The browser reads the selected file in memory. Opening a file clears example session associations. A host application can use `readHostRecording` and `sessionsDuring` from `web/host-health-view.mjs` with independently scoped host, clock and session intervals. A clock discontinuity or sampling gap starts a new segment. Host-wide values show overlapping work. Attributing usage to an individual process requires separate process evidence.
 
-## Try an editable session panel
+## Review a session snapshot
 
-The reference panel shows three synthetic session snapshots. Open it in a browser to scrub the timeline, select a cell or passage, collect several cells with a rectangle or Shift-Space, and find comments by passage, session reference or comment text. The example keeps verified notes in this tab across reloads. Open it with `?fork=studio` for a separately identified personal panel. It runs offline once the local files have loaded. A selection can expand from a passage to its cell, row and table. Saving a row or table records its visible cells at that frame.
+See how a saved comment follows its source. Select **Working** next to **Chapter reader**, write a comment, and choose **Save selection**. Move **Snapshot** to 09:42. The status changes to **Needs you**. Choose **Show source** to reopen **Working** at 09:40.
 
 From the repository root, run `python3 -m http.server 8080 --bind 127.0.0.1` and open the [session review example](http://127.0.0.1:8080/examples/session-review/). With Node 24 or later, `node examples/session-review/terminal.mjs 1` prints the same projected rows at the second snapshot.
 
-Try renaming **Project** to **Workspace**, then apply the upstream update. The updated title and Activity heading appear alongside your own heading. Reload, rename **Status**, and apply the update again. The two edits address the same heading, so the panel keeps the personal version and identifies the conflict.
-
-The fixture pairs a bounded, versioned session query with ordered columns. The renderer receives an authorized snapshot from its caller. A cell can refer only to name, status or project. Replaying a snapshot has no effects. Pointer selection names a view, revision, frame, column and session. To save or reopen a selection, bind that projection to the panel instance and source snapshot, then verify its fingerprints. The prototype exercises the query and update design locally. The production daemon registry, Field persistence and native application renderers are separate integrations. [Example document](fixtures/session-view.json) · [View operations](web/view-document.mjs) · [Product design for view edits](https://github.com/vaportown/vapor-spec/blob/6abd560e6c353b1305aabe2d6718cb057d1e03b0/decisions/0502-view-descriptions-and-typed-operations.md)
+The example reads three synthetic snapshots and displays the same [three columns](fixtures/session-view.json) in both formats. You can select part of a cell, expand the selection to its row or table, or drag a rectangle around several cells. Search by passage, session reference, or comment. The browser keeps verified notes in this tab across reloads.
 
 ```sh
 node --test Tests/*.test.mjs
 node scripts/check-session-panel.mjs
 ```
 
-To move columns from a chat, paste a `vapor-view-edit` proposal into **Review a chat edit**. For example:
-
-````markdown
-```vapor-view-edit
-{"viewId":"sessions","baseRevision":1,"edits":[{"op":"orderColumns","ids":["session-project","session-name","session-status"]}]}
-```
-````
-
-The review displays the resulting headings. Applying it preserves each cell's source, the selected passage, and a focused cell's position in keyboard navigation. The proposal includes each visible column ID exactly once. Its authority ends when the fork, edition or rendered table changes. Text-only clients use the same column sequence.
-
-### Keep a personal panel through shipped updates
-
-Run the session-review example in Node 24. It creates a temporary SQLite file and renders both forks against the same synthetic session snapshot.
-
-```sh
-node examples/session-review/personal-panel.mjs
-```
-
-The desktop fork calls its first column **Conversation**. The studio fork calls its status column **State**. When the publisher changes **Status** to **Activity**, the desktop accepts the update with its own wording intact. The studio stays on its previous edition and receives the exact conflicting column and field. A person can replace that edit and retry. The example reopens the database, restores the desktop’s earlier edition, and shows what a stale editor receives. [Runnable example](examples/session-review/personal-panel.mjs)
-
-Personal column ordering is stored per edition. A publisher can change labels, add columns or independently reorder other pairs. The reader combines compatible order changes and keeps new publisher columns with their published neighbors. A conflicting cycle, removed moved column or rebound field leaves the last working edition active. Older readers retain personal headings and hidden columns. An older writer can update a heading or move to a release with the same column structure while preserving the newer order. A structural upgrade uses a reader that understands both orders.
-
-Each host-owned instance has a stable ID and a pinned publisher. The host authenticates publishers, admits releases and grants data access before invoking this sample. A release is identified by its publisher, view ID and revision. All forks of that publisher share its normalized document and SHA-256 digest. Different publishers can use the same view ID and revision. Only definitions and personal edits are persisted. Renderers still receive session rows from their caller. [SQLite store](examples/session-review/panel-store.mjs) · [Shared view operations](web/view-document.mjs)
-
-Pass generation zero to install a new instance. Read its current generation before replacing its complete edit batch, installing an update or restoring an edition. A changed edition receives a new generation even when it restores an older release. Repeating the current state returns `current`. A stale caller receives `stale` and can reread before retrying. Conflicts preserve the complete active edition. The release, edition and active pointer commit together. Keep the file in a private host directory. All writers in this sample share one local SQLite authority. Independent replicas need their own merge protocol. The sample retains edition history for rollback.
-
-The Node tests open the same new file from two processes, race edits from the same generation, and kill an updating process at five points around commit. Each reopened database passes integrity and foreign-key checks and can retry. Run the process-death cases on macOS or Linux. [Recovery and concurrency tests](Tests/panel-store.test.mjs)
-
-```sh
-node --test Tests/panel-store.test.mjs
-```
-
 ### Save and reopen an exact selection
 
 <!-- claim[selection.ids] -->
-Keep the panel instance ID when editing a fork and allocate a fresh ID for a new fork. Supply the source ID, immutable snapshot ID, and zero-based frame from the host’s authorized history. Instance, source, and snapshot IDs accept 1 to 128 ASCII letters, digits, periods, underscores, colons, or hyphens. A UUID works here.
+Give each panel instance a unique ID and keep it across reloads. Supply the source ID, immutable snapshot ID, and zero-based frame from the host’s authorized history. Instance, source, and snapshot IDs accept 1 to 128 ASCII letters, digits, periods, underscores, colons, or hyphens. A UUID works here.
 
 For a view, column, or session row ID, start with a lowercase ASCII letter. Use lowercase ASCII letters, digits, or hyphens for the rest, up to 64 characters in total. A row ID of `reader` produces the reference `session/reader`.
 
@@ -283,7 +249,7 @@ The SwiftPM product `VaporUISelections` captures and reopens the same version 1 
 
 ### Review a Fuel chart
 
-In the session-review example, open **Review a chat edit**, review the proposed switch to `fuel.window`, and choose **Apply Fuel chart**. Select a bin to inspect its mark and source revision. **Restore personal table** returns to the fork’s headings. The terminal example renders the same synthetic series with `node examples/session-review/terminal.mjs --fuel`. [Browser example](examples/session-review/index.html) · [Terminal example](examples/session-review/terminal.mjs)
+In the [session review example](examples/session-review/index.html), go to **Usage sample**. Select a bin to inspect its mark and source revision. Run `node examples/session-review/terminal.mjs --fuel` for the same series in your terminal.
 
 <!-- claim[fuel.admission] -->
 A host mounts `mountFuelPanel(element, reader)` in an inline chat message, a Forum view, or a panel and calls `update()` when the source or authorization changes. Call `close()` on unmount. Create the reader with `fuelReader({hostId,grantId}, readAdmission)`. The host callback `readAdmission(purpose, audience)` returns null or a current decision containing `hostId`, `grantId`, the exact requested `purpose`, and that purpose’s serialized FuelSeries in `wire`. It may authorize different aggregates for `display`, `model`, and `retain`. For model use, the host verifies the opaque audience object against its intended recipient and includes that same object in its decision. An owner handling a disconnect, revocation, or source change supplies no admission and updates the mounted views. The host initiates reads and owns delivery. Replaying a permitted recorded aggregate uses `mode: "saved"`. [Reader](web/fuel-view.mjs) · [DOM renderer](web/fuel-panel.mjs) · [Themed bars](web/fuel-panel.css)
@@ -296,8 +262,6 @@ Each bin’s button gives its UTC interval, exact measured Fuel, and counts of m
 
 <!-- claim[fuel.window] -->
 Mount up to eight panels per document. The chart shows up to eight bins per page. **Show text** lists every bin. Each series accepts up to 64 bins and 256 passes, counting measured and unpriced passes together. Keep the incoming JSON at or below 32 KiB.
-
-The SQLite example records the presentation choice beside the existing table edition. Older readers can open the preserved personal table. A different fork, changed generation or stale layout makes the proposal inapplicable. A compatible shipped table update preserves the chart choice and the personal headings. Restoring an edition restores presentation only. Only the presentation choice is recorded in the edition. [SQLite example](examples/session-review/personal-panel.mjs)
 
 ## Brand marks
 

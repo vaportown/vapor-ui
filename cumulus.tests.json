@@ -968,8 +968,8 @@
     "docs.fuel-neighbor": {
       "kind": "document",
       "path": "README.md",
-      "before": "Restore personal table",
-      "after": "Restore table",
+      "before": "Select a bin to inspect",
+      "after": "Choose a bin to inspect",
       "expect": []
     },
     "docs.agent-slots": {
