@@ -51,11 +51,12 @@ The [control fixture](fixtures/actions.tsv) tests the same decisions in Swift, R
 
 ## Keyboard and touch
 
-The control with focus owns navigation. Route each keystroke once, starting with the innermost active control. Keep the focus indicator visible against both the selected and unselected states.
+The control with focus owns navigation. Route each keystroke once, starting with the innermost active control. Keep modified arrow keys available for editing and shortcuts. Moving focus never activates a choice or sends a draft. Keep the focus indicator visible against both the selected and unselected states.
 
 | Surface | Keyboard | Touch |
 | --- | --- | --- |
 | Prompt or search field | Let the input method finish composing. Keep the caret, text selection and editing shortcuts in the field. Escape leaves the editor with its draft and destination intact. | Provide a visible way back to the results. Keep drafts when the software keyboard closes. |
+| Read-only preview with choices | Up and Down scroll the text. At the top, Up moves focus to choices above. At the bottom, Down moves focus to choices below. Reverse direction to resume reading where you left off. | Let people tap a choice directly. Apply the same review requirements to taps and keystrokes. |
 | Dropdown or overlay | Start at the chosen value. Up and Down move the highlight past unavailable options. Reveal it as the list scrolls. Return confirms a choice. Escape closes one layer and restores its trigger. | Show the current choice, scroll long lists inside the available height, and offer a direct dismissal. |
 | Segmented control | Left and Right move along the displayed strip, including in right-to-left layouts. Stop at the ends. | Give each segment a labeled hit area. Keep the selected segment distinguishable without hover. |
 | Session grid or list | Tab enters or leaves the group. Arrows follow visible rows and columns. Preserve the same session through a refresh. If it disappears, require a fresh choice before activation. | Give each cell a direct action. On a narrow screen, keep the same actions available in the visible order. |
