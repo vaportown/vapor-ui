@@ -7,6 +7,9 @@
     "ui.focus.navigation": [
       {"kind": "journey", "file": "vlint.journeys.json", "key": "navigate-session-grid"}
     ],
+    "ui.layout.built-in": [
+      {"kind": "journey", "file": "vlint.journeys.json", "key": "navigate-session-grid"}
+    ],
     "ui.focus.touch": [
       {"kind": "journey", "file": "vlint.journeys.json", "key": "navigate-session-grid"}
     ]

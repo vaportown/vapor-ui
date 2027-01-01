@@ -49,6 +49,7 @@ try {
   }
   await checkSessionNavigation(openPage);
   const page = await openPage({viewport:{width:420,height:900}});
+  // spec[verify ui.layout.built-in]
   assert.equal(await page.locator('#rename, #upgrade, #reset, #fuel-proposal, #apply-fuel').count(), 0);
   const headings = ['Session', 'Status', 'Project'];
   assert.deepEqual(await page.locator('th').allTextContents(), headings);
